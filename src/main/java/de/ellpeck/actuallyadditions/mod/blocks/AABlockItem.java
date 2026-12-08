@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.text.NumberFormat;
 import java.util.List;
 

@@ -4,7 +4,7 @@ import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public record SpawnLaserPacket(double startX, double startY, double startZ,
                                double endX, double endY, double endZ,
@@ -13,7 +13,7 @@ public record SpawnLaserPacket(double startX, double startY, double startZ,
 	public static final StreamCodec<FriendlyByteBuf, SpawnLaserPacket> CODEC = CustomPacketPayload.codec(
 			SpawnLaserPacket::write,
 			SpawnLaserPacket::new);
-	public static final Type<SpawnLaserPacket> ID = new Type<>(ResourceLocation.fromNamespaceAndPath(ActuallyAdditions.MODID, "spawn_laser"));
+	public static final Type<SpawnLaserPacket> ID = new Type<>(Identifier.fromNamespaceAndPath(ActuallyAdditions.MODID, "spawn_laser"));
 
 
 	public SpawnLaserPacket(FriendlyByteBuf buf) {

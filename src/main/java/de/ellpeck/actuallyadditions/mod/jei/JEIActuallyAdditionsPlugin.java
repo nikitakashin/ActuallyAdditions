@@ -32,18 +32,18 @@ import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.*;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 @JeiPlugin
 public class JEIActuallyAdditionsPlugin implements IModPlugin {
-    public static final ResourceLocation ID = ActuallyAdditions.modLoc("jei_plugin");
+    public static final Identifier ID = ActuallyAdditions.modLoc("jei_plugin");
     @Override
-    public ResourceLocation getPluginUid() {
+    public Identifier getPluginUid() {
         return ID;
     }
 
@@ -56,7 +56,7 @@ public class JEIActuallyAdditionsPlugin implements IModPlugin {
     public static final RecipeType<MiningLensRecipe> MINING_LENS = RecipeType.create(ActuallyAdditions.MODID, "mining_lens", MiningLensRecipe.class);
 
     @Override
-    public void registerItemSubtypes(@NotNull ISubtypeRegistration reg) {
+    public void registerItemSubtypes(@NonNull ISubtypeRegistration reg) {
         ActuallyItems.ITEMS.getEntries().forEach(entry -> {
             if (entry.get() instanceof ItemEnergy)
                 reg.registerSubtypeInterpreter(entry.get(), EnergyInterpreter.INSTANCE);

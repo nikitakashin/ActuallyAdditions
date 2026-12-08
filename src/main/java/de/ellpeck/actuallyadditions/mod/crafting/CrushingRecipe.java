@@ -16,9 +16,9 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
-public class CrushingRecipe implements Recipe<RecipeInput> {
+public class CrushingRecipe implements MachineRecipe<RecipeInput> {
     public static String NAME = "crushing";
     protected Ingredient input;
     protected NonNullList<CrushingResult> outputs;
@@ -55,31 +55,25 @@ public class CrushingRecipe implements Recipe<RecipeInput> {
     }
 
     @Override
-    @Nonnull
-    public ItemStack assemble(RecipeInput pInv, HolderLookup.Provider provider) {
+    @NonNull
+    public ItemStack assemble(RecipeInput pInv) {
         return ItemStack.EMPTY;
     }
 
-    @Override
-    public boolean canCraftInDimensions(int pWidth, int pHeight) {
-        return true;
-    }
-
-    @Override
-    @Nonnull
+    @NonNull
     public ItemStack getResultItem(HolderLookup.Provider provider) {
         return this.outputs.getFirst().stack.copy();
     }
 
     @Override
-    @Nonnull
-    public RecipeSerializer<?> getSerializer() {
+    @NonNull
+    public RecipeSerializer<CrushingRecipe> getSerializer() {
         return ActuallyRecipes.CRUSHING_RECIPE.get();
     }
 
     @Override
-    @Nonnull
-    public RecipeType<?> getType() {
+    @NonNull
+    public RecipeType<CrushingRecipe> getType() {
         return ActuallyRecipes.Types.CRUSHING.get();
     }
 
@@ -107,7 +101,7 @@ public class CrushingRecipe implements Recipe<RecipeInput> {
         public static final CrushingResult EMPTY = new CrushingResult(ItemStack.EMPTY, 0.0F);
     }
 
-    public static class Serializer implements RecipeSerializer<CrushingRecipe> {
+    public static class Serializer {
         private static final Codec<CrushingResult> RESULT_CODEC = RecordCodecBuilder.create(
                 instance -> instance.group(
                                 ItemStack.OPTIONAL_CODEC.fieldOf("result").forGetter(result -> result.stack),
@@ -116,9 +110,9 @@ public class CrushingRecipe implements Recipe<RecipeInput> {
                         .apply(instance, CrushingResult::new)
         );
 
-        private static final MapCodec<CrushingRecipe> CODEC = RecordCodecBuilder.mapCodec(
+        public static final MapCodec<CrushingRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
-                                Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(recipe -> recipe.input),
+                                Ingredient.CODEC.fieldOf("ingredient").forGetter(recipe -> recipe.input),
                                 RESULT_CODEC
                                         .listOf()
                                         .fieldOf("result")
@@ -147,19 +141,9 @@ public class CrushingRecipe implements Recipe<RecipeInput> {
                 CrushingRecipe.Serializer::toNetwork, CrushingRecipe.Serializer::fromNetwork
         );
 
-        @Override
-        public MapCodec<CrushingRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, CrushingRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
-
 //        @Override
-//        @Nonnull
-//        public CrushingRecipe fromJson(@Nonnull ResourceLocation pRecipeId, @Nonnull JsonObject pJson) {
+//        @NonNull
+//        public CrushingRecipe fromJson(@NonNull ResourceLocation pRecipeId, @NonNull JsonObject pJson) {
 //            Ingredient ingredient = Ingredient.fromJson(GsonHelper.getAsJsonObject(pJson, "ingredient"));
 //
 //            JsonArray resultList = GsonHelper.getAsJsonArray(pJson, "result");
@@ -183,7 +167,7 @@ public class CrushingRecipe implements Recipe<RecipeInput> {
 //            return new CrushingRecipe(pRecipeId, ingredient, output1, chance1, output2, chance2);
 //        }
 
-        public static CrushingRecipe fromNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer) {
+        public static CrushingRecipe fromNetwork(@NonNull RegistryFriendlyByteBuf pBuffer) {
             Ingredient ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode(pBuffer);
 
             int i = pBuffer.readVarInt();
@@ -196,7 +180,7 @@ public class CrushingRecipe implements Recipe<RecipeInput> {
             return new CrushingRecipe(ingredient, nonnulllist);
         }
 
-        public static void toNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer, CrushingRecipe pRecipe) {
+        public static void toNetwork(@NonNull RegistryFriendlyByteBuf pBuffer, CrushingRecipe pRecipe) {
             Ingredient.CONTENTS_STREAM_CODEC.encode(pBuffer, pRecipe.input);
             pBuffer.writeVarInt(pRecipe.outputs.size());
             for (CrushingResult result : pRecipe.outputs) {

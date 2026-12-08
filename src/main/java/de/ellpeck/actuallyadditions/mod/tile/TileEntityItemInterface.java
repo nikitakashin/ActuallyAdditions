@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -52,7 +52,7 @@ public class TileEntityItemInterface extends TileEntityBase {
                 return TileEntityItemInterface.this.getSlotCount();
             }
 
-            @Nonnull
+            @NonNull
             @Override
             public ItemStack getStackInSlot(int slot) {
                 IItemHandlerInfo handler = TileEntityItemInterface.this.getSwitchedIndexHandler(slot);
@@ -62,9 +62,9 @@ public class TileEntityItemInterface extends TileEntityBase {
                 return ItemStack.EMPTY;
             }
 
-            @Nonnull
+            @NonNull
             @Override
-            public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
+            public ItemStack insertItem(int slot, @NonNull ItemStack stack, boolean simulate) {
                 IItemHandlerInfo info = TileEntityItemInterface.this.getSwitchedIndexHandler(slot);
                 if (info != null && info.isLoaded() && TileEntityItemInterface.this.isWhitelisted(info, stack, false)) {
                     ItemStack remain = info.handler.insertItem(info.switchedIndex, stack, simulate);
@@ -77,7 +77,7 @@ public class TileEntityItemInterface extends TileEntityBase {
                 return stack;
             }
 
-            @Nonnull
+            @NonNull
             @Override
             public ItemStack extractItem(int slot, int amount, boolean simulate) {
                 ItemStack stackIn = this.getStackInSlot(slot);
@@ -106,7 +106,7 @@ public class TileEntityItemInterface extends TileEntityBase {
             }
 
             @Override
-            public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
+            public boolean isItemValid(int slot, @NonNull ItemStack stack) {
                 return true;
             }
         };

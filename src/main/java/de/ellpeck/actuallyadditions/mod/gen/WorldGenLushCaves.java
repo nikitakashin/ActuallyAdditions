@@ -14,12 +14,12 @@
 //import de.ellpeck.actuallyadditions.mod.config.values.ConfigBoolValues;
 //import de.ellpeck.actuallyadditions.mod.misc.DungeonLoot;
 //import de.ellpeck.actuallyadditions.mod.tile.TileEntityGiantChest;
-//import net.minecraft.block.Block;
+//import net.minecraft.world.level.block.Block;
 //import net.minecraft.block.BlockDirectional;
-//import net.minecraft.init.Blocks;
+//import net.minecraft.world.level.block.Blocks;
 //import net.minecraft.tileentity.TileEntity;
-//import net.minecraft.util.Direction;
-//import net.minecraft.util.math.BlockPos;
+//import net.minecraft.core.Direction;
+//import net.minecraft.core.BlockPos;
 //import net.minecraft.util.math.MathHelper;
 //import net.minecraft.world.World;
 //import net.minecraft.world.gen.feature.WorldGenAbstractTree;

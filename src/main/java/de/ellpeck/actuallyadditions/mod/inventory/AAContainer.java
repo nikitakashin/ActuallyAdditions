@@ -6,8 +6,8 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.util.function.Function;
 
 public abstract class AAContainer extends AbstractContainerMenu {
@@ -20,9 +20,9 @@ public abstract class AAContainer extends AbstractContainerMenu {
         VALIDATOR = validator;
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public ItemStack quickMoveStack(@Nonnull Player player, int index) {
+    public ItemStack quickMoveStack(@NonNull Player player, int index) {
         int inventoryEnd = numSlots + 26;
         int hotbarStart = inventoryEnd + 1;
         int hotbarEnd = hotbarStart + 8;

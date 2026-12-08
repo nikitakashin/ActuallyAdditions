@@ -20,7 +20,7 @@ import de.ellpeck.actuallyadditions.mod.particle.ParticleBeam;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -28,7 +28,7 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -42,26 +42,26 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.client.ClientHooks;
 import org.joml.Matrix4f;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 public final class AssetUtil {
 
     public static final int MAX_LIGHT_X = 0xF000F0;
     public static final int MAX_LIGHT_Y = 0xF000F0;
 
-    public static final ResourceLocation GUI_INVENTORY_LOCATION = getGuiLocation("gui_inventory");
-    private static final ResourceLocation FORGE_WHITE = ResourceLocation.tryBuild("forge", "white");
+    public static final Identifier GUI_INVENTORY_LOCATION = getGuiLocation("gui_inventory");
+    private static final Identifier FORGE_WHITE = Identifier.tryBuild("forge", "white");
 
-    public static ResourceLocation getGuiLocation(String file) {
+    public static Identifier getGuiLocation(String file) {
         return ActuallyAdditions.modLoc("textures/gui/" + file + ".png");
     }
 
-    public static ResourceLocation getBookletGuiLocation(String file) {
+    public static Identifier getBookletGuiLocation(String file) {
         return getGuiLocation("booklet/" + file);
     }
 
     
-    public static void displayNameString(GuiGraphics guiGraphics, Font font, int xSize, int yPositionOfMachineText, String text) {
+    public static void displayNameString(GuiGraphicsExtractor guiGraphics, Font font, int xSize, int yPositionOfMachineText, String text) {
         guiGraphics.drawString(font, text, xSize / 2f - font.width(text) / 2f, yPositionOfMachineText, 0xFFFFFF, false);
     }
 
@@ -93,7 +93,7 @@ public final class AssetUtil {
     //    }
 
     
-    public static void renderItemWithoutScrewingWithColors(@Nonnull ItemStack stack, PoseStack matrices, int combinedOverlay, int combinedLight) {
+    public static void renderItemWithoutScrewingWithColors(@NonNull ItemStack stack, PoseStack matrices, int combinedOverlay, int combinedLight) {
         if (!stack.isEmpty()) {
             Minecraft mc = Minecraft.getInstance();
             ItemRenderer renderer = mc.getItemRenderer();
@@ -347,7 +347,7 @@ public final class AssetUtil {
     }
 
     
-    public static void renderTextInWorld(GuiGraphics guiGraphics, double offsetX, double offsetY, double offsetZ, NonNullList<String> text, int color) {
+    public static void renderTextInWorld(GuiGraphicsExtractor guiGraphics, double offsetX, double offsetY, double offsetZ, NonNullList<String> text, int color) {
         PoseStack matrices = guiGraphics.pose();
         matrices.pushPose();
         matrices.translate(offsetX,offsetY,offsetZ);

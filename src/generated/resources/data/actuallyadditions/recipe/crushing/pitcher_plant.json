@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:pitcher_plant"
-  },
+  "ingredient": "minecraft:pitcher_plant",
   "result": [
     {
       "result": {

@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "actuallyadditions:black_quartz_ore"
-  },
+  "ingredient": "actuallyadditions:black_quartz_ore",
   "result": [
     {
       "result": {

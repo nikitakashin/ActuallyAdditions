@@ -23,7 +23,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,12 +34,12 @@ public class ItemBattery extends ItemEnergy {
     }
 
     @Override
-    public boolean isFoil(@Nonnull ItemStack stack) {
+    public boolean isFoil(@NonNull ItemStack stack) {
         return ItemUtil.isEnabled(stack);
     }
 
     @Override
-    public void inventoryTick(@Nonnull ItemStack stack, Level world, @Nonnull Entity entity, int itemSlot, boolean isSelected) {
+    public void inventoryTick(@NonNull ItemStack stack, Level world, @NonNull Entity entity, int itemSlot, boolean isSelected) {
         if (!world.isClientSide && entity instanceof Player player && ItemUtil.isEnabled(stack) && !isSelected) {
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                 ItemStack slot = player.getInventory().getItem(i);
@@ -58,9 +58,9 @@ public class ItemBattery extends ItemEnergy {
         }
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public InteractionResultHolder<ItemStack> use(Level worldIn, @Nonnull Player player, @Nonnull InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level worldIn, @NonNull Player player, @NonNull InteractionHand hand) {
         if (!worldIn.isClientSide && player.isShiftKeyDown()) {
             ItemUtil.changeEnabled(player, hand);
             return InteractionResultHolder.success(player.getItemInHand(hand));
@@ -70,7 +70,7 @@ public class ItemBattery extends ItemEnergy {
 
     
     @Override
-    public void appendHoverText(@Nonnull ItemStack stack, @Nonnull TooltipContext playerIn, @Nonnull List<Component> list, @Nonnull TooltipFlag advanced) {
+    public void appendHoverText(@NonNull ItemStack stack, @NonNull TooltipContext playerIn, @NonNull List<Component> list, @NonNull TooltipFlag advanced) {
         super.appendHoverText(stack, playerIn, list, advanced);
         list.add(Component.translatable("tooltip.actuallyadditions.battery." + (ItemUtil.isEnabled(stack)
             ? "discharge"

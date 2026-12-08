@@ -21,9 +21,9 @@
 //import de.ellpeck.actuallyadditions.mod.booklet.page.ItemDisplay;
 //import de.ellpeck.actuallyadditions.mod.inventory.gui.TexturedButton;
 //import de.ellpeck.actuallyadditions.mod.util.StringUtil;
-//import net.minecraft.client.gui.screen.Screen;
-//import net.minecraft.client.gui.widget.button.Button;
-//import net.minecraft.item.ItemStack;
+//import net.minecraft.client.gui.screens.Screen;
+//import net.minecraft.client.gui.components.Button;
+//import net.minecraft.world.item.ItemStack;
 //import net.minecraft.util.text.TextFormatting;
 //import net.minecraftforge.api.distmarker.Dist;
 //import net.minecraftforge.api.distmarker.OnlyIn;

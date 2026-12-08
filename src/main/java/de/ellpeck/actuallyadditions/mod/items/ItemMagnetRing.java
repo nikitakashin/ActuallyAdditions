@@ -21,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.List;
 
 public class ItemMagnetRing extends ItemEnergy {
@@ -31,12 +31,12 @@ public class ItemMagnetRing extends ItemEnergy {
     }
 
     @Override
-    public boolean isFoil(@Nonnull ItemStack stack) {
+    public boolean isFoil(@NonNull ItemStack stack) {
         return !ItemUtil.isEnabled(stack);
     }
 
     @Override
-    public void inventoryTick(@Nonnull ItemStack stack, @Nonnull Level world, @Nonnull Entity entity, int itemSlot, boolean isSelected) {
+    public void inventoryTick(@NonNull ItemStack stack, @NonNull Level world, @NonNull Entity entity, int itemSlot, boolean isSelected) {
         if (entity instanceof Player player && !world.isClientSide && !ItemUtil.isEnabled(stack)) {
 	        if (player.isCreative() || player.isSpectator()) {
                 return;
@@ -71,9 +71,9 @@ public class ItemMagnetRing extends ItemEnergy {
         }
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public InteractionResultHolder<ItemStack> use(Level worldIn, @Nonnull Player player, @Nonnull InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level worldIn, @NonNull Player player, @NonNull InteractionHand hand) {
         if (!worldIn.isClientSide && player.isShiftKeyDown()) {
             ItemUtil.changeEnabled(player, hand);
             return InteractionResultHolder.success(player.getItemInHand(hand));

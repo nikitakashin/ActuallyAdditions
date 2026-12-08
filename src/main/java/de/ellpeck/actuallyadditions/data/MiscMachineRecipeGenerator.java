@@ -11,11 +11,11 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.concurrent.CompletableFuture;
 
 public class MiscMachineRecipeGenerator extends RecipeProvider {
@@ -29,7 +29,7 @@ public class MiscMachineRecipeGenerator extends RecipeProvider {
     }
 
     @Override
-    protected void buildRecipes(@Nonnull RecipeOutput output) {
+    protected void buildRecipes(@NonNull RecipeOutput output) {
         var recipeOutput = new NoAdvRecipeOutput(output);
 
         recipeOutput.accept(folderRecipe("pressing", "canola"), new PressingRecipe(
@@ -45,7 +45,7 @@ public class MiscMachineRecipeGenerator extends RecipeProvider {
 //        return BuiltInRegistries.ITEM.getKey(item.asItem()).getPath();
 //    }
 
-    private ResourceLocation folderRecipe(String folder, String recipe) {
+    private Identifier folderRecipe(String folder, String recipe) {
         return ActuallyAdditions.modLoc(folder + "/" + recipe);
     }
 }

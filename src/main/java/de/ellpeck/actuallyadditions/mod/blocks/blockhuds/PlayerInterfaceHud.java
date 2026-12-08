@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.Window;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityPlayerInterface;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -16,7 +16,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 public class PlayerInterfaceHud implements IBlockHud {
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void displayHud(GuiGraphics guiGraphics, Minecraft minecraft, Player player, ItemStack stack, HitResult rayCast, Window resolution) {
+    public void displayHud(GuiGraphicsExtractor guiGraphics, Minecraft minecraft, Player player, ItemStack stack, HitResult rayCast, Window resolution) {
         if (!(rayCast instanceof BlockHitResult)) {
             return;
         }

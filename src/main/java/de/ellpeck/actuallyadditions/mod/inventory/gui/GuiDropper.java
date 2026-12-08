@@ -14,16 +14,16 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerDropper;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityDropper;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 
 
 public class GuiDropper extends AAScreen<ContainerDropper> {
 
-    private static final ResourceLocation RES_LOC = AssetUtil.getGuiLocation("gui_breaker");
+    private static final Identifier RES_LOC = AssetUtil.getGuiLocation("gui_breaker");
     private final TileEntityDropper dropper;
 
     public GuiDropper(ContainerDropper container, Inventory inventory, Component title) {
@@ -41,7 +41,7 @@ public class GuiDropper extends AAScreen<ContainerDropper> {
     }
 
     @Override
-    public void renderBg(GuiGraphics guiGraphics, float f, int x, int y) {
+    public void renderBg(GuiGraphicsExtractor guiGraphics, float f, int x, int y) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
         guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86);

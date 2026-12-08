@@ -17,9 +17,9 @@
 //import de.ellpeck.actuallyadditions.mod.util.StackUtil;
 //import de.ellpeck.actuallyadditions.mod.util.StringUtil;
 //import de.ellpeck.actuallyadditions.mod.util.Util;
-//import net.minecraft.item.ItemStack;
+//import net.minecraft.world.item.ItemStack;
 //import net.minecraft.item.crafting.IRecipe;
-//import net.minecraft.item.crafting.Ingredient;
+//import net.minecraft.world.item.crafting.Ingredient;
 //import net.minecraftforge.api.distmarker.Dist;
 //import net.minecraftforge.api.distmarker.OnlyIn;
 //import net.minecraftforge.fml.client.gui.GuiUtils;

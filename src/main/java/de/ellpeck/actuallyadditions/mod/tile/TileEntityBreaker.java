@@ -35,8 +35,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 public class TileEntityBreaker extends TileEntityInventoryBase implements MenuProvider {
@@ -138,7 +138,7 @@ public class TileEntityBreaker extends TileEntityInventoryBase implements MenuPr
         this.doWork();
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public Component getDisplayName() {
         return Component.translatable(isPlacer ? "container.actuallyadditions.placer" : "container.actuallyadditions.breaker");
@@ -152,14 +152,14 @@ public class TileEntityBreaker extends TileEntityInventoryBase implements MenuPr
 
 
     @Override
-    protected void applyImplicitComponents(@Nonnull DataComponentInput input) {
+    protected void applyImplicitComponents(@NonNull DataComponentInput input) {
         super.applyImplicitComponents(input);
 
         this.isPulseMode = input.getOrDefault(ActuallyComponents.PULSE_MODE, false);
     }
 
     @Override
-    protected void collectImplicitComponents(@Nonnull DataComponentMap.Builder builder) {
+    protected void collectImplicitComponents(@NonNull DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
 
         builder.set(ActuallyComponents.PULSE_MODE, isPulseMode);

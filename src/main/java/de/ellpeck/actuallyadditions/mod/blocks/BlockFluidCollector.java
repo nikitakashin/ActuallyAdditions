@@ -26,8 +26,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.fluids.FluidUtil;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 @SuppressWarnings("deprecation")
 public class BlockFluidCollector extends FullyDirectionalBlock.Container {
@@ -54,7 +54,7 @@ public class BlockFluidCollector extends FullyDirectionalBlock.Container {
                 : level.isClientSide? TileEntityFluidCollector::clientTick : TileEntityFluidCollector::serverTick;
     }
 
-    @Nonnull
+    @NonNull
     @Override
     protected ItemInteractionResult useItemOn(ItemStack pStack, BlockState pState, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult pHitResult) {
         if (world.isClientSide)

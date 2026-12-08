@@ -23,14 +23,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 public class RenderDisplayStand implements BlockEntityRenderer<TileEntityDisplayStand> {
     public RenderDisplayStand(BlockEntityRendererProvider.Context context) {
     }
 
     @Override
-    public void render(TileEntityDisplayStand tile, float partialTicks, @Nonnull PoseStack matrices, @Nonnull MultiBufferSource buffer, int combinedLightIn, int combinedOverlayIn) {
+    public void render(TileEntityDisplayStand tile, float partialTicks, @NonNull PoseStack matrices, @NonNull MultiBufferSource buffer, int combinedLightIn, int combinedOverlayIn) {
         ItemStack stack = tile.inv.getStackInSlot(0);
         if (stack.isEmpty()) {
             return;

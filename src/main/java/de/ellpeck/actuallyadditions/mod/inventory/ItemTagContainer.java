@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 public class ItemTagContainer extends AbstractContainerMenu implements IButtonReactor {
     public ItemTagContainer(int windowId, Inventory playerInventory) {
@@ -20,14 +20,14 @@ public class ItemTagContainer extends AbstractContainerMenu implements IButtonRe
         return new ItemTagContainer(windowId, inv);
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public ItemStack quickMoveStack(@Nonnull Player pPlayer, int pIndex) {
+    public ItemStack quickMoveStack(@NonNull Player pPlayer, int pIndex) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public boolean stillValid(@Nonnull Player pPlayer) {
+    public boolean stillValid(@NonNull Player pPlayer) {
         return pPlayer.getInventory().getSelected().getItem() instanceof ItemTag;
     }
 

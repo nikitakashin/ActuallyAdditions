@@ -37,8 +37,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.text.NumberFormat;
 import java.util.List;
 
@@ -121,7 +121,7 @@ public class BlockAtomicReconstructor extends FullyDirectionalBlock.Container im
 
         
         @Override
-        public void appendHoverText(@Nonnull ItemStack pStack, @Nonnull TooltipContext context, @Nonnull List<Component> pTooltip, @Nonnull TooltipFlag pFlag) {
+        public void appendHoverText(@NonNull ItemStack pStack, @NonNull TooltipContext context, @NonNull List<Component> pTooltip, @NonNull TooltipFlag pFlag) {
             super.appendHoverText(pStack, context, pTooltip, pFlag);
 
             long sysTime = System.currentTimeMillis();

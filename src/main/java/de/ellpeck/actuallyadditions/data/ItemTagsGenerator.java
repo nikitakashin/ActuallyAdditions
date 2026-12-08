@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.concurrent.CompletableFuture;
 
 public class ItemTagsGenerator extends ItemTagsProvider {
@@ -25,7 +25,7 @@ public class ItemTagsGenerator extends ItemTagsProvider {
     }
 
     @Override
-    protected void addTags(@Nonnull HolderLookup.Provider provider) {
+    protected void addTags(@NonNull HolderLookup.Provider provider) {
         tag(ItemTags.WALLS).add(
                 ActuallyBlocks.ETHETIC_WHITE_WALL.getItem(),
                 ActuallyBlocks.ETHETIC_GREEN_WALL.getItem(),

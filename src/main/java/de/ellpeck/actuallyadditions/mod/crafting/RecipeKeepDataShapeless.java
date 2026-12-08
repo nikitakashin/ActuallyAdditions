@@ -24,7 +24,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 public class RecipeKeepDataShapeless extends ShapelessRecipe {
     public static String NAME = "copy_nbt_shapeless";
@@ -35,15 +35,15 @@ public class RecipeKeepDataShapeless extends ShapelessRecipe {
         super(recipe.getGroup(), recipe.category(), recipe.getResultItem(RegistryAccess.EMPTY), recipe.getIngredients());
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public RecipeSerializer<?> getSerializer() {
         return ActuallyRecipes.KEEP_DATA_SHAPELESS_RECIPE.get();
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public ItemStack assemble(@Nonnull CraftingInput pContainer, @Nonnull HolderLookup.Provider provider) {
+    public ItemStack assemble(@NonNull CraftingInput pContainer, @NonNull HolderLookup.Provider provider) {
         ItemStack result = super.assemble(pContainer, provider);
 
         TargetComponentIngredient donorIngredient = null;
@@ -82,13 +82,13 @@ public class RecipeKeepDataShapeless extends ShapelessRecipe {
                 RecipeKeepDataShapeless.Serializer::toNetwork, RecipeKeepDataShapeless.Serializer::fromNetwork
         );
 
-        @Nonnull
+        @NonNull
         @Override
         public MapCodec<RecipeKeepDataShapeless> codec() {
             return CODEC;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public StreamCodec<RegistryFriendlyByteBuf, RecipeKeepDataShapeless> streamCodec() {
             return STREAM_CODEC;

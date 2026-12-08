@@ -36,19 +36,19 @@ import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public class TileEntityOilGenerator extends TileEntityBase implements ISharingEnergyProvider, ISharingFluidHandler, MenuProvider {
     public final CustomEnergyStorage storage = new CustomEnergyStorage(50000, 0, CommonConfig.Machines.OIL_GENERATOR_TRANSFER.get());
     public final FluidTank tank = new FluidTank(2 * FluidType.BUCKET_VOLUME, fluid -> getRecipeForFluid(fluid) != null) {
-        @Nonnull
+        @NonNull
         @Override
         public FluidStack drain(FluidStack resource, FluidAction action) {
             return FluidStack.EMPTY;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public FluidStack drain(int maxDrain, FluidAction action) {
             return FluidStack.EMPTY;
@@ -233,7 +233,7 @@ public class TileEntityOilGenerator extends TileEntityBase implements ISharingEn
     }
 
     @Override
-    protected void applyImplicitComponents(@Nonnull DataComponentInput input) {
+    protected void applyImplicitComponents(@NonNull DataComponentInput input) {
         super.applyImplicitComponents(input);
 
         storage.setEnergyStored(input.getOrDefault(ActuallyComponents.ENERGY_STORAGE, 0));
@@ -241,7 +241,7 @@ public class TileEntityOilGenerator extends TileEntityBase implements ISharingEn
     }
 
     @Override
-    protected void collectImplicitComponents(@Nonnull DataComponentMap.Builder builder) {
+    protected void collectImplicitComponents(@NonNull DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
 
         builder.set(ActuallyComponents.ENERGY_STORAGE, storage.getEnergyStored());

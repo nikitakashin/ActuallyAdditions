@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:deepslate_copper_ore"
-  },
+  "ingredient": "minecraft:deepslate_copper_ore",
   "result": [
     {
       "result": {

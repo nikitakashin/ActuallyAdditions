@@ -15,14 +15,14 @@
 //import de.ellpeck.actuallyadditions.api.farmer.IFarmerBehavior;
 //import de.ellpeck.actuallyadditions.api.internal.IFarmer;
 //import de.ellpeck.actuallyadditions.mod.util.StackUtil;
-//import net.minecraft.block.Block;
+//import net.minecraft.world.level.block.Block;
 //
-//import net.minecraft.item.Item;
+//import net.minecraft.world.item.Item;
 //import net.minecraft.item.ItemBlock;
-//import net.minecraft.item.ItemStack;
-//import net.minecraft.util.NonNullList;
-//import net.minecraft.util.ResourceLocation;
-//import net.minecraft.util.math.BlockPos;
+//import net.minecraft.world.item.ItemStack;
+//import net.minecraft.core.NonNullList;
+//import net.minecraft.resources.Identifier;
+//import net.minecraft.core.BlockPos;
 //import net.minecraft.world.World;
 //
 //public abstract class ExUPlantFarmerBehavior implements IFarmerBehavior {
@@ -33,7 +33,7 @@
 //        if (farmer.getEnergy() >= use) {
 //            if (StackUtil.isValid(seed)) {
 //                Item item = seed.getItem();
-//                ResourceLocation reg = item.getRegistryName();
+//                Identifier reg = item.getRegistryName();
 //
 //                if (reg != null && this.getPlantName().equals(reg.toString())) {
 //                    if (item instanceof ItemBlock) {
@@ -69,7 +69,7 @@
 //        if (farmer.getEnergy() >= use) {
 //            BlockState state = world.getBlockState(pos);
 //            Block block = state.getBlock();
-//            ResourceLocation reg = block.getRegistryName();
+//            Identifier reg = block.getRegistryName();
 //
 //            if (reg != null && this.getPlantName().equals(reg.toString())) {
 //                if (block.getMetaFromState(state) >= this.getMaxStage()) {
@@ -78,7 +78,7 @@
 //                    if (StackUtil.isEmpty(drops)) return FarmerResult.FAIL;
 //                    for (ItemStack stack : drops) {
 //                        if (StackUtil.isValid(stack)) {
-//                            ResourceLocation itemReg = stack.getItem().getRegistryName();
+//                            Identifier itemReg = stack.getItem().getRegistryName();
 //                            if (itemReg != null && this.getPlantName().equals(itemReg.toString())) {
 //                                if (stack.getCount() <= 1) {
 //                                    drops.remove(stack);

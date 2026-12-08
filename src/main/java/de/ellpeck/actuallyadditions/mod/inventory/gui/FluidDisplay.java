@@ -18,12 +18,12 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.material.Fluid;
@@ -32,7 +32,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.IFluidTank;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.text.NumberFormat;
 import java.util.Collections;
 
@@ -79,7 +79,7 @@ public class FluidDisplay {
         this.drawTextNextTo = drawTextNextTo;
     }
 
-    public void draw(GuiGraphics guiGraphics) {
+    public void draw(GuiGraphicsExtractor guiGraphics) {
         Minecraft mc = Minecraft.getInstance();
 
         int barX = this.x;
@@ -103,7 +103,7 @@ public class FluidDisplay {
             float green = (float)(FastColor.ARGB32.green(color) / 255.0);
             float blue = (float)(FastColor.ARGB32.blue(color) / 255.0);
             float alpha = (float)(FastColor.ARGB32.alpha(color) / 255.0);
-            ResourceLocation stillTexture = fluidTypeExtension.getStillTexture();
+            Identifier stillTexture = fluidTypeExtension.getStillTexture();
 
             if (this.sprite == null || this.oldFluid != fluid) {
                 this.oldFluid = stack.getFluid();
@@ -155,7 +155,7 @@ public class FluidDisplay {
         BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
 
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         if (mouseX >= this.x && mouseY >= this.y && mouseX < this.x + (this.outline
             ? 26
             : 18) && mouseY < this.y + (this.outline
@@ -184,7 +184,7 @@ public class FluidDisplay {
             this.capacity = capacity;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public FluidStack getFluid() {
             return fluid;
@@ -210,13 +210,13 @@ public class FluidDisplay {
             return 0;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public FluidStack drain(int maxDrain, IFluidHandler.FluidAction action) {
             return FluidStack.EMPTY;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public FluidStack drain(FluidStack resource, IFluidHandler.FluidAction action) {
             return FluidStack.EMPTY;

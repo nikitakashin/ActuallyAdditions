@@ -16,18 +16,18 @@ import de.ellpeck.actuallyadditions.mod.network.packet.ButtonToTilePacket;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityRangedCollector;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 
 public class GuiRangedCollector extends AAScreen<ContainerRangedCollector> {
 
-    private static final ResourceLocation RES_LOC = AssetUtil.getGuiLocation("gui_ranged_collector");
+    private static final Identifier RES_LOC = AssetUtil.getGuiLocation("gui_ranged_collector");
     private final TileEntityRangedCollector collector;
 
     private FilterSettingsGui filter;
@@ -47,7 +47,7 @@ public class GuiRangedCollector extends AAScreen<ContainerRangedCollector> {
     }
 
     @Override
-    public void render(@Nonnull GuiGraphics guiGraphics, int x, int y, float f) {
+    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
         super.render(guiGraphics, x, y, f);
 
         this.filter.drawHover(guiGraphics, x, y);
@@ -61,7 +61,7 @@ public class GuiRangedCollector extends AAScreen<ContainerRangedCollector> {
     }
 
     @Override
-    public void renderBg(GuiGraphics guiGraphics, float f, int x, int y) {
+    public void renderBg(GuiGraphicsExtractor guiGraphics, float f, int x, int y) {
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
 
         guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 86, 0, 0, 176, 86);

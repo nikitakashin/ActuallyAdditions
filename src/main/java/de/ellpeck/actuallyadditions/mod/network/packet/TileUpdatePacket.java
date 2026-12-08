@@ -6,13 +6,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public record TileUpdatePacket(BlockPos pos, CompoundTag data) implements CustomPacketPayload {
 	public static final StreamCodec<FriendlyByteBuf, TileUpdatePacket> CODEC = CustomPacketPayload.codec(
 			TileUpdatePacket::write,
 			TileUpdatePacket::new);
-	public static final Type<TileUpdatePacket> ID = new Type<>(ResourceLocation.fromNamespaceAndPath(ActuallyAdditions.MODID, "tile_update"));
+	public static final Type<TileUpdatePacket> ID = new Type<>(Identifier.fromNamespaceAndPath(ActuallyAdditions.MODID, "tile_update"));
 
 
 	public TileUpdatePacket(FriendlyByteBuf buf) {

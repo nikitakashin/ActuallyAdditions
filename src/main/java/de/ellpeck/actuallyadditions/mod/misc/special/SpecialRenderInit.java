@@ -11,7 +11,7 @@
 package de.ellpeck.actuallyadditions.mod.misc.special;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -33,7 +33,7 @@ public class SpecialRenderInit {
         for (String key : properties.stringPropertyNames()) {
             String value = properties.getProperty(key);
             if (!value.isEmpty()) {
-                ResourceLocation resLoc = ResourceLocation.tryParse(value);
+                Identifier resLoc = Identifier.tryParse(value);
                 ItemStack stack = findItem(resLoc);
 
                 if (!stack.isEmpty()) {
@@ -43,7 +43,7 @@ public class SpecialRenderInit {
         }
     }
 
-    private static ItemStack findItem(ResourceLocation resLoc) {
+    private static ItemStack findItem(Identifier resLoc) {
         if (BuiltInRegistries.ITEM.containsKey(resLoc)) {
             var item = BuiltInRegistries.ITEM.getOptional(resLoc);
             if (item.isPresent()) {

@@ -17,11 +17,11 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.Optional;
 
 
-public class LaserRecipe implements Recipe<RecipeInput> {
+public class LaserRecipe implements MachineRecipe<RecipeInput> {
     public static String NAME = "laser";
     private ItemStack result;
     private Ingredient itemIngredient;
@@ -49,7 +49,6 @@ public class LaserRecipe implements Recipe<RecipeInput> {
         return itemIngredient;
     }
 
-    @Override
     public ItemStack getToastSymbol() {
         return new ItemStack(ActuallyBlocks.ATOMIC_RECONSTRUCTOR.get());
     }
@@ -66,27 +65,21 @@ public class LaserRecipe implements Recipe<RecipeInput> {
     }
 
     @Override
-    public ItemStack assemble(RecipeInput pInv, HolderLookup.Provider provider) {
+    public ItemStack assemble(RecipeInput pInv) {
         return result.copy();
     }
 
-    @Override
-    public boolean canCraftInDimensions(int pWidth, int pHeight) {
-        return false;
-    }
-
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider provider) {
         return result;
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<LaserRecipe> getSerializer() {
         return ActuallyRecipes.LASER_RECIPE.get();
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<LaserRecipe> getType() {
         return ActuallyRecipes.Types.LASER.get();
     }
 
@@ -98,11 +91,13 @@ public class LaserRecipe implements Recipe<RecipeInput> {
         return getRecipeForStack(stack).isPresent();
     }
 
-    public static class Serializer implements RecipeSerializer<LaserRecipe> {
-        private static final MapCodec<LaserRecipe> CODEC = RecordCodecBuilder.mapCodec(
+    public static class Serializer {
+        public static final MapCodec<LaserRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
-                                ItemStack.STRICT_SINGLE_ITEM_CODEC.fieldOf("result").forGetter(recipe -> recipe.result),
-                                Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(recipe -> recipe.itemIngredient),
+                                ItemStack.CODEC.validate(stack -> stack.getCount() == 1
+                                        ? com.mojang.serialization.DataResult.success(stack)
+                                        : com.mojang.serialization.DataResult.error(() -> "Laser recipe output must contain one item")).fieldOf("result").forGetter(recipe -> recipe.result),
+                                Ingredient.CODEC.fieldOf("ingredient").forGetter(recipe -> recipe.itemIngredient),
                                 Codec.INT.fieldOf("energy").forGetter(recipe -> recipe.energy)
                         )
                         .apply(instance, LaserRecipe::new)
@@ -111,18 +106,8 @@ public class LaserRecipe implements Recipe<RecipeInput> {
                 LaserRecipe.Serializer::toNetwork, LaserRecipe.Serializer::fromNetwork
         );
 
-        @Override
-        public MapCodec<LaserRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, LaserRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
-
 //        @Override
-//        public LaserRecipe fromJson(@Nonnull ResourceLocation pRecipeId, @Nonnull JsonObject pJson) {
+//        public LaserRecipe fromJson(@NonNull ResourceLocation pRecipeId, @NonNull JsonObject pJson) {
 //            Ingredient ingredient = Ingredient.fromJson(GsonHelper.getAsJsonObject(pJson, "ingredient"));
 //            int energy = GsonHelper.getAsInt(pJson, "energy");
 //            JsonObject resultObject = GsonHelper.getAsJsonObject(pJson, "result");
@@ -131,14 +116,14 @@ public class LaserRecipe implements Recipe<RecipeInput> {
 //            return new LaserRecipe(pRecipeId, result, ingredient, energy);
 //        }
 
-        public static LaserRecipe fromNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer) {
+        public static LaserRecipe fromNetwork(@NonNull RegistryFriendlyByteBuf pBuffer) {
             Ingredient ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode(pBuffer);
             int energy = pBuffer.readInt();
             ItemStack result = ItemStack.STREAM_CODEC.decode(pBuffer);
             return new LaserRecipe(result, ingredient, energy);
         }
 
-        public static void toNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer, LaserRecipe pRecipe) {
+        public static void toNetwork(@NonNull RegistryFriendlyByteBuf pBuffer, LaserRecipe pRecipe) {
             Ingredient.CONTENTS_STREAM_CODEC.encode(pBuffer, pRecipe.itemIngredient);
             pBuffer.writeInt(pRecipe.energy);
             ItemStack.STREAM_CODEC.encode(pBuffer, pRecipe.result);

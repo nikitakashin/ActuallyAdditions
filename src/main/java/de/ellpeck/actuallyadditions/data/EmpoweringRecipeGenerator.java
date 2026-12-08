@@ -12,7 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -153,7 +153,7 @@ public class EmpoweringRecipeGenerator extends RecipeProvider {
             return this;
         }
 
-        public void save(RecipeOutput consumer, ResourceLocation name) {
+        public void save(RecipeOutput consumer, Identifier name) {
             if (modifiers.size() != 4)
                 throw new IllegalStateException("invalid modifier count: " + modifiers.size() + ", recipe: " + name.toString());
 
@@ -162,7 +162,7 @@ public class EmpoweringRecipeGenerator extends RecipeProvider {
         }
 
         public void save(RecipeOutput consumer, String name) {
-            ResourceLocation res = ActuallyAdditions.modLoc("empowering/" + name);
+            Identifier res = ActuallyAdditions.modLoc("empowering/" + name);
             if (modifiers.size() != 4)
                 throw new IllegalStateException("invalid modifier count: " + modifiers.size() + ", recipe: " + res);
 

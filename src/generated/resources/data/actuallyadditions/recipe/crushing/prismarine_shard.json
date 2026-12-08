@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:prismarine_shard"
-  },
+  "ingredient": "minecraft:prismarine_shard",
   "result": [
     {
       "result": {

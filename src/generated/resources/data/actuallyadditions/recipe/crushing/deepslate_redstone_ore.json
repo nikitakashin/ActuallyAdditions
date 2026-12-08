@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:deepslate_redstone_ore"
-  },
+  "ingredient": "minecraft:deepslate_redstone_ore",
   "result": [
     {
       "result": {

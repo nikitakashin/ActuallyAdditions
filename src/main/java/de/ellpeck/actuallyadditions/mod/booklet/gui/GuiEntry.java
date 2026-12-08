@@ -18,9 +18,9 @@
 //import de.ellpeck.actuallyadditions.mod.booklet.button.EntryButton;
 //import de.ellpeck.actuallyadditions.mod.booklet.entry.BookletEntryTrials;
 //import de.ellpeck.actuallyadditions.mod.booklet.misc.BookletUtils;
-//import net.minecraft.client.gui.screen.Screen;
-//import net.minecraft.client.gui.widget.button.Button;
-//import net.minecraft.item.ItemStack;
+//import net.minecraft.client.gui.screens.Screen;
+//import net.minecraft.client.gui.components.Button;
+//import net.minecraft.world.item.ItemStack;
 //import net.minecraftforge.api.distmarker.Dist;
 //import net.minecraftforge.api.distmarker.OnlyIn;
 //

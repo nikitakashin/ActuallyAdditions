@@ -31,7 +31,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -58,7 +58,7 @@ public class TileEntityLaserRelayFluids extends TileEntityLaserRelay {
                     return 0;
                 }
 
-                @Nonnull
+                @NonNull
                 @Override
                 public FluidStack getFluidInTank(int tank) {
                     return FluidStack.EMPTY;
@@ -70,7 +70,7 @@ public class TileEntityLaserRelayFluids extends TileEntityLaserRelay {
                 }
 
                 @Override
-                public boolean isFluidValid(int tank, @Nonnull FluidStack stack) {
+                public boolean isFluidValid(int tank, @NonNull FluidStack stack) {
                     return false;
                 }
 
@@ -79,13 +79,13 @@ public class TileEntityLaserRelayFluids extends TileEntityLaserRelay {
                     return TileEntityLaserRelayFluids.this.transmitFluid(facing, resource, action);
                 }
 
-                @Nonnull
+                @NonNull
                 @Override
                 public FluidStack drain(FluidStack resource, FluidAction action) {
                     return FluidStack.EMPTY;
                 }
 
-                @Nonnull
+                @NonNull
                 @Override
                 public FluidStack drain(int maxDrain, FluidAction action) {
                     return FluidStack.EMPTY;

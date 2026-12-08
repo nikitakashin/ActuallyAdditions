@@ -9,7 +9,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -17,7 +17,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.Tags;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.concurrent.CompletableFuture;
 
 public class MiningLensGenerator extends RecipeProvider {
@@ -31,7 +31,7 @@ public class MiningLensGenerator extends RecipeProvider {
     }
 
     @Override
-    protected void buildRecipes(@Nonnull RecipeOutput recipeOutput) {
+    protected void buildRecipes(@NonNull RecipeOutput recipeOutput) {
         buildMiningLens(new NoAdvRecipeOutput(recipeOutput));
     }
 
@@ -39,7 +39,7 @@ public class MiningLensGenerator extends RecipeProvider {
 //        return BuiltInRegistries.ITEM.getKey(item.asItem()).getPath();
 //    }
 
-    private ResourceLocation folderRecipe(String folder, String recipe) {
+    private Identifier folderRecipe(String folder, String recipe) {
         return ActuallyAdditions.modLoc(folder + "/" + recipe);
     }
 

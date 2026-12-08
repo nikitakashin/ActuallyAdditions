@@ -5,7 +5,7 @@ import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
 import mezz.jei.api.ingredients.subtypes.UidContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.energy.IEnergyStorage;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -19,7 +19,7 @@ public class EnergyInterpreter implements ISubtypeInterpreter<ItemStack> {
 
 	@Override
 	@Nullable
-	public Object getSubtypeData(@NotNull ItemStack ingredient, @NotNull UidContext context) {
+	public Object getSubtypeData(@NonNull ItemStack ingredient, @NonNull UidContext context) {
 		IEnergyStorage energyStorage = CapHelper.getEnergyStorage(ingredient).orElse(null);
 		if (energyStorage != null) {
 			return energyStorage.getEnergyStored();
@@ -28,8 +28,8 @@ public class EnergyInterpreter implements ISubtypeInterpreter<ItemStack> {
 	}
 
 	@Override
-	@NotNull
-	public String getLegacyStringSubtypeInfo(@NotNull ItemStack ingredient, @NotNull UidContext context) {
+	@NonNull
+	public String getLegacyStringSubtypeInfo(@NonNull ItemStack ingredient, @NonNull UidContext context) {
 		return CapHelper.getEnergyStorage(ingredient).flatMap(storage -> {
 			if (storage.getEnergyStored() == storage.getMaxEnergyStored()) {
 				return Optional.of("charged");

@@ -12,7 +12,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 public class RecipeKeepDataShaped extends ShapedRecipe {
     public static String NAME = "copy_nbt";
@@ -20,9 +20,9 @@ public class RecipeKeepDataShaped extends ShapedRecipe {
         super(shapedRecipe.getGroup(), shapedRecipe.category(), shapedRecipe.pattern, shapedRecipe.getResultItem(null));
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public ItemStack assemble(@Nonnull CraftingInput inv, @Nonnull HolderLookup.Provider registries) {
+    public ItemStack assemble(@NonNull CraftingInput inv, @NonNull HolderLookup.Provider registries) {
         final ItemStack craftingResult = super.assemble(inv, registries);
         TargetComponentIngredient donorIngredient = null;
         ItemStack datasource = ItemStack.EMPTY;
@@ -50,7 +50,7 @@ public class RecipeKeepDataShaped extends ShapedRecipe {
     }
 
 
-    @Nonnull
+    @NonNull
     @Override
     public RecipeSerializer<?> getSerializer() {
         return ActuallyRecipes.KEEP_DATA_SHAPED_RECIPE.get();
@@ -62,13 +62,13 @@ public class RecipeKeepDataShaped extends ShapedRecipe {
                 RecipeKeepDataShaped.Serializer::toNetwork, RecipeKeepDataShaped.Serializer::fromNetwork
         );
 
-        @Nonnull
+        @NonNull
         @Override
         public MapCodec<RecipeKeepDataShaped> codec() {
             return CODEC;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public StreamCodec<RegistryFriendlyByteBuf, RecipeKeepDataShaped> streamCodec() {
             return STREAM_CODEC;

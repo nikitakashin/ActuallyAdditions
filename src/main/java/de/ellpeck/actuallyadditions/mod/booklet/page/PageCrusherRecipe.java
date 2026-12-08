@@ -16,7 +16,7 @@
 //import de.ellpeck.actuallyadditions.mod.crafting.CrushingRecipe;
 //import de.ellpeck.actuallyadditions.mod.util.StackUtil;
 //import de.ellpeck.actuallyadditions.mod.util.StringUtil;
-//import net.minecraft.item.ItemStack;
+//import net.minecraft.world.item.ItemStack;
 //import net.minecraftforge.api.distmarker.Dist;
 //import net.minecraftforge.api.distmarker.OnlyIn;
 //import net.minecraftforge.fml.client.gui.GuiUtils;

@@ -29,8 +29,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public class TileEntityDropper extends TileEntityInventoryBase implements MenuProvider {
 
@@ -127,14 +127,14 @@ public class TileEntityDropper extends TileEntityInventoryBase implements MenuPr
 
 
     @Override
-    protected void applyImplicitComponents(@Nonnull DataComponentInput input) {
+    protected void applyImplicitComponents(@NonNull DataComponentInput input) {
         super.applyImplicitComponents(input);
 
         this.isPulseMode = input.getOrDefault(ActuallyComponents.PULSE_MODE, false);
     }
 
     @Override
-    protected void collectImplicitComponents(@Nonnull DataComponentMap.Builder builder) {
+    protected void collectImplicitComponents(@NonNull DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
 
         builder.set(ActuallyComponents.PULSE_MODE, isPulseMode);

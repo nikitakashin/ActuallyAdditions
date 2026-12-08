@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 public class SlotItemHandlerUnconditioned extends SlotItemHandler {
 
@@ -54,7 +54,7 @@ public class SlotItemHandlerUnconditioned extends SlotItemHandler {
      * Helper fnct to get the stack in the slot.
      */
     @Override
-    @Nonnull
+    @NonNull
     public ItemStack getItem() {
         return this.inv.getStackInSlot(this.getSlotIndex());
     }

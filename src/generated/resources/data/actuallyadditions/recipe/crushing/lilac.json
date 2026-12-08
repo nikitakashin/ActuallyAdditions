@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:lilac"
-  },
+  "ingredient": "minecraft:lilac",
   "result": [
     {
       "result": {

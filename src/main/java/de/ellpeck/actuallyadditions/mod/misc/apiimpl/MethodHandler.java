@@ -26,7 +26,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -162,7 +162,7 @@ public class MethodHandler implements IMethodHandler {
         while (counter > 0) {
             CompoundTag compound = tag.getCompound(counter + "");
             String id =  compound.getString("ID");
-            ResourceLocation effectID = id.isEmpty() ? ResourceLocation.tryParse("speed") : ResourceLocation.tryParse(id);
+            Identifier effectID = id.isEmpty() ? Identifier.tryParse("speed") : Identifier.tryParse(id);
             Holder<MobEffect> effect = BuiltInRegistries.MOB_EFFECT.getHolder(effectID).orElse(null);
             if (effect == null) {
                 ActuallyAdditions.LOGGER.error("Unable to find effect with ID: {}, defaulting to speed", effectID);
@@ -308,7 +308,7 @@ public class MethodHandler implements IMethodHandler {
 //    }
 
 //    @Override
-//    public IBookletPage generatePicturePage(int id, ResourceLocation resLoc, int textStartY) {
+//    public IBookletPage generatePicturePage(int id, Identifier resLoc, int textStartY) {
 //        return this.generatePicturePage(id, resLoc, textStartY, 0);
 //    }
 
@@ -333,7 +333,7 @@ public class MethodHandler implements IMethodHandler {
 //    }
 
 //    @Override
-//    public IBookletPage generatePicturePage(int id, ResourceLocation resLoc, int textStartY, int priority) {
+//    public IBookletPage generatePicturePage(int id, Identifier resLoc, int textStartY, int priority) {
 //        return new PagePicture(id, resLoc, textStartY, priority);
 //    }
 

@@ -11,11 +11,11 @@
 //package de.ellpeck.actuallyadditions.mod.tile;
 //
 //import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
-//import net.minecraft.block.BlockState;
+//import net.minecraft.world.level.block.state.BlockState;
 //import net.minecraft.nbt.CompoundNBT;
 //import net.minecraft.tileentity.TileEntity;
-//import net.minecraft.util.Direction;
-//import net.minecraft.util.math.BlockPos;
+//import net.minecraft.core.Direction;
+//import net.minecraft.core.BlockPos;
 //import net.minecraftforge.common.util.LazyOptional;
 //import net.minecraftforge.energy.IEnergyStorage;
 //

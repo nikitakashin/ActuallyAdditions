@@ -28,8 +28,8 @@ import io.netty.util.internal.ConcurrentSet;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -227,7 +227,7 @@ public class ClientEvents {
     public void onGameOverlay(RenderGuiLayerEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (event.getName() == VanillaGuiLayers.CAMERA_OVERLAYS && minecraft.screen == null) { //ALL
-            GuiGraphics guiGraphics = event.getGuiGraphics();
+            GuiGraphicsExtractor guiGraphics = event.getGuiGraphics();
             Player player = minecraft.player;
             if (player == null) {
                 return;

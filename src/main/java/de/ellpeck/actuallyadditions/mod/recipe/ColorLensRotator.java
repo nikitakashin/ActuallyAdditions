@@ -2,10 +2,10 @@
 //
 //import de.ellpeck.actuallyadditions.api.internal.IAtomicReconstructor;
 //import de.ellpeck.actuallyadditions.api.recipe.IColorLensChanger;
-//import net.minecraft.block.BlockState;
-//import net.minecraft.item.DyeColor;
-//import net.minecraft.item.ItemStack;
-//import net.minecraft.util.math.BlockPos;
+//import net.minecraft.world.level.block.state.BlockState;
+//import net.minecraft.world.item.DyeColor;
+//import net.minecraft.world.item.ItemStack;
+//import net.minecraft.core.BlockPos;
 //
 //import java.util.HashMap;
 //import java.util.List;

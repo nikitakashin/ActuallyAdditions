@@ -1,7 +1,7 @@
 //package de.ellpeck.actuallyadditions.mod.util.crafting;
 //
 //import net.minecraft.inventory.InventoryCrafting;
-//import net.minecraft.item.ItemStack;
+//import net.minecraft.world.item.ItemStack;
 //import net.minecraft.item.crafting.IRecipe;
 //import net.minecraft.world.World;
 //import net.minecraftforge.registries.IForgeRegistryEntry;

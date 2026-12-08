@@ -32,8 +32,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -123,7 +123,7 @@ public class TileEntityRangedCollector extends TileEntityInventoryBase implement
 
     @Nullable
     @Override
-    public AbstractContainerMenu createMenu(int windowId, @Nonnull Inventory playerInventory, @Nonnull Player player) {
+    public AbstractContainerMenu createMenu(int windowId, @NonNull Inventory playerInventory, @NonNull Player player) {
         return new ContainerRangedCollector(windowId, playerInventory, this);
     }
 }

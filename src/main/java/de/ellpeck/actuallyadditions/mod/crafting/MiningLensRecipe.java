@@ -16,9 +16,9 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
-public class MiningLensRecipe implements Recipe<RecipeInput>, WeightedEntry {
+public class MiningLensRecipe implements MachineRecipe<RecipeInput>, WeightedEntry {
     public static final String NAME = "mining_lens";
 
     private final int weight;
@@ -55,36 +55,30 @@ public class MiningLensRecipe implements Recipe<RecipeInput>, WeightedEntry {
         return true;
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public ItemStack assemble(RecipeInput pInv, HolderLookup.Provider provider) {
+    public ItemStack assemble(RecipeInput pInv) {
         return ItemStack.EMPTY;
     }
 
-    @Override
-    public boolean canCraftInDimensions(int pWidth, int pHeight) {
-        return false;
-    }
-
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider provider) {
         return output;
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<MiningLensRecipe> getSerializer() {
         return ActuallyRecipes.MINING_LENS_RECIPE.get();
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<MiningLensRecipe> getType() {
         return ActuallyRecipes.Types.MINING_LENS.get();
     }
 
-    public static class Serializer implements RecipeSerializer<MiningLensRecipe> {
-        private static final MapCodec<MiningLensRecipe> CODEC = RecordCodecBuilder.mapCodec(
+    public static class Serializer {
+        public static final MapCodec<MiningLensRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
-                                Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(recipe -> recipe.input),
+                                Ingredient.CODEC.fieldOf("ingredient").forGetter(recipe -> recipe.input),
                                 Codec.INT.fieldOf("weight").forGetter(recipe -> recipe.weight),
                                 ItemStack.STRICT_CODEC.fieldOf("result").forGetter(recipe -> recipe.output)
                         )
@@ -94,18 +88,8 @@ public class MiningLensRecipe implements Recipe<RecipeInput>, WeightedEntry {
                 MiningLensRecipe.Serializer::toNetwork, MiningLensRecipe.Serializer::fromNetwork
         );
 
-        @Override
-        public MapCodec<MiningLensRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, MiningLensRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
-
 //        @Override
-//        public MiningLensRecipe fromJson(@Nonnull ResourceLocation pRecipeId, @Nonnull JsonObject pJson) {
+//        public MiningLensRecipe fromJson(@NonNull ResourceLocation pRecipeId, @NonNull JsonObject pJson) {
 //            Ingredient ingredient = Ingredient.fromJson(GsonHelper.getAsJsonObject(pJson, "ingredient"));
 //            int weight = GsonHelper.getAsInt(pJson, "weight");
 //            JsonObject resultObject = GsonHelper.getAsJsonObject(pJson, "result");
@@ -114,14 +98,14 @@ public class MiningLensRecipe implements Recipe<RecipeInput>, WeightedEntry {
 //            return new MiningLensRecipe(pRecipeId, ingredient, weight, result);
 //        }
 
-        public static MiningLensRecipe fromNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer) {
+        public static MiningLensRecipe fromNetwork(@NonNull RegistryFriendlyByteBuf pBuffer) {
             Ingredient ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode(pBuffer);
             int weight = pBuffer.readInt();
             ItemStack result = ItemStack.STREAM_CODEC.decode(pBuffer);
             return new MiningLensRecipe(ingredient, weight, result);
         }
 
-        public static void toNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer, MiningLensRecipe pRecipe) {
+        public static void toNetwork(@NonNull RegistryFriendlyByteBuf pBuffer, MiningLensRecipe pRecipe) {
             Ingredient.CONTENTS_STREAM_CODEC.encode(pBuffer, pRecipe.input);
             pBuffer.writeInt(pRecipe.weight);
             ItemStack.STREAM_CODEC.encode(pBuffer, pRecipe.output);

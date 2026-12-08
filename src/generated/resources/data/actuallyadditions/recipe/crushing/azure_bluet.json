@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:azure_bluet"
-  },
+  "ingredient": "minecraft:azure_bluet",
   "result": [
     {
       "result": {

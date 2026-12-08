@@ -8,7 +8,7 @@ import de.ellpeck.actuallyadditions.mod.fluids.InitFluids;
 import de.ellpeck.actuallyadditions.mod.items.ActuallyItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.WallBlock;
@@ -87,7 +87,7 @@ public class ItemModelGenerator extends ItemModelProvider {
         if (block.get() instanceof WallBlock) {
             String name = path;
             path = "block/" + path.replace("_wall", "_block");
-            withExistingParent(name, ResourceLocation.tryParse("block/wall_inventory"))
+            withExistingParent(name, Identifier.tryParse("block/wall_inventory"))
                 .texture("wall", modLoc(path));
             return;
         }

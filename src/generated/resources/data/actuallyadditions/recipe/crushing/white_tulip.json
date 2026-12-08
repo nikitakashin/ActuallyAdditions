@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:white_tulip"
-  },
+  "ingredient": "minecraft:white_tulip",
   "result": [
     {
       "result": {

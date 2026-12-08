@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -36,14 +36,14 @@ public class AACrops extends CropBlock {
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0).setValue(PERSISTENT, false));
     }
 
-    @Nonnull
+    @NonNull
     @Override
     protected ItemLike getBaseSeedId() {
         return this.itemSupplier.get();
     }
 
     @Override
-    protected boolean mayPlaceOn(@Nonnull BlockState state, @Nonnull BlockGetter level, @Nonnull BlockPos pos) {
+    protected boolean mayPlaceOn(@NonNull BlockState state, @NonNull BlockGetter level, @NonNull BlockPos pos) {
         if (level instanceof WorldGenRegion) {
             return state.is(BlockTags.DIRT);
         }
@@ -51,7 +51,7 @@ public class AACrops extends CropBlock {
     }
 
     @Override
-    protected boolean canSurvive(@Nonnull BlockState state, @Nonnull LevelReader level, @Nonnull BlockPos pos) {
+    protected boolean canSurvive(@NonNull BlockState state, @NonNull LevelReader level, @NonNull BlockPos pos) {
         if (!(level instanceof WorldGenRegion) && state.getValue(PERSISTENT) && !level.getBlockState(pos.below()).isAir())
             return true;
         return super.canSurvive(state, level, pos);
@@ -62,9 +62,9 @@ public class AACrops extends CropBlock {
         builder.add(AGE, PERSISTENT);
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    protected ItemInteractionResult useItemOn(@Nonnull ItemStack pStack, @Nonnull BlockState state, @Nonnull Level world, @Nonnull BlockPos pos, @Nonnull Player player, @Nonnull InteractionHand hand, @Nonnull BlockHitResult pHitResult) {
+    protected ItemInteractionResult useItemOn(@NonNull ItemStack pStack, @NonNull BlockState state, @NonNull Level world, @NonNull BlockPos pos, @NonNull Player player, @NonNull InteractionHand hand, @NonNull BlockHitResult pHitResult) {
         if (this.getAge(state) < 7) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }

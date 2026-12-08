@@ -6,7 +6,7 @@ import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.items.ActuallyItems;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
@@ -21,7 +21,7 @@ public class ClocheRecipes {
                 .soil(ItemTags.DIRT)
                 .setTime(800)
                 .setRender(new ClocheRenderFunctions.RenderFunctionCrop(ActuallyBlocks.CANOLA.get()))
-                .build(loadedOutput, ResourceLocation.fromNamespaceAndPath(ActuallyAdditions.MODID, "compat/cloche_canola"));
+                .build(loadedOutput, Identifier.fromNamespaceAndPath(ActuallyAdditions.MODID, "compat/cloche_canola"));
 
         ClocheRecipeBuilder.builder()
                 .output(Items.STRING, 2)
@@ -30,7 +30,7 @@ public class ClocheRecipes {
                 .soil(ItemTags.DIRT)
                 .setTime(800)
                 .setRender(new ClocheRenderFunctions.RenderFunctionCrop(ActuallyBlocks.FLAX.get()))
-                .build(loadedOutput, ResourceLocation.fromNamespaceAndPath(ActuallyAdditions.MODID, "compat/cloche_flax"));
+                .build(loadedOutput, Identifier.fromNamespaceAndPath(ActuallyAdditions.MODID, "compat/cloche_flax"));
 
         ClocheRecipeBuilder.builder()
                 .output(ActuallyItems.COFFEE_BEANS, 2)
@@ -39,7 +39,7 @@ public class ClocheRecipes {
                 .soil(ItemTags.DIRT)
                 .setTime(800)
                 .setRender(new ClocheRenderFunctions.RenderFunctionCrop(ActuallyBlocks.COFFEE.get()))
-                .build(loadedOutput, ResourceLocation.fromNamespaceAndPath(ActuallyAdditions.MODID, "compat/cloche_coffee"));
+                .build(loadedOutput, Identifier.fromNamespaceAndPath(ActuallyAdditions.MODID, "compat/cloche_coffee"));
 
         ClocheRecipeBuilder.builder()
                 .output(ActuallyItems.RICE, 2)
@@ -48,6 +48,6 @@ public class ClocheRecipes {
                 .soil(ItemTags.DIRT)
                 .setTime(800)
                 .setRender(new ClocheRenderFunctions.RenderFunctionCrop(ActuallyBlocks.RICE.get()))
-                .build(loadedOutput, ResourceLocation.fromNamespaceAndPath(ActuallyAdditions.MODID, "compat/cloche_rice"));
+                .build(loadedOutput, Identifier.fromNamespaceAndPath(ActuallyAdditions.MODID, "compat/cloche_rice"));
     }
 }

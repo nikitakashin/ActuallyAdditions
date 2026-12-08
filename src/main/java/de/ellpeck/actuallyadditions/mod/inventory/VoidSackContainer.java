@@ -12,11 +12,11 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 public class VoidSackContainer extends AbstractContainerMenu implements IButtonReactor {
     public FilterSettings filter;
@@ -68,10 +68,10 @@ public class VoidSackContainer extends AbstractContainerMenu implements IButtonR
     }
 
     @Override
-    public void clicked(int slotId, int dragType, @Nonnull ClickType clickTypeIn, @Nonnull Player player) {
+    public void clicked(int slotId, int dragType, @NonNull ContainerInput clickTypeIn, @NonNull Player player) {
         if (SlotFilter.checkFilter(this, slotId, player)) {
             return;
-        } else if (clickTypeIn == ClickType.SWAP && dragType == this.inventory.selected) {
+        } else if (clickTypeIn == ContainerInput.SWAP && dragType == this.inventory.selected) {
             return;
         } else {
             super.clicked(slotId, dragType, clickTypeIn, player);
@@ -79,7 +79,7 @@ public class VoidSackContainer extends AbstractContainerMenu implements IButtonR
     }
 
     @Override
-    public void removed(@Nonnull Player player) {
+    public void removed(@NonNull Player player) {
         ItemStack stack = this.inventory.getSelected();
         stack.set(ActuallyComponents.AUTO_INSERT, this.autoInsert);
         stack.set(ActuallyComponents.FILTER_SETTINGS, new FilterSettingsComponent(filter));
@@ -95,14 +95,14 @@ public class VoidSackContainer extends AbstractContainerMenu implements IButtonR
         }
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public ItemStack quickMoveStack(@Nonnull Player pPlayer, int pIndex) {
+    public ItemStack quickMoveStack(@NonNull Player pPlayer, int pIndex) {
         return ItemStack.EMPTY; //TODO old behavior was shift clicking moved stacks around the normal inventory
     }
 
     @Override
-    public boolean stillValid(@Nonnull Player pPlayer) {
+    public boolean stillValid(@NonNull Player pPlayer) {
         return true;
     }
 }

@@ -40,8 +40,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.util.Optional;
 
 public class TileEntityCanolaPress extends TileEntityInventoryBase implements MenuProvider, ISharingFluidHandler {
@@ -198,7 +198,7 @@ public class TileEntityCanolaPress extends TileEntityInventoryBase implements Me
     }
 
     @Override
-    protected void collectImplicitComponents(@Nonnull DataComponentMap.Builder builder) {
+    protected void collectImplicitComponents(@NonNull DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
 
         builder.set(ActuallyComponents.ENERGY_STORAGE, storage.getEnergyStored());

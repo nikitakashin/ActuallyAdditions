@@ -13,16 +13,16 @@ package de.ellpeck.actuallyadditions.mod.inventory.gui;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerEnervator;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityEnervator;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 public class GuiEnervator extends AAScreen<ContainerEnervator> {
 
-    private static final ResourceLocation RES_LOC = AssetUtil.getGuiLocation("gui_energizer");
+    private static final Identifier RES_LOC = AssetUtil.getGuiLocation("gui_energizer");
     private final TileEntityEnervator enervator;
     private EnergyDisplay energy;
 
@@ -40,13 +40,13 @@ public class GuiEnervator extends AAScreen<ContainerEnervator> {
     }
 
     @Override
-    public void render(@Nonnull GuiGraphics guiGraphics, int x, int y, float f) {
+    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
         super.render(guiGraphics, x, y, f);
         this.energy.render(guiGraphics, x, y);
     }
 
     @Override
-    public void renderBg(GuiGraphics guiGraphics, float f, int x, int y) {
+    public void renderBg(GuiGraphicsExtractor guiGraphics, float f, int x, int y) {
         guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86);
 
         guiGraphics.blit(RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 93);

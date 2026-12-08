@@ -25,10 +25,10 @@
 //import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
 //import de.ellpeck.actuallyadditions.mod.util.StringUtil;
 //import net.minecraft.client.gui.IGuiEventListener;
-//import net.minecraft.client.gui.screen.Screen;
+//import net.minecraft.client.gui.screens.Screen;
 //import net.minecraft.client.gui.widget.TextFieldWidget;
-//import net.minecraft.client.gui.widget.button.Button;
-//import net.minecraft.util.ResourceLocation;
+//import net.minecraft.client.gui.components.Button;
+//import net.minecraft.resources.Identifier;
 //import net.minecraft.util.text.StringTextComponent;
 //import net.minecraft.util.text.TextFormatting;
 //import net.minecraftforge.api.distmarker.Dist;
@@ -42,8 +42,8 @@
 //public abstract class GuiBooklet extends GuiBookletBase {
 //
 //    public static final int BUTTONS_PER_PAGE = 12;
-//    public static final ResourceLocation RES_LOC_GUI = AssetUtil.getBookletGuiLocation("gui_booklet");
-//    public static final ResourceLocation RES_LOC_GADGETS = AssetUtil.getBookletGuiLocation("gui_booklet_gadgets");
+//    public static final Identifier RES_LOC_GUI = AssetUtil.getBookletGuiLocation("gui_booklet");
+//    public static final Identifier RES_LOC_GADGETS = AssetUtil.getBookletGuiLocation("gui_booklet_gadgets");
 //    protected final BookmarkButton[] bookmarkButtons = new BookmarkButton[12];
 //    public Screen previousScreen;
 //    public GuiBookletBase parentPage;

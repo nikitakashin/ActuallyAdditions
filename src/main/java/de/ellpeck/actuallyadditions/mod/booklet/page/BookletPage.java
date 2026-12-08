@@ -15,10 +15,10 @@
 //import de.ellpeck.actuallyadditions.api.booklet.internal.GuiBookletBase;
 //import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
 //import de.ellpeck.actuallyadditions.mod.util.StringUtil;
-//import net.minecraft.block.Block;
-//import net.minecraft.client.gui.widget.button.Button;
-//import net.minecraft.fluid.Fluid;
-//import net.minecraft.item.ItemStack;
+//import net.minecraft.world.level.block.Block;
+//import net.minecraft.client.gui.components.Button;
+//import net.minecraft.world.level.material.Fluid;
+//import net.minecraft.world.item.ItemStack;
 //import net.minecraft.util.text.TextFormatting;
 //import net.minecraftforge.api.distmarker.Dist;
 //import net.minecraftforge.api.distmarker.OnlyIn;

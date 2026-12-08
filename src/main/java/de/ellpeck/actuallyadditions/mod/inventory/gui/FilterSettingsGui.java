@@ -13,7 +13,7 @@ package de.ellpeck.actuallyadditions.mod.inventory.gui;
 import de.ellpeck.actuallyadditions.mod.tile.FilterSettings;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
@@ -96,7 +96,7 @@ public class FilterSettingsGui {
                 : ChatFormatting.RED));
     }
 
-    public void drawHover(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    public void drawHover(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         Minecraft mc = Minecraft.getInstance();
         List<Component> list = new ArrayList<>();
         if (this.whitelistButton.isMouseOver(mouseX, mouseY)) {

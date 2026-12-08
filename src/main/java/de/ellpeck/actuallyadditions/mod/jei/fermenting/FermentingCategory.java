@@ -12,14 +12,14 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public class FermentingCategory implements IRecipeCategory<FermentingRecipe> {
-    private static final ResourceLocation RES_LOC = AssetUtil.getGuiLocation("gui_fermenting_barrel");
+    private static final Identifier RES_LOC = AssetUtil.getGuiLocation("gui_fermenting_barrel");
     private final IDrawableStatic background;
     private final IDrawableStatic fluidBackground;
 
@@ -73,7 +73,7 @@ public class FermentingCategory implements IRecipeCategory<FermentingRecipe> {
 	}
 
 	@Override
-	public void draw(FermentingRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
+	public void draw(FermentingRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
 		this.background.draw(guiGraphics);
 		IRecipeCategory.super.draw(recipe, recipeSlotsView, guiGraphics, mouseX, mouseY);
 		int recipeTime = recipe.getTime();

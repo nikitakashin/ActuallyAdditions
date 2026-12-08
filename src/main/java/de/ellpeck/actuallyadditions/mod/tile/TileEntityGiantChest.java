@@ -17,15 +17,15 @@
 //import de.ellpeck.actuallyadditions.mod.util.AwfulUtil;
 //import net.minecraft.entity.player.PlayerEntity;
 //import net.minecraft.nbt.CompoundNBT;
-//import net.minecraft.util.ResourceLocation;
+//import net.minecraft.resources.Identifier;
 //import net.minecraft.world.WorldServer;
 //import net.minecraft.world.storage.loot.ILootContainer;
-//import net.minecraft.world.storage.loot.LootContext;
-//import net.minecraft.world.storage.loot.LootTable;
+//import net.minecraft.world.level.storage.loot.LootContext;
+//import net.minecraft.world.level.storage.loot.LootTable;
 //
 //public class TileEntityGiantChest extends TileEntityInventoryBase implements IButtonReactor, ILootContainer {
 //
-//    public ResourceLocation lootTable;
+//    public Identifier lootTable;
 //
 //    public TileEntityGiantChest(int slotAmount, String name) {
 //        super(slotAmount, name);
@@ -49,7 +49,7 @@
 //        super.readSyncableNBT(compound, lookupProvider, type);
 //
 //        if (compound.hasKey("LootTable")) {
-//            this.lootTable = ResourceLocation.tryParse(compound.getString("LootTable"));
+//            this.lootTable = Identifier.tryParse(compound.getString("LootTable"));
 //        }
 //    }
 //
@@ -71,7 +71,7 @@
 //    }
 //
 //    @Override
-//    public ResourceLocation getLootTable() {
+//    public Identifier getLootTable() {
 //        return this.lootTable;
 //    }
 //

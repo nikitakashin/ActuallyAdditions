@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:deepslate_emerald_ore"
-  },
+  "ingredient": "minecraft:deepslate_emerald_ore",
   "result": [
     {
       "result": {

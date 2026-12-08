@@ -24,7 +24,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.EnergyStorage;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Optional;
@@ -45,7 +45,7 @@ public abstract class ItemEnergy extends ItemBase {
     }
 
     @Override
-    public void appendHoverText(@Nonnull ItemStack stack, @Nonnull TooltipContext context, @Nonnull List<Component> tooltip, @Nonnull TooltipFlag flagIn) {
+    public void appendHoverText(@NonNull ItemStack stack, @NonNull TooltipContext context, @NonNull List<Component> tooltip, @NonNull TooltipFlag flagIn) {
         super.appendHoverText(stack, context, tooltip, flagIn);
         IEnergyStorage storage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
         if(storage != null) {
@@ -57,12 +57,12 @@ public abstract class ItemEnergy extends ItemBase {
     }
 
     @Override
-    public boolean isFoil(@Nonnull ItemStack stack) {
+    public boolean isFoil(@NonNull ItemStack stack) {
         return false;
     }
 
     @Override
-    public boolean isBarVisible(@Nonnull ItemStack itemStack) {
+    public boolean isBarVisible(@NonNull ItemStack itemStack) {
         return true;
     }
 
@@ -76,7 +76,7 @@ public abstract class ItemEnergy extends ItemBase {
     }
 
     @Override
-    public int getBarColor(@Nonnull ItemStack stack) {
+    public int getBarColor(@NonNull ItemStack stack) {
         int defaultColor = super.getBarColor(stack);
         if (FMLEnvironment.dist.isClient()) {
             Minecraft mc = Minecraft.getInstance();
@@ -153,9 +153,9 @@ public abstract class ItemEnergy extends ItemBase {
 //            this.stack = stack;
 //        }
 //
-//        @Nonnull
+//        @NonNull
 //        @Override
-//        public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, @Nullable Direction side) {
+//        public <T> LazyOptional<T> getCapability(@NonNull Capability<T> cap, @Nullable Direction side) {
 //            if (cap == Capabilities.ENERGY) {
 //                return this.energyCapability.cast();
 //            }

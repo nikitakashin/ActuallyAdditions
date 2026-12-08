@@ -38,12 +38,12 @@
 //import de.ellpeck.actuallyadditions.mod.tile.*;
 //import de.ellpeck.actuallyadditions.mod.update.UpdateChecker;
 //import de.ellpeck.actuallyadditions.mod.util.Util;
-//import net.minecraft.block.Blocks;
-//import net.minecraft.fluid.Fluid;
-//import net.minecraft.item.ItemStack;
-//import net.minecraft.item.Items;
+//import net.minecraft.world.level.block.Blocks;
+//import net.minecraft.world.level.material.Fluid;
+//import net.minecraft.world.item.ItemStack;
+//import net.minecraft.world.item.Items;
 //import net.minecraft.item.crafting.IRecipe;
-//import net.minecraft.item.crafting.Ingredient;
+//import net.minecraft.world.item.crafting.Ingredient;
 //import net.minecraftforge.fluids.FluidAttributes;
 //import net.minecraftforge.fluids.FluidStack;
 //import net.minecraftforge.fluids.FluidUtil;

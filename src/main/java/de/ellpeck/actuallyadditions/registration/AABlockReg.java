@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -59,7 +59,7 @@ public class AABlockReg<B extends Block, I extends Item, T extends BlockEntity> 
         return item.get();
     }
 
-    @Nonnull
+    @NonNull
     public BlockEntityType<T> getTileEntityType() { return Objects.requireNonNull(tileEntityType.get());}
 
 

@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:lily_of_the_valley"
-  },
+  "ingredient": "minecraft:lily_of_the_valley",
   "result": [
     {
       "result": {

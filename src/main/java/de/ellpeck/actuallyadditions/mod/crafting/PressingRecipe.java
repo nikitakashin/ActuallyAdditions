@@ -14,10 +14,10 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
-public class PressingRecipe implements Recipe<RecipeInput> {
+public class PressingRecipe implements MachineRecipe<RecipeInput> {
     public static final String NAME = "pressing";
     private final Ingredient input;
     private final FluidStack output;
@@ -28,7 +28,7 @@ public class PressingRecipe implements Recipe<RecipeInput> {
     }
 
     @Override
-    public boolean matches(@Nonnull RecipeInput pInv, @Nullable Level pLevel) {
+    public boolean matches(@NonNull RecipeInput pInv, @Nullable Level pLevel) {
         return input.test(pInv.getItem(0));
     }
 
@@ -42,38 +42,32 @@ public class PressingRecipe implements Recipe<RecipeInput> {
     }
 
     @Override
-    public ItemStack assemble(RecipeInput pInv, HolderLookup.Provider provider) {
+    public ItemStack assemble(RecipeInput pInv) {
         return ItemStack.EMPTY;
-    }
-
-    @Override
-    public boolean canCraftInDimensions(int pWidth, int pHeight) {
-        return true;
     }
 
     public FluidStack getOutput() {
         return this.output;
     }
 
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider provider) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<PressingRecipe> getSerializer() {
         return ActuallyRecipes.PRESSING_RECIPE.get();
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<PressingRecipe> getType() {
         return ActuallyRecipes.Types.PRESSING.get();
     }
 
-    public static class Serializer implements RecipeSerializer<PressingRecipe> {
-        private static final MapCodec<PressingRecipe> CODEC = RecordCodecBuilder.mapCodec(
+    public static class Serializer {
+        public static final MapCodec<PressingRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
-                                Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(recipe -> recipe.input),
+                                Ingredient.CODEC.fieldOf("ingredient").forGetter(recipe -> recipe.input),
                                 FluidStack.CODEC.fieldOf("fluid").forGetter(recipe -> recipe.output)
                         )
                         .apply(instance, PressingRecipe::new)
@@ -82,19 +76,9 @@ public class PressingRecipe implements Recipe<RecipeInput> {
                 PressingRecipe.Serializer::toNetwork, PressingRecipe.Serializer::fromNetwork
         );
 
-        @Override
-        public MapCodec<PressingRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, PressingRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
-
-//        @Nonnull
+//        @NonNull
 //        @Override
-//        public PressingRecipe fromJson(@Nonnull ResourceLocation pRecipeId, @Nonnull JsonObject pJson) {
+//        public PressingRecipe fromJson(@NonNull ResourceLocation pRecipeId, @NonNull JsonObject pJson) {
 //            Ingredient ingredient = Ingredient.fromJson(GsonHelper.getAsJsonObject(pJson, "ingredient"));
 //            JsonObject result = pJson.getAsJsonObject("result");
 //            ResourceLocation fluidRes = ResourceLocation.tryParse(GsonHelper.getAsString(result, "fluid"));
@@ -107,14 +91,14 @@ public class PressingRecipe implements Recipe<RecipeInput> {
 //            return new PressingRecipe(pRecipeId, ingredient, output);
 //        }
 
-        public static PressingRecipe fromNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer) {
+        public static PressingRecipe fromNetwork(@NonNull RegistryFriendlyByteBuf pBuffer) {
             Ingredient ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode(pBuffer);
             FluidStack output = FluidStack.STREAM_CODEC.decode(pBuffer);
 
             return new PressingRecipe(ingredient, output);
         }
 
-        public static void toNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer, @Nonnull PressingRecipe pRecipe) {
+        public static void toNetwork(@NonNull RegistryFriendlyByteBuf pBuffer, @NonNull PressingRecipe pRecipe) {
             Ingredient.CONTENTS_STREAM_CODEC.encode(pBuffer, pRecipe.input);
             FluidStack.STREAM_CODEC.encode(pBuffer, pRecipe.output);
         }

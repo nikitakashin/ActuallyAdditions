@@ -15,20 +15,20 @@ import de.ellpeck.actuallyadditions.mod.inventory.ContainerCoalGenerator;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityCoalGenerator;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.List;
 
 
 public class GuiCoalGenerator extends AAScreen<ContainerCoalGenerator> {
 
-    private static final ResourceLocation RES_LOC = AssetUtil.getGuiLocation("gui_coal_generator");
+    private static final Identifier RES_LOC = AssetUtil.getGuiLocation("gui_coal_generator");
     private final TileEntityCoalGenerator generator;
     private EnergyDisplay energy;
 
@@ -46,14 +46,14 @@ public class GuiCoalGenerator extends AAScreen<ContainerCoalGenerator> {
     }
 
     @Override
-    public void render(@Nonnull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
         super.render(guiGraphics, mouseX, mouseY, partialTicks);
         this.energy.render(guiGraphics, mouseX, mouseY);
         renderTooltip(guiGraphics, mouseX, mouseY);
     }
 
     @Override
-    public void renderBg(GuiGraphics guiGraphics, float f, int x, int y) {
+    public void renderBg(GuiGraphicsExtractor guiGraphics, float f, int x, int y) {
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
 
         guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86);
@@ -68,9 +68,9 @@ public class GuiCoalGenerator extends AAScreen<ContainerCoalGenerator> {
         this.energy.draw(guiGraphics);
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    protected List<Component> getTooltipFromContainerItem(@Nonnull ItemStack stack) {
+    protected List<Component> getTooltipFromContainerItem(@NonNull ItemStack stack) {
         var tooltip = super.getTooltipFromContainerItem(stack);
 
         int burnTime = stack.getBurnTime(RecipeType.SMELTING);

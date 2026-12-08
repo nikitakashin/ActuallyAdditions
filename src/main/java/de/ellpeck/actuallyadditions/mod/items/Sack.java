@@ -31,7 +31,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.UUID;
 
 public class Sack extends ItemBase {
@@ -42,7 +42,7 @@ public class Sack extends ItemBase {
         this.isVoid = isVoid;
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public InteractionResult useOn(UseOnContext context) {
         ItemStack stack = context.getItemInHand();
@@ -89,9 +89,9 @@ public class Sack extends ItemBase {
         return InteractionResult.PASS;
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player player, @Nonnull InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level world, Player player, @NonNull InteractionHand hand) {
         ItemStack sackStack = player.getItemInHand(hand);
         if (!world.isClientSide && hand == InteractionHand.MAIN_HAND && sackStack.getItem() instanceof Sack && player instanceof ServerPlayer) {
             boolean autoInsert = sackStack.getOrDefault(ActuallyComponents.AUTO_INSERT, false);

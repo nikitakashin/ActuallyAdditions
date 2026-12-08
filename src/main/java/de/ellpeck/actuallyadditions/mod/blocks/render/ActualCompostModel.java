@@ -10,11 +10,11 @@
 //
 //import de.ellpeck.actuallyadditions.mod.blocks.BlockCompost;
 //
-//import net.minecraft.client.renderer.block.model.BakedQuad;
+//import net.minecraft.client.resources.model.geometry.BakedQuad;
 //import net.minecraft.client.renderer.block.model.IBakedModel;
 //import net.minecraft.client.renderer.block.model.ItemOverrideList;
 //import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-//import net.minecraft.util.Direction;
+//import net.minecraft.core.Direction;
 //import net.minecraftforge.common.property.IExtendedBlockState;
 //
 //public class ActualCompostModel implements IBakedModel {

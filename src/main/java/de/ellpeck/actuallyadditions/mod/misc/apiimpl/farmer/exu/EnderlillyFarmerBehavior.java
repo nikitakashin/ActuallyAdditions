@@ -11,8 +11,8 @@
 //
 //package de.ellpeck.actuallyadditions.mod.misc.apiimpl.farmer.exu;
 //
-//import net.minecraft.block.Block;
-//import net.minecraft.block.Blocks;
+//import net.minecraft.world.level.block.Block;
+//import net.minecraft.world.level.block.Blocks;
 //import net.minecraftforge.common.Tags;
 //
 //public class EnderlillyFarmerBehavior extends ExUPlantFarmerBehavior {

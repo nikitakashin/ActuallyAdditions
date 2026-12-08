@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:sunflower"
-  },
+  "ingredient": "minecraft:sunflower",
   "result": [
     {
       "result": {

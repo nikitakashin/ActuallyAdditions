@@ -34,7 +34,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -51,13 +51,13 @@ public final class ActuallyItems {
     public static final DeferredItem<ItemBase> RICE_DOUGH = ITEMS.register("rice_dough", () -> new ItemBase());
     public static final DeferredItem<ItemBase> TINY_COAL = ITEMS.register("tiny_coal", () -> new ItemBase() {
         @Override
-        public int getBurnTime(@Nonnull ItemStack itemStack, @Nullable RecipeType<?> recipeType) {
+        public int getBurnTime(@NonNull ItemStack itemStack, @Nullable RecipeType<?> recipeType) {
             return 200;
         }
     });
     public static final DeferredItem<ItemBase> TINY_CHARCOAL = ITEMS.register("tiny_charcoal", () -> new ItemBase() {
         @Override
-        public int getBurnTime(@Nonnull ItemStack itemStack, @Nullable RecipeType<?> recipeType) {
+        public int getBurnTime(@NonNull ItemStack itemStack, @Nullable RecipeType<?> recipeType) {
             return 200;
         }
     });
@@ -68,7 +68,7 @@ public final class ActuallyItems {
     public static final DeferredItem<ItemBase> LENS = ITEMS.register("lens", () -> new ItemBase());
     public static final DeferredItem<ItemBase> ENDER_STAR = ITEMS.register("ender_star", () -> new ItemBase() {
         @Override
-        public boolean isFoil(@Nonnull ItemStack pStack) {
+        public boolean isFoil(@NonNull ItemStack pStack) {
             return true;
         }
     });

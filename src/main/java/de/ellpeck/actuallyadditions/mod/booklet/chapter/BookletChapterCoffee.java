@@ -21,7 +21,7 @@
 //import de.ellpeck.actuallyadditions.mod.booklet.page.BookletPage;
 //import de.ellpeck.actuallyadditions.mod.booklet.page.PageCoffeeMachine;
 //import de.ellpeck.actuallyadditions.mod.items.ItemCoffee;
-//import net.minecraft.item.ItemStack;
+//import net.minecraft.world.item.ItemStack;
 //
 //public class BookletChapterCoffee extends BookletChapter {
 //

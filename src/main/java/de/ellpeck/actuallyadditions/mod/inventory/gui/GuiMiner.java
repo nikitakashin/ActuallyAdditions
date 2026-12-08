@@ -15,17 +15,17 @@ import de.ellpeck.actuallyadditions.mod.inventory.ContainerMiner;
 import de.ellpeck.actuallyadditions.mod.network.PacketHelperClient;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityVerticalDigger;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 
 
 public class GuiMiner extends AAScreen<ContainerMiner> {
 
-    private static final ResourceLocation RES_LOC = AssetUtil.getGuiLocation("gui_breaker");
+    private static final Identifier RES_LOC = AssetUtil.getGuiLocation("gui_breaker");
     private final TileEntityVerticalDigger miner;
 
     public GuiMiner(ContainerMiner container, Inventory inventory, Component title) {
@@ -47,7 +47,7 @@ public class GuiMiner extends AAScreen<ContainerMiner> {
         }).bounds(this.leftPos + this.imageWidth / 2 + 1, this.topPos + 75, 50, 20).build());
     }
     @Override
-    public void renderBg(GuiGraphics guiGraphics, float f, int x, int y) {
+    public void renderBg(GuiGraphicsExtractor guiGraphics, float f, int x, int y) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
         guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86);

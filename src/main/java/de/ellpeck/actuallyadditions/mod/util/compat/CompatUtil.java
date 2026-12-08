@@ -14,7 +14,7 @@
 //import net.minecraft.entity.player.PlayerEntity;
 //import net.minecraft.inventory.ContainerWorkbench;
 //import net.minecraft.nbt.CompoundNBT;
-//import net.minecraft.util.math.BlockPos;
+//import net.minecraft.core.BlockPos;
 //import net.minecraft.world.World;
 //import net.minecraftforge.fml.common.Loader;
 //import net.minecraftforge.fml.common.event.FMLInterModComms;

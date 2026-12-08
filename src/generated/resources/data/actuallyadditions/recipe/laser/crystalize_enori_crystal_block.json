@@ -1,9 +1,7 @@
 {
   "type": "actuallyadditions:laser",
   "energy": 800,
-  "ingredient": {
-    "tag": "c:storage_blocks/iron"
-  },
+  "ingredient": "#c:storage_blocks/iron",
   "result": {
     "id": "actuallyadditions:enori_crystal_block"
   }

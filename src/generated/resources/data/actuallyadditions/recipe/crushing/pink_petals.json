@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:pink_petals"
-  },
+  "ingredient": "minecraft:pink_petals",
   "result": [
     {
       "result": {

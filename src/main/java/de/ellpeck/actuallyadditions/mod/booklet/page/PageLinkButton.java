@@ -13,7 +13,7 @@
 //import de.ellpeck.actuallyadditions.api.booklet.internal.GuiBookletBase;
 //import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
 //import de.ellpeck.actuallyadditions.mod.util.StringUtil;
-//import net.minecraft.client.gui.widget.button.Button;
+//import net.minecraft.client.gui.components.Button;
 //import net.minecraftforge.api.distmarker.Dist;
 //import net.minecraftforge.api.distmarker.OnlyIn;
 //

@@ -11,7 +11,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -33,10 +33,10 @@ public class ActuallyComponents {
 					.build());
 
 
-	public static final Supplier<DataComponentType<ResourceLocation>> ITEM_TAG = DATA_COMPONENT_TYPES.register("item_tag", () ->
-			DataComponentType.<ResourceLocation>builder()
-					.persistent(ResourceLocation.CODEC)
-					.networkSynchronized(ResourceLocation.STREAM_CODEC)
+	public static final Supplier<DataComponentType<Identifier>> ITEM_TAG = DATA_COMPONENT_TYPES.register("item_tag", () ->
+			DataComponentType.<Identifier>builder()
+					.persistent(Identifier.CODEC)
+					.networkSynchronized(Identifier.STREAM_CODEC)
 					.build());
 
 	public static final Supplier<DataComponentType<Boolean>> AUTO_INSERT = DATA_COMPONENT_TYPES.register("auto_insert", () ->

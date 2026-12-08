@@ -21,7 +21,7 @@
 //import mezz.jei.api.ingredients.IIngredients;
 //import mezz.jei.api.ingredients.VanillaTypes;
 //import net.minecraft.client.Minecraft;
-//import net.minecraft.item.ItemStack;
+//import net.minecraft.world.item.ItemStack;
 //import net.minecraft.util.text.TextFormatting;
 //import net.minecraftforge.fluids.FluidStack;
 //

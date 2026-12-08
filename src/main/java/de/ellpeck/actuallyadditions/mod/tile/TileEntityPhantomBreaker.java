@@ -18,7 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 public class TileEntityPhantomBreaker extends TileEntityPhantomPlacer {
 
@@ -37,7 +37,7 @@ public class TileEntityPhantomBreaker extends TileEntityPhantomPlacer {
         return ItemStackHandlerAA.REMOVE_TRUE;
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public Component getDisplayName() {
         return Component.translatable("container.actuallyadditions.phantomBreaker");

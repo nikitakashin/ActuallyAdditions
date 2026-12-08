@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:blue_orchid"
-  },
+  "ingredient": "minecraft:blue_orchid",
   "result": [
     {
       "result": {

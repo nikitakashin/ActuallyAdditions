@@ -24,15 +24,15 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class EmpowererRecipeCategory implements IRecipeCategory<EmpowererRecipe> {
 
-    public static final ResourceLocation ID = ActuallyAdditions.modLoc("empowerer_jei");
+    public static final Identifier ID = ActuallyAdditions.modLoc("empowerer_jei");
 
     private final IDrawableStatic background;
 
@@ -84,7 +84,7 @@ public class EmpowererRecipeCategory implements IRecipeCategory<EmpowererRecipe>
 	}
 
 	@Override
-	public void draw(EmpowererRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
+	public void draw(EmpowererRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
 		this.background.draw(guiGraphics);
 		IRecipeCategory.super.draw(recipe, recipeSlotsView, guiGraphics, mouseX, mouseY);
 	}

@@ -13,10 +13,10 @@ package de.ellpeck.actuallyadditions.mod.inventory.gui;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,15 +26,15 @@ import java.util.stream.Collectors;
 public class TexturedButton extends Button {
 
     public final List<String> textList = new ArrayList<>();
-    private final ResourceLocation resLoc;
+    private final Identifier resLoc;
     public int texturePosX;
     public int texturePosY;
 
-    public TexturedButton(ResourceLocation resLoc, int x, int y, int texturePosX, int texturePosY, int width, int height, OnPress pressable) {
+    public TexturedButton(Identifier resLoc, int x, int y, int texturePosX, int texturePosY, int width, int height, OnPress pressable) {
         this(resLoc, x, y, texturePosX, texturePosY, width, height, new ArrayList<>(), pressable);
     }
 
-    public TexturedButton(ResourceLocation resLoc, int x, int y, int texturePosX, int texturePosY, int width, int height, List<String> hoverTextList, OnPress pressable) {
+    public TexturedButton(Identifier resLoc, int x, int y, int texturePosX, int texturePosY, int width, int height, List<String> hoverTextList, OnPress pressable) {
         super(x, y, width, height, Component.empty(), pressable, DEFAULT_NARRATION);
         this.texturePosX = texturePosX;
         this.texturePosY = texturePosY;
@@ -43,7 +43,7 @@ public class TexturedButton extends Button {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         int k = this.isHovered
                 ? 1
@@ -56,7 +56,7 @@ public class TexturedButton extends Button {
         //            this.mouseDragged(minecraft, x, y);
     }
 
-    public void drawHover(GuiGraphics guiGraphics, int x, int y) {
+    public void drawHover(GuiGraphicsExtractor guiGraphics, int x, int y) {
         if (this.isMouseOver(x, y)) {
             Minecraft mc = Minecraft.getInstance();
             guiGraphics.renderComponentTooltip(mc.font, this.textList.stream().map(Component::literal).collect(Collectors.toList()), x, y);

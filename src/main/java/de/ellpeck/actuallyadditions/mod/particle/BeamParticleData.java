@@ -8,7 +8,7 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 public record BeamParticleData(double endX, double endY, double endZ, int color, int maxAge, double rotationTime,
                                float size) implements ParticleOptions {
@@ -26,12 +26,12 @@ public record BeamParticleData(double endX, double endY, double endZ, int color,
 			BeamParticleData::toNetwork, BeamParticleData::fromNetwork
 	);
 
-	public static BeamParticleData fromNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer) {
+	public static BeamParticleData fromNetwork(@NonNull RegistryFriendlyByteBuf pBuffer) {
 		return new BeamParticleData(pBuffer.readDouble(), pBuffer.readDouble(), pBuffer.readDouble(), pBuffer.readInt(),
 				pBuffer.readInt(), pBuffer.readDouble(), pBuffer.readFloat());
 	}
 
-	public static void toNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer, BeamParticleData pRecipe) {
+	public static void toNetwork(@NonNull RegistryFriendlyByteBuf pBuffer, BeamParticleData pRecipe) {
 		pBuffer.writeDouble(pRecipe.endX());
 		pBuffer.writeDouble(pRecipe.endY());
 		pBuffer.writeDouble(pRecipe.endZ());

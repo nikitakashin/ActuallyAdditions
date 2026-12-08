@@ -40,8 +40,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public class TileEntityFluidCollector extends TileEntityBase implements ISharingFluidHandler, MenuProvider {
 
@@ -55,7 +55,7 @@ public class TileEntityFluidCollector extends TileEntityBase implements ISharing
             return super.fill(resource, action);
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public FluidStack drain(int maxDrain, FluidAction action) {
             if (TileEntityFluidCollector.this.isPlacer) {
@@ -64,7 +64,7 @@ public class TileEntityFluidCollector extends TileEntityBase implements ISharing
             return super.drain(maxDrain, action);
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public FluidStack drain(FluidStack resource, FluidAction action) {
             if (TileEntityFluidCollector.this.isPlacer) {
@@ -253,7 +253,7 @@ public class TileEntityFluidCollector extends TileEntityBase implements ISharing
     }
 
     @Override
-    protected void applyImplicitComponents(@Nonnull DataComponentInput input) {
+    protected void applyImplicitComponents(@NonNull DataComponentInput input) {
         super.applyImplicitComponents(input);
 
         tank.setFluid(input.getOrDefault(ActuallyComponents.FLUID_A, ActuallyComponents.FluidContents.EMPTY).get());
@@ -261,7 +261,7 @@ public class TileEntityFluidCollector extends TileEntityBase implements ISharing
     }
 
     @Override
-    protected void collectImplicitComponents(@Nonnull DataComponentMap.Builder builder) {
+    protected void collectImplicitComponents(@NonNull DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
 
         builder.set(ActuallyComponents.FLUID_A, ActuallyComponents.FluidContents.of(tank.getFluid()));

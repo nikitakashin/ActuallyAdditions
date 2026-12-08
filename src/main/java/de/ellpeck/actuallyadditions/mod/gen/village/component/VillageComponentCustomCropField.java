@@ -11,10 +11,10 @@
 //package de.ellpeck.actuallyadditions.mod.gen.village.component;
 //
 //import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
-//import net.minecraft.block.Block;
+//import net.minecraft.world.level.block.Block;
 //import net.minecraft.block.BlockCrops;
-//import net.minecraft.init.Blocks;
-//import net.minecraft.util.Direction;
+//import net.minecraft.world.level.block.Blocks;
+//import net.minecraft.core.Direction;
 //import net.minecraft.util.math.MathHelper;
 //import net.minecraft.world.World;
 //import net.minecraft.world.gen.structure.StructureBoundingBox;

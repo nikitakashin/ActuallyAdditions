@@ -19,8 +19,8 @@
 //import de.ellpeck.actuallyadditions.mod.util.StringUtil;
 //import net.minecraft.client.Minecraft;
 //import net.minecraft.client.util.ITooltipFlag.TooltipFlags;
-//import net.minecraft.item.ItemStack;
-//import net.minecraft.util.SoundEvents;
+//import net.minecraft.world.item.ItemStack;
+//import net.minecraft.sounds.SoundEvents;
 //import net.minecraft.util.text.TextFormatting;
 //import net.minecraftforge.api.distmarker.Dist;
 //import net.minecraftforge.api.distmarker.OnlyIn;

@@ -15,11 +15,11 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.util.Optional;
 
-public class ColorChangeRecipe implements Recipe<SingleRecipeInput> {
+public class ColorChangeRecipe implements MachineRecipe<SingleRecipeInput> {
     public static final String NAME = "color_change";
 
     private final Ingredient input;
@@ -31,7 +31,7 @@ public class ColorChangeRecipe implements Recipe<SingleRecipeInput> {
     }
 
     @Override
-    public boolean matches(@Nonnull SingleRecipeInput input, @Nonnull Level pLevel) {
+    public boolean matches(@NonNull SingleRecipeInput input, @NonNull Level pLevel) {
         return this.input.test(input.getItem(0));
     }
 
@@ -44,43 +44,37 @@ public class ColorChangeRecipe implements Recipe<SingleRecipeInput> {
         return true;
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider provider) {
+    public ItemStack assemble(SingleRecipeInput input) {
         return output.copy();
-    }
-
-    @Override
-    public boolean canCraftInDimensions(int pWidth, int pHeight) {
-        return false;
     }
 
     public static Optional<RecipeHolder<ColorChangeRecipe>> getRecipeForStack(ItemStack stack) {
         return ActuallyAdditionsAPI.COLOR_CHANGE_RECIPES.stream().filter(recipe -> recipe.value().matches(stack)).findFirst();
     }
 
-    @Nonnull
-    @Override
+    @NonNull
     public ItemStack getResultItem(HolderLookup.Provider provider) {
         return output.copy();
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<ColorChangeRecipe> getSerializer() {
         return ActuallyRecipes.COLOR_CHANGE_RECIPE.get();
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<ColorChangeRecipe> getType() {
         return ActuallyRecipes.Types.COLOR_CHANGE.get();
     }
 
-    public static class Serializer implements RecipeSerializer<ColorChangeRecipe> {
-        private static final MapCodec<ColorChangeRecipe> CODEC = RecordCodecBuilder.mapCodec(
+    public static class Serializer {
+        public static final MapCodec<ColorChangeRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
                                 ItemStack.STRICT_CODEC.fieldOf("result").forGetter(recipe -> recipe.output),
-                                Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(recipe -> recipe.input)
+                                Ingredient.CODEC.fieldOf("ingredient").forGetter(recipe -> recipe.input)
                         )
                         .apply(instance, ColorChangeRecipe::new)
         );
@@ -88,25 +82,15 @@ public class ColorChangeRecipe implements Recipe<SingleRecipeInput> {
                 ColorChangeRecipe.Serializer::toNetwork, ColorChangeRecipe.Serializer::fromNetwork
         );
 
-        @Override
-        public MapCodec<ColorChangeRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, ColorChangeRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
-
         @Nullable
-        public static ColorChangeRecipe fromNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer) {
+        public static ColorChangeRecipe fromNetwork(@NonNull RegistryFriendlyByteBuf pBuffer) {
             Ingredient ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode(pBuffer);
 
             ItemStack result = ItemStack.STREAM_CODEC.decode(pBuffer);
             return new ColorChangeRecipe(result, ingredient);
         }
 
-        public static void toNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer, ColorChangeRecipe pRecipe) {
+        public static void toNetwork(@NonNull RegistryFriendlyByteBuf pBuffer, ColorChangeRecipe pRecipe) {
             Ingredient.CONTENTS_STREAM_CODEC.encode(pBuffer, pRecipe.input);
             ItemStack.STREAM_CODEC.encode(pBuffer, pRecipe.output);
         }

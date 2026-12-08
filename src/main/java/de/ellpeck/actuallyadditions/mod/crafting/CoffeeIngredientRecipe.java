@@ -12,7 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
@@ -24,12 +24,12 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class CoffeeIngredientRecipe implements Recipe<RecipeInput> {
+public class CoffeeIngredientRecipe implements MachineRecipe<RecipeInput> {
 	public static final String NAME = "coffee_ingredient";
 
 	protected final Ingredient ingredient;
@@ -79,16 +79,10 @@ public class CoffeeIngredientRecipe implements Recipe<RecipeInput> {
 	}
 
 	@Override
-	public ItemStack assemble(RecipeInput container, HolderLookup.Provider registries) {
-		return getResultItem(registries);
+	public ItemStack assemble(RecipeInput container) {
+		return ItemStack.EMPTY;
 	}
 
-	@Override
-	public boolean canCraftInDimensions(int pWidth, int pHeight) {
-		return false;
-	}
-
-	@Override
 	public ItemStack getResultItem(HolderLookup.Provider registries) {
 		return ItemStack.EMPTY;
 	}
@@ -99,12 +93,12 @@ public class CoffeeIngredientRecipe implements Recipe<RecipeInput> {
 	}
 
 	@Override
-	public RecipeSerializer<?> getSerializer() {
+	public RecipeSerializer<CoffeeIngredientRecipe> getSerializer() {
 		return ActuallyRecipes.COFFEE_INGREDIENT_RECIPE.get();
 	}
 
 	@Override
-	public RecipeType<?> getType() {
+	public RecipeType<CoffeeIngredientRecipe> getType() {
 		return ActuallyRecipes.Types.COFFEE_INGREDIENT.get();
 	}
 
@@ -116,11 +110,11 @@ public class CoffeeIngredientRecipe implements Recipe<RecipeInput> {
 		return ActuallyAdditionsAPI.COFFEE_MACHINE_INGREDIENTS.stream().filter(recipe -> recipe.value().matches(ingredient)).findFirst();
 	}
 
-	public record EffectInstance(ResourceLocation effect, int duration, int amplifier) { //Simplified record for the effect instance
-		public static final EffectInstance EMPTY = new EffectInstance(ResourceLocation.tryParse("darkness"), 0, 0);
+	public record EffectInstance(Identifier effect, int duration, int amplifier) { //Simplified record for the effect instance
+		public static final EffectInstance EMPTY = new EffectInstance(Identifier.tryParse("darkness"), 0, 0);
 		public static final Codec<EffectInstance> CODEC = RecordCodecBuilder.create(
 				instance -> instance.group(
-								ResourceLocation.CODEC.fieldOf("effect").forGetter(effect -> effect.effect),
+								Identifier.CODEC.fieldOf("effect").forGetter(effect -> effect.effect),
 								Codec.INT.fieldOf("duration").forGetter(effect -> effect.duration),
 								Codec.INT.fieldOf("amplifier").forGetter(effect -> effect.amplifier)
 						)
@@ -132,7 +126,7 @@ public class CoffeeIngredientRecipe implements Recipe<RecipeInput> {
 		}
 
 		public static EffectInstance fromNetwork(FriendlyByteBuf pBuffer) {
-			ResourceLocation effect = pBuffer.readResourceLocation();
+			Identifier effect = pBuffer.readResourceLocation();
 			int duration = pBuffer.readVarInt();
 			int amplifier = pBuffer.readVarInt();
 			return new EffectInstance(effect, duration, amplifier);
@@ -145,10 +139,10 @@ public class CoffeeIngredientRecipe implements Recipe<RecipeInput> {
 		}
 	}
 
-	public static class Serializer implements RecipeSerializer<CoffeeIngredientRecipe> {
-		private static final MapCodec<CoffeeIngredientRecipe> CODEC = RecordCodecBuilder.mapCodec(
+	public static class Serializer {
+		public static final MapCodec<CoffeeIngredientRecipe> CODEC = RecordCodecBuilder.mapCodec(
 				instance -> instance.group(
-								Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(recipe -> recipe.ingredient),
+								Ingredient.CODEC.fieldOf("ingredient").forGetter(recipe -> recipe.ingredient),
 								EffectInstance.CODEC
 										.listOf()
 										.optionalFieldOf("effects", new ArrayList<>())
@@ -173,17 +167,7 @@ public class CoffeeIngredientRecipe implements Recipe<RecipeInput> {
 				CoffeeIngredientRecipe.Serializer::toNetwork, CoffeeIngredientRecipe.Serializer::fromNetwork
 		);
 
-		@Override
-		public MapCodec<CoffeeIngredientRecipe> codec() {
-			return CODEC;
-		}
-
-		@Override
-		public StreamCodec<RegistryFriendlyByteBuf, CoffeeIngredientRecipe> streamCodec() {
-			return STREAM_CODEC;
-		}
-
-		public static CoffeeIngredientRecipe fromNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer) {
+		public static CoffeeIngredientRecipe fromNetwork(@NonNull RegistryFriendlyByteBuf pBuffer) {
 			Ingredient ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode(pBuffer);
 			int i = pBuffer.readVarInt();
 			NonNullList<EffectInstance> list = NonNullList.withSize(i, EffectInstance.EMPTY);
@@ -195,7 +179,7 @@ public class CoffeeIngredientRecipe implements Recipe<RecipeInput> {
 			return new CoffeeIngredientRecipe(ingredient, list, maxAmplifier, extraText);
 		}
 
-		public static void toNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer, CoffeeIngredientRecipe pRecipe) {
+		public static void toNetwork(@NonNull RegistryFriendlyByteBuf pBuffer, CoffeeIngredientRecipe pRecipe) {
 			Ingredient.CONTENTS_STREAM_CODEC.encode(pBuffer, pRecipe.ingredient);
 			pBuffer.writeVarInt(pRecipe.instances.size());
 			for (EffectInstance effect : pRecipe.instances) {

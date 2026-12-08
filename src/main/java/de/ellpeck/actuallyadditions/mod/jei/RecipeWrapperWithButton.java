@@ -18,7 +18,7 @@
 //import de.ellpeck.actuallyadditions.mod.util.StringUtil;
 //import net.minecraft.client.Minecraft;
 //
-//import javax.annotation.Nullable;
+//import org.jspecify.annotations.Nullable;
 //import java.util.Collections;
 //import java.util.List;
 //

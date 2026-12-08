@@ -34,8 +34,8 @@ import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.util.Optional;
 
 public class TileEntityFermentingBarrel extends TileEntityBase implements ISharingFluidHandler, MenuProvider {
@@ -130,7 +130,7 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
     }
 
     @Override
-    protected void collectImplicitComponents(@Nonnull DataComponentMap.Builder builder) {
+    protected void collectImplicitComponents(@NonNull DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
 
         builder.set(ActuallyComponents.FLUID_A, ActuallyComponents.FluidContents.of(tanks.inputTank.getFluid()));
@@ -181,7 +181,7 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
         return Direction.values();
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public Component getDisplayName() {
         return Component.translatable("container.actuallyadditions.fermenting_barrel");
@@ -189,7 +189,7 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
 
     @Nullable
     @Override
-    public AbstractContainerMenu createMenu(int windowId, @Nonnull Inventory playerInventory, @Nonnull Player p_createMenu_3_) {
+    public AbstractContainerMenu createMenu(int windowId, @NonNull Inventory playerInventory, @NonNull Player p_createMenu_3_) {
         return new ContainerFermentingBarrel(windowId, playerInventory, this);
     }
 
@@ -213,7 +213,7 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
             return 2;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public FluidStack getFluidInTank(int tank) {
             return tank == 0 ? inputTank.getFluid() : outputTank.getFluid();
@@ -225,7 +225,7 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
         }
 
         @Override
-        public boolean isFluidValid(int tank, @Nonnull FluidStack stack) {
+        public boolean isFluidValid(int tank, @NonNull FluidStack stack) {
             return tank == 0 && TileEntityFermentingBarrel.validInput(stack);
         }
 
@@ -281,7 +281,7 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
             outputTank.readFromNBT(lookupProvider, nbt.getCompound("outputTank"));
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public FluidStack drain(FluidStack resource, FluidAction action) {
             if (resource.isEmpty() || resource.getFluid() != outputTank.getFluid().getFluid())
@@ -290,7 +290,7 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
             return drain(resource.getAmount(), action);
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public FluidStack drain(int maxDrain, FluidAction action) {
             int drained = maxDrain;

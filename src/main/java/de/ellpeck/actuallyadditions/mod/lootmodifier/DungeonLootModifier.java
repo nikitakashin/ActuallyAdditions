@@ -12,7 +12,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
@@ -35,7 +35,7 @@ public class DungeonLootModifier extends LootModifier {
 	protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
 		RandomSource random = context.getRandom();
 		if (CommonConfig.Other.DUNGEON_LOOT.get()) {
-			ResourceLocation lootTable = context.getQueriedLootTableId();
+			Identifier lootTable = context.getQueriedLootTableId();
 			boolean addCrystals = false;
 			boolean addDrillCore = false;
 			boolean addQuartz = false;

@@ -1,7 +1,7 @@
 package de.ellpeck.actuallyadditions.mod.inventory.slot;
 
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -20,10 +20,10 @@ import org.jetbrains.annotations.Nullable;
 public class ArmorSlot extends Slot {
 	private final EquipmentSlot slot;
 	@Nullable
-	private final ResourceLocation emptyIcon;
+	private final Identifier emptyIcon;
 
 	public ArmorSlot(
-			Container container, EquipmentSlot slot, int slotIndex, int x, int y, @Nullable ResourceLocation emptyIcon
+			Container container, EquipmentSlot slot, int slotIndex, int x, int y, @Nullable Identifier emptyIcon
 	) {
 		super(container, slotIndex, x, y);
 		this.slot = slot;
@@ -49,7 +49,7 @@ public class ArmorSlot extends Slot {
 	}
 
 	@Override
-	public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
+	public Pair<Identifier, Identifier> getNoItemIcon() {
 		return this.emptyIcon != null ? Pair.of(InventoryMenu.BLOCK_ATLAS, this.emptyIcon) : super.getNoItemIcon();
 	}
 }

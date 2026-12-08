@@ -39,7 +39,7 @@ import de.ellpeck.actuallyadditions.mod.particle.ActuallyParticles;
 import de.ellpeck.actuallyadditions.mod.util.ResourceReloader;
 import de.ellpeck.actuallyadditions.mod.util.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -136,11 +136,11 @@ public class ActuallyAdditions {
     private void onConfigReload(ModConfigEvent event) {
         if (event.getConfig().getType() == ModConfig.Type.COMMON) {
             CommonConfig.Other.redstoneConfigureItem =
-                    BuiltInRegistries.ITEM.getOptional(ResourceLocation.tryParse(CommonConfig.Other.REDSTONECONFIGURATOR.get())).orElse(Items.AIR);
+                    BuiltInRegistries.ITEM.getOptional(Identifier.tryParse(CommonConfig.Other.REDSTONECONFIGURATOR.get())).orElse(Items.AIR);
             CommonConfig.Other.relayConfigureItem =
-                    BuiltInRegistries.ITEM.getOptional(ResourceLocation.tryParse(CommonConfig.Other.RELAYCONFIGURATOR.get())).orElse(Items.AIR);
+                    BuiltInRegistries.ITEM.getOptional(Identifier.tryParse(CommonConfig.Other.RELAYCONFIGURATOR.get())).orElse(Items.AIR);
             CommonConfig.Other.farmerConfigureItem =
-                    BuiltInRegistries.ITEM.getOptional(ResourceLocation.tryParse(CommonConfig.Other.FARMERCONFIG.get())).orElse(Items.AIR);
+                    BuiltInRegistries.ITEM.getOptional(Identifier.tryParse(CommonConfig.Other.FARMERCONFIG.get())).orElse(Items.AIR);
         }
     }
 
@@ -160,7 +160,7 @@ public class ActuallyAdditions {
         WorldData.clear();
     }
 
-    public static ResourceLocation modLoc(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+    public static Identifier modLoc(String path) {
+        return Identifier.fromNamespaceAndPath(MODID, path);
     }
 }

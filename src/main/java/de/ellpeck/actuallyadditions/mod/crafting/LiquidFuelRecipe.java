@@ -14,9 +14,9 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
-public class LiquidFuelRecipe implements Recipe<RecipeInput> {
+public class LiquidFuelRecipe implements MachineRecipe<RecipeInput> {
     public static String NAME = "liquid_fuel";
     //TODO 1.22 change from FluidStack to Neo:FluidIngredient
     private FluidStack fuel;
@@ -44,7 +44,7 @@ public class LiquidFuelRecipe implements Recipe<RecipeInput> {
     }
 
     @Override
-    public boolean matches(@Nonnull RecipeInput pInv,@Nonnull Level pLevel) {
+    public boolean matches(@NonNull RecipeInput pInv,@NonNull Level pLevel) {
         return false;
     }
 
@@ -65,37 +65,31 @@ public class LiquidFuelRecipe implements Recipe<RecipeInput> {
         return fuel;
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public ItemStack assemble(RecipeInput pInv, HolderLookup.Provider provider) {
+    public ItemStack assemble(RecipeInput pInv) {
         return ItemStack.EMPTY;
     }
 
-    @Override
-    public boolean canCraftInDimensions(int pWidth, int pHeight) {
-        return false;
-    }
-
-    @Nonnull
-    @Override
+    @NonNull
     public ItemStack getResultItem(HolderLookup.Provider provider) {
         return ItemStack.EMPTY;
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<LiquidFuelRecipe> getSerializer() {
         return ActuallyRecipes.LIQUID_FUEL_RECIPE.get();
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<LiquidFuelRecipe> getType() {
         return ActuallyRecipes.Types.LIQUID_FUEL.get();
     }
 
-    public static class Serializer implements RecipeSerializer<LiquidFuelRecipe> {
-        private static final MapCodec<LiquidFuelRecipe> CODEC = RecordCodecBuilder.mapCodec(
+    public static class Serializer {
+        public static final MapCodec<LiquidFuelRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
                                 FluidStack.CODEC.fieldOf("fuel").forGetter(recipe -> recipe.fuel),
                                 Codec.INT.fieldOf("total_energy").forGetter(recipe -> recipe.totalEnergy),
@@ -107,19 +101,9 @@ public class LiquidFuelRecipe implements Recipe<RecipeInput> {
                 LiquidFuelRecipe.Serializer::toNetwork, LiquidFuelRecipe.Serializer::fromNetwork
         );
 
-        @Override
-        public MapCodec<LiquidFuelRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, LiquidFuelRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
-
-//        @Nonnull
+//        @NonNull
 //        @Override
-//        public LiquidFuelRecipe fromJson(@Nonnull ResourceLocation pId, JsonObject pJson) {
+//        public LiquidFuelRecipe fromJson(@NonNull ResourceLocation pId, JsonObject pJson) {
 //            JsonObject ingredient = pJson.getAsJsonObject("ingredient");
 //
 //            ResourceLocation fluidRes = ResourceLocation.tryParse(GsonHelper.getAsString(ingredient, "fluid"));
@@ -135,14 +119,14 @@ public class LiquidFuelRecipe implements Recipe<RecipeInput> {
 //            return new LiquidFuelRecipe(pId, input, totalEnergy, burnTime);
 //        }
 
-        public static LiquidFuelRecipe fromNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer) {
+        public static LiquidFuelRecipe fromNetwork(@NonNull RegistryFriendlyByteBuf pBuffer) {
             FluidStack input = FluidStack.STREAM_CODEC.decode(pBuffer);
             int totalEnergy = pBuffer.readInt();
             int burnTime = pBuffer.readInt();
             return new LiquidFuelRecipe(input, totalEnergy, burnTime);
         }
 
-        public static void toNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer, LiquidFuelRecipe pRecipe) {
+        public static void toNetwork(@NonNull RegistryFriendlyByteBuf pBuffer, LiquidFuelRecipe pRecipe) {
             FluidStack.STREAM_CODEC.encode(pBuffer, pRecipe.fuel);
             pBuffer.writeInt(pRecipe.totalEnergy);
             pBuffer.writeInt(pRecipe.burnTime);

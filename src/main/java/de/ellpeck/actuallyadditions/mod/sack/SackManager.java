@@ -13,7 +13,7 @@ import net.neoforged.fml.util.thread.SidedThreadGroups;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.HashMap;
 import java.util.Optional;
 import java.util.UUID;
@@ -102,7 +102,7 @@ public class SackManager extends SavedData {
     }
 
     @Override
-    @Nonnull
+    @NonNull
     public CompoundTag save(CompoundTag compound, HolderLookup.Provider provider) {
         ListTag sacks = new ListTag();
         data.forEach(((uuid, sackData) -> sacks.add(sackData.toNBT(provider))));

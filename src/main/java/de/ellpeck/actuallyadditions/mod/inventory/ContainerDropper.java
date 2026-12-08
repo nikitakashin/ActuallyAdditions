@@ -20,7 +20,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.Objects;
 
 public class ContainerDropper extends AbstractContainerMenu {
@@ -53,9 +53,9 @@ public class ContainerDropper extends AbstractContainerMenu {
         }
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public ItemStack quickMoveStack(@Nonnull Player player, int slot) {
+    public ItemStack quickMoveStack(@NonNull Player player, int slot) {
         int inventoryStart = 9;
         int inventoryEnd = inventoryStart + 26;
         int hotbarStart = inventoryEnd + 1;

@@ -14,16 +14,16 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerBioReactor;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityBioReactor;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 public class GuiBioReactor extends AAScreen<ContainerBioReactor> {
 
-    private static final ResourceLocation RES_LOC = AssetUtil.getGuiLocation("gui_bio_reactor");
+    private static final Identifier RES_LOC = AssetUtil.getGuiLocation("gui_bio_reactor");
     private final TileEntityBioReactor tile;
     private EnergyDisplay energy;
 
@@ -41,13 +41,13 @@ public class GuiBioReactor extends AAScreen<ContainerBioReactor> {
     }
 
     @Override
-    public void render(@Nonnull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
         super.render(guiGraphics, mouseX, mouseY, partialTicks);
         this.energy.render(guiGraphics, mouseX, mouseY);
     }
 
     @Override
-    public void renderBg(GuiGraphics guiGraphics, float partialTicks, int x, int y) {
+    public void renderBg(GuiGraphicsExtractor guiGraphics, float partialTicks, int x, int y) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
         guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86);

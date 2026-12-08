@@ -24,10 +24,10 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 import top.theillusivec4.curios.api.CuriosApi;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 public class ItemCrafterOnAStick extends ItemBase {
     private static final Component CONTAINER_TITLE = Component.translatable("container.crafting");
@@ -36,9 +36,9 @@ public class ItemCrafterOnAStick extends ItemBase {
         super(ActuallyItems.defaultNonStacking());
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, @Nonnull Player player, @Nonnull InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level world, @NonNull Player player, @NonNull InteractionHand hand) {
         if (!world.isClientSide) {
             openCraftingMenu(player);
         }
@@ -50,13 +50,13 @@ public class ItemCrafterOnAStick extends ItemBase {
             return;
         player.openMenu(new SimpleMenuProvider((windowId, playerInventory, playerEntity) -> new CraftingMenu(windowId, playerInventory, ContainerLevelAccess.create(player.level(), player.blockPosition())){
             @Override
-            public boolean stillValid(@NotNull Player playerIn) {
+            public boolean stillValid(@NonNull Player playerIn) {
                 return true;
             }
         }, CONTAINER_TITLE));
     }
 
-    public static boolean hasCrafterOnAStick(@Nonnull Player player) {
+    public static boolean hasCrafterOnAStick(@NonNull Player player) {
         if (player.getMainHandItem().getItem() instanceof ItemCrafterOnAStick || player.getOffhandItem().getItem() instanceof ItemCrafterOnAStick) {
             return true;
         }
@@ -79,7 +79,7 @@ public class ItemCrafterOnAStick extends ItemBase {
         return false;
     }
 
-    public static boolean isCrafterOnAStick(@Nonnull ItemStack stack) {
+    public static boolean isCrafterOnAStick(@NonNull ItemStack stack) {
         return stack.getItem() instanceof ItemCrafterOnAStick;
     }
 }

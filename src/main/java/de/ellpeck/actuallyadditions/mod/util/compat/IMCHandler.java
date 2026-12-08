@@ -20,8 +20,8 @@
 //import de.ellpeck.actuallyadditions.mod.blocks.BlockTinyTorch;
 //import de.ellpeck.actuallyadditions.mod.blocks.BlockWildPlant;
 //import de.ellpeck.actuallyadditions.mod.blocks.base.BlockPlant;
-//import net.minecraft.block.Block;
-//import net.minecraft.item.Item;
+//import net.minecraft.world.level.block.Block;
+//import net.minecraft.world.item.Item;
 //import net.minecraftforge.fml.common.event.FMLInterModComms;
 //
 //public final class IMCHandler {

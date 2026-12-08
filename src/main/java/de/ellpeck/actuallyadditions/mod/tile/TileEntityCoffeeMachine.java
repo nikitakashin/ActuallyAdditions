@@ -45,8 +45,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public class TileEntityCoffeeMachine extends TileEntityInventoryBase implements MenuProvider, IButtonReactor, ISharingFluidHandler {
 
@@ -62,13 +62,13 @@ public class TileEntityCoffeeMachine extends TileEntityInventoryBase implements 
     public final CustomEnergyStorage storage = new CustomEnergyStorage(300000, 250, 0);
 
     public final AATank tank = new AATank(4 * FluidType.BUCKET_VOLUME) {
-        @Nonnull
+        @NonNull
         @Override
         public FluidStack drain(int maxDrain, FluidAction action) {
             return FluidStack.EMPTY;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public FluidStack drain(FluidStack resource, FluidAction action) {
             return FluidStack.EMPTY;
@@ -269,7 +269,7 @@ public class TileEntityCoffeeMachine extends TileEntityInventoryBase implements 
     }
 
     @Override
-    protected void collectImplicitComponents(@Nonnull DataComponentMap.Builder builder) {
+    protected void collectImplicitComponents(@NonNull DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
 
         builder.set(ActuallyComponents.ENERGY_STORAGE, storage.getEnergyStored());

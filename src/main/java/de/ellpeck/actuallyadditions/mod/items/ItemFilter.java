@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.List;
 
 public class ItemFilter extends ItemBase {
@@ -41,7 +41,7 @@ public class ItemFilter extends ItemBase {
 
     
     @Override
-    public void appendHoverText(ItemStack stack, @Nonnull TooltipContext pContext, List<Component> tooltip, TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, @NonNull TooltipContext pContext, List<Component> tooltip, TooltipFlag flagIn) {
         super.appendHoverText(stack, pContext, tooltip, flagIn);
 
         ItemStackHandlerAA inv = new ItemStackHandlerAA(ContainerFilter.SLOT_AMOUNT);

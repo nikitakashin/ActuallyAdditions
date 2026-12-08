@@ -13,7 +13,7 @@ package de.ellpeck.actuallyadditions.mod.util;
 import de.ellpeck.actuallyadditions.mod.components.ActuallyComponents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -25,7 +25,7 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 public final class ItemUtil {
 
     public static Item getItemFromName(String name) {
-        return BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(name));
+        return BuiltInRegistries.ITEM.get(Identifier.tryParse(name));
     }
 
     //    public static boolean contains(ItemStack[] array, ItemStack stack, boolean checkWildcard) {

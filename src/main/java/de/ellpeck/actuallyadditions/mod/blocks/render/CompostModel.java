@@ -5,7 +5,7 @@
 //import java.util.EnumMap;
 //import java.util.List;
 //
-//import javax.annotation.Nullable;
+//import org.jspecify.annotations.Nullable;
 //import javax.vecmath.Axis;
 //
 //import com.google.common.collect.ImmutableList;
@@ -14,11 +14,11 @@
 //
 //
 //import net.minecraft.client.Minecraft;
-//import net.minecraft.client.renderer.block.model.BakedQuad;
+//import net.minecraft.client.resources.model.geometry.BakedQuad;
 //import net.minecraft.client.renderer.block.model.IBakedModel;
 //import net.minecraft.client.renderer.block.model.ItemOverrideList;
 //import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-//import net.minecraft.util.Direction;
+//import net.minecraft.core.Direction;
 //import net.minecraftforge.common.model.TRSRTransformation;
 //
 //public class CompostModel implements IBakedModel {

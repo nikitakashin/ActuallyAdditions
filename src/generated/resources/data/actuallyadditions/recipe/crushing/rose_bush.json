@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:rose_bush"
-  },
+  "ingredient": "minecraft:rose_bush",
   "result": [
     {
       "result": {

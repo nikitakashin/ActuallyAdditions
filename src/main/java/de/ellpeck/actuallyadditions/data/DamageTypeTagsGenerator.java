@@ -9,7 +9,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.concurrent.CompletableFuture;
 
 public class DamageTypeTagsGenerator extends DamageTypeTagsProvider {
@@ -18,7 +18,7 @@ public class DamageTypeTagsGenerator extends DamageTypeTagsProvider {
 	}
 
 	@Override
-	protected void addTags(@Nonnull HolderLookup.Provider pProvider) {
+	protected void addTags(@NonNull HolderLookup.Provider pProvider) {
 		tag(DamageTypeTags.BYPASSES_ARMOR).add(
 				ActuallyDamageTypes.ATOMIC_RECONSTRUCTOR
 		);

@@ -1,9 +1,7 @@
 {
   "type": "actuallyadditions:laser",
   "energy": 2000,
-  "ingredient": {
-    "item": "actuallyadditions:laser_relay_item"
-  },
+  "ingredient": "actuallyadditions:laser_relay_item",
   "result": {
     "id": "actuallyadditions:laser_relay"
   }

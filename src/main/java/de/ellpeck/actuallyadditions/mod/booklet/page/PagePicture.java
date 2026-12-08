@@ -13,23 +13,23 @@
 //import com.mojang.blaze3d.systems.RenderSystem;
 //import de.ellpeck.actuallyadditions.api.booklet.internal.GuiBookletBase;
 //import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
-//import net.minecraft.util.ResourceLocation;
+//import net.minecraft.resources.Identifier;
 //import net.minecraftforge.api.distmarker.Dist;
 //import net.minecraftforge.api.distmarker.OnlyIn;
 //import net.minecraftforge.fml.client.gui.GuiUtils;
 //
 //public class PagePicture extends BookletPage {
 //
-//    private final ResourceLocation resLoc;
+//    private final Identifier resLoc;
 //    private final int yTextOffset;
 //
-//    public PagePicture(int localizationKey, ResourceLocation resLoc, int yTextOffset, int priority) {
+//    public PagePicture(int localizationKey, Identifier resLoc, int yTextOffset, int priority) {
 //        super(localizationKey, priority);
 //        this.resLoc = resLoc;
 //        this.yTextOffset = yTextOffset;
 //    }
 //
-//    public PagePicture(int localizationKey, ResourceLocation resLoc, int yTextOffset) {
+//    public PagePicture(int localizationKey, Identifier resLoc, int yTextOffset) {
 //        super(localizationKey);
 //        this.yTextOffset = yTextOffset;
 //        this.resLoc = resLoc;

@@ -5,13 +5,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public record SyncPlayerPacket(CompoundTag tag) implements CustomPacketPayload {
 	public static final StreamCodec<FriendlyByteBuf, SyncPlayerPacket> CODEC = CustomPacketPayload.codec(
 			SyncPlayerPacket::write,
 			SyncPlayerPacket::new);
-	public static final Type<SyncPlayerPacket> ID = new Type<>(ResourceLocation.fromNamespaceAndPath(ActuallyAdditions.MODID, "sync_player"));
+	public static final Type<SyncPlayerPacket> ID = new Type<>(Identifier.fromNamespaceAndPath(ActuallyAdditions.MODID, "sync_player"));
 
 
 	public SyncPlayerPacket(FriendlyByteBuf buf) {

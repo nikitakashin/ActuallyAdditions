@@ -10,7 +10,7 @@
 // */
 //package de.ellpeck.actuallyadditions.mod.util.crafting;
 //
-//import net.minecraft.item.ItemStack;
+//import net.minecraft.world.item.ItemStack;
 //import net.minecraft.item.crafting.IRecipe;
 //
 //public final class RecipeHandler {

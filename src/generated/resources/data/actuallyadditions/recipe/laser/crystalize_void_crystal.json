@@ -1,9 +1,7 @@
 {
   "type": "actuallyadditions:laser",
   "energy": 60,
-  "ingredient": {
-    "tag": "minecraft:coals"
-  },
+  "ingredient": "#minecraft:coals",
   "result": {
     "id": "actuallyadditions:void_crystal"
   }

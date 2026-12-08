@@ -38,8 +38,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 public class TileEntityPhantomPlacer extends TileEntityInventoryBase implements IPhantomTile, IButtonReactor, MenuProvider {
@@ -238,7 +238,7 @@ public class TileEntityPhantomPlacer extends TileEntityInventoryBase implements 
         this.sendUpdate();
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public Component getDisplayName() {
         return Component.translatable("container.actuallyadditions.phantomPlacer");

@@ -32,13 +32,13 @@ import de.ellpeck.actuallyadditions.mod.util.StackUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -233,7 +233,7 @@ public class CommonEvents {
     public void onAnvilEvent(AnvilUpdateEvent event) {
         if (!event.getLeft().isEmpty() && event.getLeft().getItem() instanceof ItemTag && event.getName() != null && !event.getName().isEmpty()) {
             event.setCost(0);
-            ResourceLocation tagLocation = ResourceLocation.tryParse(event.getName());
+            Identifier tagLocation = Identifier.tryParse(event.getName());
             if (tagLocation != null) {
                 TagKey<Item> tagKey = TagKey.create(Registries.ITEM, tagLocation);
                 var tag = BuiltInRegistries.ITEM.getTag(tagKey);

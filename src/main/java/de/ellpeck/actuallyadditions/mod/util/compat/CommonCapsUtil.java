@@ -16,7 +16,7 @@
 //import de.ellpeck.actuallyadditions.mod.tile.TileEntityItemViewer;
 //import de.ellpeck.actuallyadditions.mod.tile.TileEntityItemViewer.SlotlessItemHandlerInfo;
 //import de.ellpeck.actuallyadditions.mod.util.StackUtil;
-//import net.minecraft.item.ItemStack;
+//import net.minecraft.world.item.ItemStack;
 //import net.minecraftforge.items.IItemHandler;
 //
 //public final class CommonCapsUtil {

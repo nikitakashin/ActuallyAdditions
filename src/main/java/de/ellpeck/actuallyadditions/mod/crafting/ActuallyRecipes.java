@@ -22,15 +22,15 @@ public class ActuallyRecipes {
 
     public static final Supplier<RecipeSerializer<?>> KEEP_DATA_SHAPED_RECIPE = SERIALIZERS.register(RecipeKeepDataShaped.NAME, RecipeKeepDataShaped.Serializer::new);
     public static final Supplier<RecipeSerializer<?>> KEEP_DATA_SHAPELESS_RECIPE = SERIALIZERS.register(RecipeKeepDataShapeless.NAME, RecipeKeepDataShapeless.Serializer::new);
-    public static final Supplier<RecipeSerializer<?>> LASER_RECIPE = SERIALIZERS.register(LaserRecipe.NAME, LaserRecipe.Serializer::new);
-    public static final Supplier<RecipeSerializer<?>> EMPOWERING_RECIPE = SERIALIZERS.register(EmpowererRecipe.NAME, EmpowererRecipe.Serializer::new);
-    public static final Supplier<RecipeSerializer<?>> CRUSHING_RECIPE = SERIALIZERS.register(CrushingRecipe.NAME, CrushingRecipe.Serializer::new);
-    public static final Supplier<RecipeSerializer<?>> LIQUID_FUEL_RECIPE = SERIALIZERS.register(LiquidFuelRecipe.NAME, LiquidFuelRecipe.Serializer::new);
-    public static final Supplier<RecipeSerializer<?>> PRESSING_RECIPE = SERIALIZERS.register(PressingRecipe.NAME, PressingRecipe.Serializer::new);
-    public static final Supplier<RecipeSerializer<?>> FERMENTING_RECIPE = SERIALIZERS.register(FermentingRecipe.NAME, FermentingRecipe.Serializer::new);
-    public static final Supplier<RecipeSerializer<?>> COLOR_CHANGE_RECIPE = SERIALIZERS.register(ColorChangeRecipe.NAME, ColorChangeRecipe.Serializer::new);
-    public static final Supplier<RecipeSerializer<?>> MINING_LENS_RECIPE = SERIALIZERS.register(MiningLensRecipe.NAME, MiningLensRecipe.Serializer::new);
-    public static final Supplier<RecipeSerializer<?>> COFFEE_INGREDIENT_RECIPE = SERIALIZERS.register(CoffeeIngredientRecipe.NAME, CoffeeIngredientRecipe.Serializer::new);
+    public static final Supplier<RecipeSerializer<LaserRecipe>> LASER_RECIPE = SERIALIZERS.register(LaserRecipe.NAME, () -> new RecipeSerializer<>(LaserRecipe.Serializer.CODEC, LaserRecipe.Serializer.STREAM_CODEC));
+    public static final Supplier<RecipeSerializer<EmpowererRecipe>> EMPOWERING_RECIPE = SERIALIZERS.register(EmpowererRecipe.NAME, () -> new RecipeSerializer<>(EmpowererRecipe.Serializer.CODEC, EmpowererRecipe.Serializer.STREAM_CODEC));
+    public static final Supplier<RecipeSerializer<CrushingRecipe>> CRUSHING_RECIPE = SERIALIZERS.register(CrushingRecipe.NAME, () -> new RecipeSerializer<>(CrushingRecipe.Serializer.CODEC, CrushingRecipe.Serializer.STREAM_CODEC));
+    public static final Supplier<RecipeSerializer<LiquidFuelRecipe>> LIQUID_FUEL_RECIPE = SERIALIZERS.register(LiquidFuelRecipe.NAME, () -> new RecipeSerializer<>(LiquidFuelRecipe.Serializer.CODEC, LiquidFuelRecipe.Serializer.STREAM_CODEC));
+    public static final Supplier<RecipeSerializer<PressingRecipe>> PRESSING_RECIPE = SERIALIZERS.register(PressingRecipe.NAME, () -> new RecipeSerializer<>(PressingRecipe.Serializer.CODEC, PressingRecipe.Serializer.STREAM_CODEC));
+    public static final Supplier<RecipeSerializer<FermentingRecipe>> FERMENTING_RECIPE = SERIALIZERS.register(FermentingRecipe.NAME, () -> new RecipeSerializer<>(FermentingRecipe.Serializer.CODEC, FermentingRecipe.Serializer.STREAM_CODEC));
+    public static final Supplier<RecipeSerializer<ColorChangeRecipe>> COLOR_CHANGE_RECIPE = SERIALIZERS.register(ColorChangeRecipe.NAME, () -> new RecipeSerializer<>(ColorChangeRecipe.Serializer.CODEC, ColorChangeRecipe.Serializer.STREAM_CODEC));
+    public static final Supplier<RecipeSerializer<MiningLensRecipe>> MINING_LENS_RECIPE = SERIALIZERS.register(MiningLensRecipe.NAME, () -> new RecipeSerializer<>(MiningLensRecipe.Serializer.CODEC, MiningLensRecipe.Serializer.STREAM_CODEC));
+    public static final Supplier<RecipeSerializer<CoffeeIngredientRecipe>> COFFEE_INGREDIENT_RECIPE = SERIALIZERS.register(CoffeeIngredientRecipe.NAME, () -> new RecipeSerializer<>(CoffeeIngredientRecipe.Serializer.CODEC, CoffeeIngredientRecipe.Serializer.STREAM_CODEC));
 
 
 

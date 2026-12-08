@@ -1,9 +1,7 @@
 {
   "type": "actuallyadditions:laser",
   "energy": 5000,
-  "ingredient": {
-    "item": "actuallyadditions:lens"
-  },
+  "ingredient": "actuallyadditions:lens",
   "result": {
     "id": "actuallyadditions:lens_of_color"
   }

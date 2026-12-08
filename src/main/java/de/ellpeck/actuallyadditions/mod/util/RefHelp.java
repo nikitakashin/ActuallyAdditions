@@ -5,8 +5,8 @@ import com.google.common.base.Preconditions;
 import net.neoforged.fml.loading.FMLLoader;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -78,8 +78,8 @@ public class RefHelp {
         throw new UnableToFindFieldException(fieldNames, failed);
     }
 
-    @Nonnull
-    public static Field findField(@Nonnull Class<?> clazz, @Nonnull String fieldName, @Nullable String fieldObfName) {
+    @NonNull
+    public static Field findField(@NonNull Class<?> clazz, @NonNull String fieldName, @Nullable String fieldObfName) {
         Preconditions.checkNotNull(clazz);
         Preconditions.checkArgument(StringUtils.isNotEmpty(fieldName), "Field name cannot be empty");
 
@@ -179,8 +179,8 @@ public class RefHelp {
      *
      * @return The method with the specified name and parameters in the given class.
      */
-    @Nonnull
-    public static Method findMethod(@Nonnull Class<?> clazz, @Nonnull String methodName, @Nullable String methodObfName, Class<?>... parameterTypes) {
+    @NonNull
+    public static Method findMethod(@NonNull Class<?> clazz, @NonNull String methodName, @Nullable String methodObfName, Class<?>... parameterTypes) {
         Preconditions.checkNotNull(clazz);
         Preconditions.checkArgument(StringUtils.isNotEmpty(methodName), "Method name cannot be empty");
 
@@ -211,8 +211,8 @@ public class RefHelp {
      * @throws NullPointerException        if {@code parameterTypes} is null
      * @throws UnknownConstructorException if the constructor could not be found
      */
-    @Nonnull
-    public static <T> Constructor<T> findConstructor(@Nonnull Class<T> klass, @Nonnull Class<?>... parameterTypes) {
+    @NonNull
+    public static <T> Constructor<T> findConstructor(@NonNull Class<T> klass, @NonNull Class<?>... parameterTypes) {
         Preconditions.checkNotNull(klass, "class");
         Preconditions.checkNotNull(parameterTypes, "parameter types");
 

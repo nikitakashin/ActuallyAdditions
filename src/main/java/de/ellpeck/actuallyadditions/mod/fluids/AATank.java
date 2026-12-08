@@ -3,7 +3,7 @@ package de.ellpeck.actuallyadditions.mod.fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.function.Predicate;
 
 public class AATank extends FluidTank {
@@ -19,7 +19,7 @@ public class AATank extends FluidTank {
         return super.fill(res, action);
     }
 
-    @Nonnull
+    @NonNull
     public FluidStack drainInternal(int maxDrain, FluidAction action) {
         return super.drain(maxDrain, action);
     }

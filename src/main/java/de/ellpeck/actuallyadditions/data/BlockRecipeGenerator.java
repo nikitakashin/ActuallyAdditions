@@ -15,7 +15,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.Tags;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 
@@ -25,7 +25,7 @@ public class BlockRecipeGenerator extends RecipeProvider {
     }
 
     @Override
-    protected void buildRecipes(@Nonnull RecipeOutput output) {
+    protected void buildRecipes(@NonNull RecipeOutput output) {
         var recipeOutput = new NoAdvRecipeOutput(output);
 
         //Battery Box

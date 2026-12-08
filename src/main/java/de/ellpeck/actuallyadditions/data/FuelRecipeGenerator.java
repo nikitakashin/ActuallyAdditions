@@ -10,7 +10,7 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.concurrent.CompletableFuture;
 
 public class FuelRecipeGenerator extends RecipeProvider {
@@ -24,7 +24,7 @@ public class FuelRecipeGenerator extends RecipeProvider {
     }
 
     @Override
-    protected void buildRecipes(@Nonnull RecipeOutput output) {
+    protected void buildRecipes(@NonNull RecipeOutput output) {
         var recipeOutput = new NoAdvRecipeOutput(output);
 
 

@@ -18,9 +18,9 @@
 //import de.ellpeck.actuallyadditions.mod.booklet.gui.GuiMainPage;
 //import de.ellpeck.actuallyadditions.mod.booklet.gui.GuiPage;
 //import de.ellpeck.actuallyadditions.mod.util.ItemUtil;
-//import net.minecraft.client.gui.screen.Screen;
-//import net.minecraft.item.ItemStack;
-//import net.minecraft.util.NonNullList;
+//import net.minecraft.client.gui.screens.Screen;
+//import net.minecraft.world.item.ItemStack;
+//import net.minecraft.core.NonNullList;
 //import net.minecraftforge.api.distmarker.Dist;
 //import net.minecraftforge.api.distmarker.OnlyIn;
 //

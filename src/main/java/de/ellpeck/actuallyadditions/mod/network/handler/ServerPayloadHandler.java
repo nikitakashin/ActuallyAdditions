@@ -15,7 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -116,7 +116,7 @@ public class ServerPayloadHandler {
 					if (context.player() != null) {
 						CompoundTag tag = packet.tag();
 						Level level = context.player().getServer().getLevel(ResourceKey.create(Registries.DIMENSION,
-								ResourceLocation.tryParse(tag.getString("World"))));
+								Identifier.tryParse(tag.getString("World"))));
 						Player player = level.getServer().getPlayerList().getPlayer(tag.getUUID("UUID"));
 						if (player != null) {
 							PlayerData.PlayerSave data = PlayerData.getDataFromPlayer(player);

@@ -15,11 +15,11 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.util.Optional;
 
-public class FermentingRecipe implements Recipe<RecipeInput> {
+public class FermentingRecipe implements MachineRecipe<RecipeInput> {
     public static final String NAME = "fermenting";
     //TODO change input from FluidStack to Neo:FluidIngredient
     private final FluidStack input;
@@ -82,37 +82,31 @@ public class FermentingRecipe implements Recipe<RecipeInput> {
         return true;
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public ItemStack assemble(RecipeInput pInv, HolderLookup.Provider registries) {
+    public ItemStack assemble(RecipeInput pInv) {
         return ItemStack.EMPTY;
     }
 
-    @Override
-    public boolean canCraftInDimensions(int pWidth, int pHeight) {
-        return false;
-    }
-
-    @Nonnull
-    @Override
+    @NonNull
     public ItemStack getResultItem(HolderLookup.Provider registries) {
         return ItemStack.EMPTY;
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<FermentingRecipe> getSerializer() {
         return ActuallyRecipes.FERMENTING_RECIPE.get();
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<FermentingRecipe> getType() {
         return ActuallyRecipes.Types.FERMENTING.get();
     }
 
-    public static class Serializer implements RecipeSerializer<FermentingRecipe> {
-        private static final MapCodec<FermentingRecipe> CODEC = RecordCodecBuilder.mapCodec(
+    public static class Serializer {
+        public static final MapCodec<FermentingRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
                                 FluidStack.CODEC.fieldOf("ingredient").forGetter(recipe -> recipe.input),
                                 FluidStack.CODEC.fieldOf("result").forGetter(recipe -> recipe.output),
@@ -124,18 +118,8 @@ public class FermentingRecipe implements Recipe<RecipeInput> {
                 FermentingRecipe.Serializer::toNetwork, FermentingRecipe.Serializer::fromNetwork
         );
 
-        @Override
-        public MapCodec<FermentingRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, FermentingRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
-
         @Nullable
-        public static FermentingRecipe fromNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer) {
+        public static FermentingRecipe fromNetwork(@NonNull RegistryFriendlyByteBuf pBuffer) {
             FluidStack input = FluidStack.STREAM_CODEC.decode(pBuffer);
             FluidStack output = FluidStack.STREAM_CODEC.decode(pBuffer);
             int time = pBuffer.readInt();
@@ -143,7 +127,7 @@ public class FermentingRecipe implements Recipe<RecipeInput> {
             return new FermentingRecipe(input, output, time);
         }
 
-        public static void toNetwork(@Nonnull RegistryFriendlyByteBuf pBuffer, @Nonnull FermentingRecipe pRecipe) {
+        public static void toNetwork(@NonNull RegistryFriendlyByteBuf pBuffer, @NonNull FermentingRecipe pRecipe) {
             FluidStack.STREAM_CODEC.encode(pBuffer, pRecipe.input);
             FluidStack.STREAM_CODEC.encode(pBuffer, pRecipe.output);
             pBuffer.writeInt(pRecipe.time);

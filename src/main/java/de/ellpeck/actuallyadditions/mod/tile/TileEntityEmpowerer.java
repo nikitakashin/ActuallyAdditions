@@ -21,7 +21,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class TileEntityEmpowerer extends TileEntityInventoryBase {
 
@@ -170,7 +170,7 @@ public class TileEntityEmpowerer extends TileEntityInventoryBase {
         }
         if (type == NBTType.SYNC && compound.contains("CurrentRecipe")) {
             if (!compound.getString("CurrentRecipe").isEmpty()) {
-                ResourceLocation id = ResourceLocation.tryParse(compound.getString("CurrentRecipe"));
+                Identifier id = Identifier.tryParse(compound.getString("CurrentRecipe"));
                 for (RecipeHolder<EmpowererRecipe> empowererRecipe : ActuallyAdditionsAPI.EMPOWERER_RECIPES) {
                     if (empowererRecipe.id().equals(id)) {
                         this.currentRecipe = empowererRecipe;

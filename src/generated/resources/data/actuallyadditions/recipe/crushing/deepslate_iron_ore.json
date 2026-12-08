@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:deepslate_iron_ore"
-  },
+  "ingredient": "minecraft:deepslate_iron_ore",
   "result": [
     {
       "result": {

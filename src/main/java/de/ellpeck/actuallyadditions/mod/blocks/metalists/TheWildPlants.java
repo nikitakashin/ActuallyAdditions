@@ -12,8 +12,8 @@
 
 import com.google.common.base.Preconditions;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
-import net.minecraft.block.Block;
-import net.minecraft.item.Rarity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.util.IStringSerializable;
 
 @Deprecated

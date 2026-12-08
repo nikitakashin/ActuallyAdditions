@@ -16,8 +16,8 @@
 //import de.ellpeck.actuallyadditions.mod.util.StackUtil;
 //import de.ellpeck.actuallyadditions.mod.util.StringUtil;
 //import net.minecraft.client.Minecraft;
-//import net.minecraft.client.gui.widget.button.Button;
-//import net.minecraft.item.ItemStack;
+//import net.minecraft.client.gui.components.Button;
+//import net.minecraft.world.item.ItemStack;
 //import net.minecraftforge.api.distmarker.Dist;
 //import net.minecraftforge.api.distmarker.OnlyIn;
 //

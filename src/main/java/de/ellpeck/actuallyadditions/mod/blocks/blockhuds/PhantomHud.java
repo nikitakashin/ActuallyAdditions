@@ -5,7 +5,7 @@ import de.ellpeck.actuallyadditions.api.tile.IPhantomTile;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -26,7 +26,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 public class PhantomHud implements IBlockHud {
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void displayHud(GuiGraphics guiGraphics, Minecraft minecraft, Player player, ItemStack stack, HitResult rayCast, Window resolution) {
+    public void displayHud(GuiGraphicsExtractor guiGraphics, Minecraft minecraft, Player player, ItemStack stack, HitResult rayCast, Window resolution) {
         if (!(rayCast instanceof BlockHitResult)) {
             return;
         }
@@ -56,7 +56,7 @@ public class PhantomHud implements IBlockHud {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static void drawWordWrap(GuiGraphics gg, Font font, FormattedText text, int x, int y, int width, int color, boolean shadow) {
+    public static void drawWordWrap(GuiGraphicsExtractor gg, Font font, FormattedText text, int x, int y, int width, int color, boolean shadow) {
         for (FormattedCharSequence line : font.split(text, width)) {
             gg.drawString(font, line, x, y, color, shadow);
             y += font.lineHeight;

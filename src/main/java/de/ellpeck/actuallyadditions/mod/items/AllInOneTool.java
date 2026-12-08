@@ -15,7 +15,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.List;
 
 public class AllInOneTool extends DiggerItem {
@@ -48,13 +48,13 @@ public class AllInOneTool extends DiggerItem {
     }
 
     @Override
-    public boolean canPerformAction(@Nonnull ItemStack stack, @Nonnull ItemAbility toolAction) {
+    public boolean canPerformAction(@NonNull ItemStack stack, @NonNull ItemAbility toolAction) {
         if (ACTIONS.contains(toolAction))
             return true;
         return super.canPerformAction(stack, toolAction);
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public InteractionResult useOn(UseOnContext context) {
         // How, no idea, possible, most likely :cry:

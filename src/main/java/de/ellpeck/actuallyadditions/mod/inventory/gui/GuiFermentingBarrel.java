@@ -14,18 +14,18 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerFermentingBarrel;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityFermentingBarrel;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 
 
 public class GuiFermentingBarrel extends AAScreen<ContainerFermentingBarrel> {
 
-    private static final ResourceLocation RES_LOC = AssetUtil.getGuiLocation("gui_fermenting_barrel");
+    private static final Identifier RES_LOC = AssetUtil.getGuiLocation("gui_fermenting_barrel");
     private final TileEntityFermentingBarrel press;
     private FluidDisplay input;
     private FluidDisplay output;
@@ -38,7 +38,7 @@ public class GuiFermentingBarrel extends AAScreen<ContainerFermentingBarrel> {
     }
 
     @Override
-    public void render(@Nonnull GuiGraphics guiGraphics, int x, int y, float f) {
+    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
         super.render(guiGraphics, x, y, f);
         this.input.render(guiGraphics, x, y);
         this.output.render(guiGraphics, x, y);
@@ -52,7 +52,7 @@ public class GuiFermentingBarrel extends AAScreen<ContainerFermentingBarrel> {
     }
 
     @Override
-    public void renderBg(GuiGraphics guiGraphics, float f, int x, int y) {
+    public void renderBg(GuiGraphicsExtractor guiGraphics, float f, int x, int y) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
         guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86);

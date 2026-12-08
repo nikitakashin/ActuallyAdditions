@@ -7,7 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.neoforged.neoforge.items.IItemHandler;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -148,7 +148,7 @@ public class SackData {
         }
 
         @Override
-        public CompoundTag serializeNBT(@Nonnull HolderLookup.Provider provider) {
+        public CompoundTag serializeNBT(@NonNull HolderLookup.Provider provider) {
             CompoundTag nbt = new CompoundTag();
 
             nbt.putString("firstPlayer", firstAccessedPlayer);
@@ -160,7 +160,7 @@ public class SackData {
         }
 
         @Override
-        public void deserializeNBT(@Nonnull HolderLookup.Provider provider, CompoundTag nbt) {
+        public void deserializeNBT(@NonNull HolderLookup.Provider provider, CompoundTag nbt) {
             firstAccessedPlayer = nbt.getString("firstPlayer");
             firstAccessedTime = nbt.getLong("firstTime");
             lastAccessedPlayer = nbt.getString("lastPlayer");

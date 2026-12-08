@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:iron_ore"
-  },
+  "ingredient": "minecraft:iron_ore",
   "result": [
     {
       "result": {

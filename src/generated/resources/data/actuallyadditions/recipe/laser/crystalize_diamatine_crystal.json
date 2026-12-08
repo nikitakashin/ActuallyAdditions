@@ -1,9 +1,7 @@
 {
   "type": "actuallyadditions:laser",
   "energy": 60,
-  "ingredient": {
-    "tag": "c:gems/diamond"
-  },
+  "ingredient": "#c:gems/diamond",
   "result": {
     "id": "actuallyadditions:diamatine_crystal"
   }

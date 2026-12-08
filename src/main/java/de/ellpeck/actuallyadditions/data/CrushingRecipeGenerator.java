@@ -10,12 +10,12 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.concurrent.CompletableFuture;
 
 public class CrushingRecipeGenerator extends RecipeProvider {
@@ -29,7 +29,7 @@ public class CrushingRecipeGenerator extends RecipeProvider {
     }
 
     @Override
-    protected void buildRecipes(@Nonnull RecipeOutput output) {
+    protected void buildRecipes(@NonNull RecipeOutput output) {
         var recipeOutput = new NoAdvRecipeOutput(output);
 
         new CrushingBuilder(Ingredient.of(Items.BONE), new CrushingRecipe.CrushingResult(new ItemStack(Items.BONE_MEAL, 6), 1.0f))
@@ -156,7 +156,7 @@ public class CrushingRecipeGenerator extends RecipeProvider {
             return this;
         }
 
-        public void save(RecipeOutput consumer, ResourceLocation name) {
+        public void save(RecipeOutput consumer, Identifier name) {
             if (results.size() > 2)
                 throw new IllegalStateException("invalid result count: " + results.size() + ", recipe: " + name.toString());
 
@@ -165,7 +165,7 @@ public class CrushingRecipeGenerator extends RecipeProvider {
         }
 
         public void save(RecipeOutput consumer, String name) {
-            ResourceLocation res = ActuallyAdditions.modLoc("crushing/" + name);
+            Identifier res = ActuallyAdditions.modLoc("crushing/" + name);
             if (results.size() > 2)
                 throw new IllegalStateException("invalid result count: " + results.size() + ", recipe: " + name);
 

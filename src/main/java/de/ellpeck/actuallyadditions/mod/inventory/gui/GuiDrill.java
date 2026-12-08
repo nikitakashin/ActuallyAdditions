@@ -13,18 +13,18 @@ package de.ellpeck.actuallyadditions.mod.inventory.gui;
 import com.mojang.blaze3d.systems.RenderSystem;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerDrill;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 
 
 public class GuiDrill extends AAScreen<ContainerDrill> {
 
-    private static final ResourceLocation RES_LOC = AssetUtil.getGuiLocation("gui_drill");
+    private static final Identifier RES_LOC = AssetUtil.getGuiLocation("gui_drill");
 
     public GuiDrill(ContainerDrill container, Inventory inventory, Component title) {
         super(container, inventory, title);
@@ -33,12 +33,12 @@ public class GuiDrill extends AAScreen<ContainerDrill> {
     }
 
     @Override
-    public void renderLabels(@Nonnull GuiGraphics guiGraphics, int x, int y) {
+    public void renderLabels(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y) {
         AssetUtil.displayNameString(guiGraphics, this.font, this.imageWidth, -10, this.title.getString());
     }
 
     @Override
-    public void renderBg(GuiGraphics guiGraphics, float f, int x, int y) {
+    public void renderBg(GuiGraphicsExtractor guiGraphics, float f, int x, int y) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
         guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 54, 0, 0, 176, 86);

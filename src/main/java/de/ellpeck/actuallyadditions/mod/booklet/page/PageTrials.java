@@ -17,7 +17,7 @@
 //import de.ellpeck.actuallyadditions.mod.network.PacketHandlerHelper;
 //import de.ellpeck.actuallyadditions.mod.util.StringUtil;
 //import net.minecraft.client.Minecraft;
-//import net.minecraft.client.gui.widget.button.Button;
+//import net.minecraft.client.gui.components.Button;
 //import net.minecraft.entity.player.PlayerEntity;
 //import net.minecraft.util.text.TextFormatting;
 //import net.minecraftforge.api.distmarker.Dist;

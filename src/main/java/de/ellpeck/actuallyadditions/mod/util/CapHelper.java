@@ -10,13 +10,13 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.items.IItemHandler;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.util.Optional;
 
 public class CapHelper {
-    @Nonnull
-    public static Optional<IItemHandler> getItemHandler(@Nonnull Level level, @Nonnull BlockPos pos, @Nullable Direction side) {
+    @NonNull
+    public static Optional<IItemHandler> getItemHandler(@NonNull Level level, @NonNull BlockPos pos, @Nullable Direction side) {
         BlockState blockState = level.getBlockState(pos);
         if (blockState.hasBlockEntity()) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
@@ -27,13 +27,13 @@ public class CapHelper {
         return Optional.empty();
     }
 
-    @Nonnull
+    @NonNull
     public static Optional<IItemHandler> getItemHandler(ItemStack stack) {
         return Optional.ofNullable(stack.getCapability(Capabilities.ItemHandler.ITEM));
     }
 
-    @Nonnull
-    public static Optional<IEnergyStorage> getEnergyStorage(@Nonnull ItemStack stack) {
+    @NonNull
+    public static Optional<IEnergyStorage> getEnergyStorage(@NonNull ItemStack stack) {
         return Optional.ofNullable(stack.getCapability(Capabilities.EnergyStorage.ITEM));
     }
 }

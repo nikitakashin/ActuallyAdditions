@@ -13,7 +13,7 @@ package de.ellpeck.actuallyadditions.mod.fluids;
 import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.items.ActuallyItems;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -36,8 +36,8 @@ import java.util.function.Supplier;
 
 public class FluidAA implements Supplier<Fluid> {
     private String name;
-    private final ResourceLocation stillTexture;
-    private final ResourceLocation flowingTexture;
+    private final Identifier stillTexture;
+    private final Identifier flowingTexture;
     private Supplier<FluidType> fluidType;
     private Supplier<BaseFlowingFluid> source;
     private Supplier<BaseFlowingFluid> flowing;
@@ -65,12 +65,12 @@ public class FluidAA implements Supplier<Fluid> {
                 consumer.accept(new IClientFluidTypeExtensions() {
 
                     @Override
-                    public ResourceLocation getStillTexture() {
+                    public Identifier getStillTexture() {
                         return FluidAA.this.stillTexture;
                     }
 
                     @Override
-                    public ResourceLocation getFlowingTexture() {
+                    public Identifier getFlowingTexture() {
                         return FluidAA.this.flowingTexture;
                     }
                 });

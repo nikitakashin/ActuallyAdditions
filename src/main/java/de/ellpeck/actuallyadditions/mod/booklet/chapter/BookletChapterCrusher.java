@@ -15,7 +15,7 @@
 //import de.ellpeck.actuallyadditions.mod.booklet.page.PageCrusherRecipe;
 //import de.ellpeck.actuallyadditions.mod.crafting.CrusherCrafting;
 //import de.ellpeck.actuallyadditions.mod.crafting.CrushingRecipe;
-//import net.minecraft.item.ItemStack;
+//import net.minecraft.world.item.ItemStack;
 //
 //import java.util.ArrayList;
 //import java.util.Arrays;

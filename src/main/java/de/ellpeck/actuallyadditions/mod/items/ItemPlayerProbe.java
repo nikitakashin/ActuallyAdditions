@@ -25,7 +25,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.List;
 import java.util.UUID;
 
@@ -37,7 +37,7 @@ public class ItemPlayerProbe extends ItemBase {
 
     // TODO: [port] might be the wrong event
     @Override
-    public void inventoryTick(@Nonnull ItemStack stack, Level world, @Nonnull Entity entity, int itemSlot, boolean isSelected) {
+    public void inventoryTick(@NonNull ItemStack stack, Level world, @NonNull Entity entity, int itemSlot, boolean isSelected) {
         if (!world.isClientSide) {
             UUID uuid = stack.get(ActuallyComponents.UUID);
             if (uuid != null) {
@@ -57,7 +57,7 @@ public class ItemPlayerProbe extends ItemBase {
         }
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
@@ -85,9 +85,9 @@ public class ItemPlayerProbe extends ItemBase {
         return InteractionResult.FAIL;
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public InteractionResult interactLivingEntity(@Nonnull ItemStack aStack, Player player, @Nonnull LivingEntity entity, @Nonnull InteractionHand hand) {
+    public InteractionResult interactLivingEntity(@NonNull ItemStack aStack, Player player, @NonNull LivingEntity entity, @NonNull InteractionHand hand) {
         if (!player.level().isClientSide) {
             ItemStack stack = player.getMainHandItem();
             if (!stack.isEmpty() && stack.getItem() == this) {
@@ -106,7 +106,7 @@ public class ItemPlayerProbe extends ItemBase {
 
     
     @Override
-    public void appendHoverText(ItemStack stack, @Nonnull TooltipContext pContext, @Nonnull List<Component> tooltip, @Nonnull TooltipFlag advanced) {
+    public void appendHoverText(ItemStack stack, @NonNull TooltipContext pContext, @NonNull List<Component> tooltip, @NonNull TooltipFlag advanced) {
         String name = stack.get(ActuallyComponents.NAME);
         if (name != null) {
             tooltip.add(Component.translatable("tooltip.actuallyadditions.playerProbe.probing").append(": " + name));

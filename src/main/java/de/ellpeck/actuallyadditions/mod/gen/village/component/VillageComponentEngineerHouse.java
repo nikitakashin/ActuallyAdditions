@@ -23,18 +23,18 @@
 //import de.ellpeck.actuallyadditions.mod.items.ActuallyItems;
 //import de.ellpeck.actuallyadditions.mod.misc.DungeonLoot;
 //import de.ellpeck.actuallyadditions.mod.tile.*;
-//import net.minecraft.block.Block;
-//import net.minecraft.block.Blocks;
-//import net.minecraft.entity.merchant.villager.VillagerProfession;
-//import net.minecraft.item.ItemStack;
-//import net.minecraft.item.Items;
+//import net.minecraft.world.level.block.Block;
+//import net.minecraft.world.level.block.Blocks;
+//import net.minecraft.world.entity.npc.villager.VillagerProfession;
+//import net.minecraft.world.item.ItemStack;
+//import net.minecraft.world.item.Items;
 //import net.minecraft.server.MinecraftServer;
 //import net.minecraft.tileentity.TileEntity;
-//import net.minecraft.util.Direction;
-//import net.minecraft.util.Mirror;
-//import net.minecraft.util.ResourceLocation;
-//import net.minecraft.util.Rotation;
-//import net.minecraft.util.math.BlockPos;
+//import net.minecraft.core.Direction;
+//import net.minecraft.world.level.block.Mirror;
+//import net.minecraft.resources.Identifier;
+//import net.minecraft.world.level.block.Rotation;
+//import net.minecraft.core.BlockPos;
 //import net.minecraft.world.World;
 //import net.minecraft.world.gen.feature.template.PlacementSettings;
 //import net.minecraft.world.gen.feature.template.Template;
@@ -46,7 +46,7 @@
 //
 //public class VillageComponentEngineerHouse extends StructureVillagePieces.House1 {
 //
-//    private static final ResourceLocation STRUCTURE_RES_LOC = ActuallyAdditions.modLoc("andrew_period_house");
+//    private static final Identifier STRUCTURE_RES_LOC = ActuallyAdditions.modLoc("andrew_period_house");
 //
 //    private static final int X_SIZE = 13;
 //    private static final int Y_SIZE = 11;

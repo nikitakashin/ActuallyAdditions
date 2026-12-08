@@ -7,7 +7,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -19,7 +19,7 @@ import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.conditions.NotCondition;
 import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.concurrent.CompletableFuture;
 
 public class CoffeeIngredientGenerator extends RecipeProvider {
@@ -33,11 +33,11 @@ public class CoffeeIngredientGenerator extends RecipeProvider {
     }
 
     @Override
-    protected void buildRecipes(@Nonnull RecipeOutput recipeOutput) {
+    protected void buildRecipes(@NonNull RecipeOutput recipeOutput) {
         buildIngredient(recipeOutput, Items.MILK_BUCKET, 0, "jei.actuallyadditions.coffee.extra.milk");
 
         //Pam's puts milk in a tag, so we'll use that
-        TagKey<Item> milkTag = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "milk"));
+        TagKey<Item> milkTag = ItemTags.create(Identifier.fromNamespaceAndPath("c", "milk"));
         RecipeOutput tagOutput = recipeOutput.withConditions(new NotCondition(new TagEmptyCondition(milkTag.location())));
         buildIngredient(tagOutput, ActuallyAdditions.modLoc("coffee_ingredient/milk_tagged"),
                 Ingredient.of(milkTag), 0, "jei.actuallyadditions.coffee.extra.milk");
@@ -56,7 +56,7 @@ public class CoffeeIngredientGenerator extends RecipeProvider {
     }
 
     private void buildIngredient(RecipeOutput recipeOutput, ItemLike ingredient, int maxAmplifier, String extraText, MobEffectInstance... effects) {
-        ResourceLocation id = ActuallyAdditions.modLoc("coffee_ingredient/" + getItemName(ingredient));
+        Identifier id = ActuallyAdditions.modLoc("coffee_ingredient/" + getItemName(ingredient));
         NonNullList<CoffeeIngredientRecipe.EffectInstance> instances = NonNullList.create();
         for (MobEffectInstance effect : effects) {
             instances.add(new CoffeeIngredientRecipe.EffectInstance(effect));
@@ -65,11 +65,11 @@ public class CoffeeIngredientGenerator extends RecipeProvider {
         recipeOutput.accept(id, recipe, null);
     }
 
-    private void buildIngredient(RecipeOutput recipeOutput, ResourceLocation id, Ingredient ingredient, int maxAmplifier, MobEffectInstance... effects) {
+    private void buildIngredient(RecipeOutput recipeOutput, Identifier id, Ingredient ingredient, int maxAmplifier, MobEffectInstance... effects) {
         buildIngredient(recipeOutput, id, ingredient, maxAmplifier, "", effects);
     }
 
-    private void buildIngredient(RecipeOutput recipeOutput, ResourceLocation id, Ingredient ingredient, int maxAmplifier, String extraText, MobEffectInstance... effects) {
+    private void buildIngredient(RecipeOutput recipeOutput, Identifier id, Ingredient ingredient, int maxAmplifier, String extraText, MobEffectInstance... effects) {
         NonNullList<CoffeeIngredientRecipe.EffectInstance> instances = NonNullList.create();
         for (MobEffectInstance effect : effects) {
             instances.add(new CoffeeIngredientRecipe.EffectInstance(effect));

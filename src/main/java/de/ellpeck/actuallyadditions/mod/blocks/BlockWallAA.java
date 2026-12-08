@@ -11,18 +11,18 @@
 //package de.ellpeck.actuallyadditions.mod.blocks;
 //
 //import de.ellpeck.actuallyadditions.mod.blocks.base.BlockBase;
-//import net.minecraft.block.Block;
+//import net.minecraft.world.level.block.Block;
 //import net.minecraft.block.BlockFenceGate;
 //import net.minecraft.block.BlockWall;
-//import net.minecraft.block.material.Material;
+//import net.minecraft.client.resources.model.sprite.Material;
 //import net.minecraft.block.state.BlockStateContainer;
 //import net.minecraft.creativetab.CreativeTabs;
-//import net.minecraft.init.Blocks;
-//import net.minecraft.item.ItemStack;
-//import net.minecraft.util.Direction;
-//import net.minecraft.util.NonNullList;
+//import net.minecraft.world.level.block.Blocks;
+//import net.minecraft.world.item.ItemStack;
+//import net.minecraft.core.Direction;
+//import net.minecraft.core.NonNullList;
 //import net.minecraft.util.math.AxisAlignedBB;
-//import net.minecraft.util.math.BlockPos;
+//import net.minecraft.core.BlockPos;
 //import net.minecraft.world.IBlockAccess;
 //import net.minecraftforge.api.distmarker.Dist;
 //

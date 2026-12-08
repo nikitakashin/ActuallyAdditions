@@ -6,7 +6,7 @@ import de.ellpeck.actuallyadditions.mod.blocks.BlockTinyTorch;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
@@ -205,7 +205,7 @@ public class BlockStateGenerator extends BlockStateProvider {
     }
 
     private void standardBlock(Supplier<Block> block) {
-        ResourceLocation name = BuiltInRegistries.BLOCK.getKey(block.get());
+        Identifier name = BuiltInRegistries.BLOCK.getKey(block.get());
         ModelFile model = new ModelFile.UncheckedModelFile(modLoc("block/" + name.getPath()));
 
         assert name != null;
@@ -213,7 +213,7 @@ public class BlockStateGenerator extends BlockStateProvider {
     }
 
     private void standardBlockWithCube(Supplier<Block> block) {
-        ResourceLocation name = BuiltInRegistries.BLOCK.getKey(block.get());
+        Identifier name = BuiltInRegistries.BLOCK.getKey(block.get());
         assert name != null;
 
         ModelFile model = models().cubeAll(name.toString(), modLoc("block/" + name.getPath()));
@@ -221,7 +221,7 @@ public class BlockStateGenerator extends BlockStateProvider {
     }
 
     private void buildLitState(Supplier<Block> block) {
-        ResourceLocation name = BuiltInRegistries.BLOCK.getKey(block.get());
+        Identifier name = BuiltInRegistries.BLOCK.getKey(block.get());
         ModelFile offModel = models().withExistingParent(name.toString(), "cube_all")
             .texture("all", modLoc("block/" + name.getPath()));
         ModelFile onModel = models().withExistingParent(name.toString() + "_on", "cube_all")
@@ -236,7 +236,7 @@ public class BlockStateGenerator extends BlockStateProvider {
     }
 
     private void fullyDirectionalBlock(Supplier<Block> block) {
-        ResourceLocation name = BuiltInRegistries.BLOCK.getKey(block.get());
+        Identifier name = BuiltInRegistries.BLOCK.getKey(block.get());
         ModelFile model = new ModelFile.UncheckedModelFile(modLoc("block/" + name.getPath()));
         ModelFile verModel = new ModelFile.UncheckedModelFile(modLoc("block/" + name.getPath() + "_ver"));
 
@@ -245,7 +245,7 @@ public class BlockStateGenerator extends BlockStateProvider {
     }
 
     private void horizontallyDirectionalBlock(Supplier<Block> block) {
-        ResourceLocation name = BuiltInRegistries.BLOCK.getKey(block.get());
+        Identifier name = BuiltInRegistries.BLOCK.getKey(block.get());
         ModelFile model = new ModelFile.UncheckedModelFile(modLoc("block/" + name.getPath()));
 
         assert name != null;
@@ -254,7 +254,7 @@ public class BlockStateGenerator extends BlockStateProvider {
 
     private void tinyTorchBlock(Supplier<Block> block) {
         assert block.get() instanceof BlockTinyTorch;
-        ResourceLocation name = BuiltInRegistries.BLOCK.getKey(block.get());
+        Identifier name = BuiltInRegistries.BLOCK.getKey(block.get());
         ModelFile model = new ModelFile.UncheckedModelFile(modLoc("block/" + name.getPath()));
         ModelFile wallModel = new ModelFile.UncheckedModelFile(modLoc("block/" + name.getPath() + "_wall"));
 

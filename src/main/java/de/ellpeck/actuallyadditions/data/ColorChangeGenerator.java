@@ -14,7 +14,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.concurrent.CompletableFuture;
 
 public class ColorChangeGenerator extends RecipeProvider {
@@ -28,7 +28,7 @@ public class ColorChangeGenerator extends RecipeProvider {
     }
 
     @Override
-    protected void buildRecipes(@Nonnull RecipeOutput output) {
+    protected void buildRecipes(@NonNull RecipeOutput output) {
         var recipeOutput = new NoAdvRecipeOutput(output);
 
         buildWool(recipeOutput);
@@ -41,7 +41,7 @@ public class ColorChangeGenerator extends RecipeProvider {
         buildDye(recipeOutput);
     }
 
-    private void buildWool(@Nonnull RecipeOutput c) {
+    private void buildWool(@NonNull RecipeOutput c) {
         //Wool
         changeColor(c, Items.WHITE_WOOL, Items.BLACK_WOOL);
         changeColor(c, Items.ORANGE_WOOL, Items.WHITE_WOOL);
@@ -61,7 +61,7 @@ public class ColorChangeGenerator extends RecipeProvider {
         changeColor(c, Items.BLACK_WOOL, Items.RED_WOOL);
     }
 
-    private void buildStainedGlass(@Nonnull RecipeOutput c) {
+    private void buildStainedGlass(@NonNull RecipeOutput c) {
         changeColor(c, Items.WHITE_STAINED_GLASS, Items.BLACK_STAINED_GLASS);
         changeColor(c, Items.ORANGE_STAINED_GLASS, Items.WHITE_STAINED_GLASS);
         changeColor(c, Items.MAGENTA_STAINED_GLASS, Items.ORANGE_STAINED_GLASS);
@@ -80,7 +80,7 @@ public class ColorChangeGenerator extends RecipeProvider {
         changeColor(c, Items.BLACK_STAINED_GLASS, Items.RED_STAINED_GLASS);
     }
 
-    private void buildStainedGlassPane(@Nonnull RecipeOutput c) {
+    private void buildStainedGlassPane(@NonNull RecipeOutput c) {
         changeColor(c, Items.WHITE_STAINED_GLASS_PANE, Items.BLACK_STAINED_GLASS_PANE);
         changeColor(c, Items.ORANGE_STAINED_GLASS_PANE, Items.WHITE_STAINED_GLASS_PANE);
         changeColor(c, Items.MAGENTA_STAINED_GLASS_PANE, Items.ORANGE_STAINED_GLASS_PANE);
@@ -99,7 +99,7 @@ public class ColorChangeGenerator extends RecipeProvider {
         changeColor(c, Items.BLACK_STAINED_GLASS_PANE, Items.RED_STAINED_GLASS_PANE);
     }
 
-    private void buildTerracotta(@Nonnull RecipeOutput c) {
+    private void buildTerracotta(@NonNull RecipeOutput c) {
         changeColor(c, Items.WHITE_TERRACOTTA, Items.BLACK_TERRACOTTA);
         changeColor(c, Items.ORANGE_TERRACOTTA, Items.WHITE_TERRACOTTA);
         changeColor(c, Items.MAGENTA_TERRACOTTA, Items.ORANGE_TERRACOTTA);
@@ -118,7 +118,7 @@ public class ColorChangeGenerator extends RecipeProvider {
         changeColor(c, Items.BLACK_TERRACOTTA, Items.RED_TERRACOTTA);
     }
 
-    private void buildGlazedTerracotta(@Nonnull RecipeOutput c) {
+    private void buildGlazedTerracotta(@NonNull RecipeOutput c) {
         changeColor(c, Items.WHITE_GLAZED_TERRACOTTA, Items.BLACK_GLAZED_TERRACOTTA);
         changeColor(c, Items.ORANGE_GLAZED_TERRACOTTA, Items.WHITE_GLAZED_TERRACOTTA);
         changeColor(c, Items.MAGENTA_GLAZED_TERRACOTTA, Items.ORANGE_GLAZED_TERRACOTTA);
@@ -137,7 +137,7 @@ public class ColorChangeGenerator extends RecipeProvider {
         changeColor(c, Items.BLACK_GLAZED_TERRACOTTA, Items.RED_GLAZED_TERRACOTTA);
     }
 
-    private void buildCarpet(@Nonnull RecipeOutput c) {
+    private void buildCarpet(@NonNull RecipeOutput c) {
         changeColor(c, Items.WHITE_CARPET, Items.BLACK_CARPET);
         changeColor(c, Items.ORANGE_CARPET, Items.WHITE_CARPET);
         changeColor(c, Items.MAGENTA_CARPET, Items.ORANGE_CARPET);
@@ -156,7 +156,7 @@ public class ColorChangeGenerator extends RecipeProvider {
         changeColor(c, Items.BLACK_CARPET, Items.RED_CARPET);
     }
 
-    private void buildLamps(@Nonnull RecipeOutput c) {
+    private void buildLamps(@NonNull RecipeOutput c) {
         changeColor(c, ActuallyBlocks.LAMP_WHITE.getItem(), ActuallyBlocks.LAMP_BLACK.getItem());
         changeColor(c, ActuallyBlocks.LAMP_ORANGE.getItem(), ActuallyBlocks.LAMP_WHITE.getItem());
         changeColor(c, ActuallyBlocks.LAMP_MAGENTA.getItem(), ActuallyBlocks.LAMP_ORANGE.getItem());
@@ -175,7 +175,7 @@ public class ColorChangeGenerator extends RecipeProvider {
         changeColor(c, ActuallyBlocks.LAMP_BLACK.getItem(), ActuallyBlocks.LAMP_RED.getItem());
     }
 
-    private void buildDye(@Nonnull RecipeOutput c) {
+    private void buildDye(@NonNull RecipeOutput c) {
         changeColor(c, Items.WHITE_DYE, Items.BLACK_DYE);
         changeColor(c, Items.ORANGE_DYE, Items.WHITE_DYE);
         changeColor(c, Items.MAGENTA_DYE, Items.ORANGE_DYE);

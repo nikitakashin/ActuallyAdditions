@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:deepslate_coal_ore"
-  },
+  "ingredient": "minecraft:deepslate_coal_ore",
   "result": [
     {
       "result": {

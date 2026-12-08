@@ -15,7 +15,7 @@
 //import de.ellpeck.actuallyadditions.mod.booklet.gui.GuiBooklet;
 //import de.ellpeck.actuallyadditions.mod.util.StackUtil;
 //import de.ellpeck.actuallyadditions.mod.util.StringUtil;
-//import net.minecraft.item.ItemStack;
+//import net.minecraft.world.item.ItemStack;
 //import net.minecraft.util.datafix.fixes.FurnaceRecipes;
 //import net.minecraftforge.api.distmarker.Dist;
 //import net.minecraftforge.api.distmarker.OnlyIn;

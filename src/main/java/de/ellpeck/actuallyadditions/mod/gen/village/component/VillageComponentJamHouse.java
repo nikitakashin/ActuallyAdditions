@@ -15,13 +15,13 @@
 //import de.ellpeck.actuallyadditions.mod.gen.village.InitVillager;
 //import de.ellpeck.actuallyadditions.mod.misc.DungeonLoot;
 //import de.ellpeck.actuallyadditions.mod.tile.TileEntityGiantChest;
-//import net.minecraft.block.Block;
-//import net.minecraft.block.BlockState;
-//import net.minecraft.block.Blocks;
+//import net.minecraft.world.level.block.Block;
+//import net.minecraft.world.level.block.state.BlockState;
+//import net.minecraft.world.level.block.Blocks;
 //import net.minecraft.tileentity.TileEntity;
-//import net.minecraft.util.Direction;
-//import net.minecraft.util.ResourceLocation;
-//import net.minecraft.util.math.BlockPos;
+//import net.minecraft.core.Direction;
+//import net.minecraft.resources.Identifier;
+//import net.minecraft.core.BlockPos;
 //import net.minecraft.world.World;
 //import net.minecraft.world.gen.structure.StructureBoundingBox;
 //import net.minecraft.world.gen.structure.StructureComponent;
@@ -55,7 +55,7 @@
 //            : null;
 //    }
 //
-//    public static boolean generateCrate(World world, StructureBoundingBox box, int x, int y, int z, ResourceLocation loot) {
+//    public static boolean generateCrate(World world, StructureBoundingBox box, int x, int y, int z, Identifier loot) {
 //        BlockPos pos = new BlockPos(x, y, z);
 //
 //        if (box.isVecInside(pos)) {

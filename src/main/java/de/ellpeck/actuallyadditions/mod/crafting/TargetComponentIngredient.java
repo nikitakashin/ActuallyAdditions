@@ -10,7 +10,7 @@ import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
 import net.neoforged.neoforge.common.crafting.IngredientType;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.stream.Stream;
 
 public record TargetComponentIngredient(Ingredient ingredient) implements ICustomIngredient {
@@ -21,14 +21,14 @@ public record TargetComponentIngredient(Ingredient ingredient) implements ICusto
 					)
 					.apply(builder, TargetComponentIngredient::new));
 
-	@Nonnull
+	@NonNull
 	@Override
 	public Stream<ItemStack> getItems() {
 		return Stream.of(ingredient.getItems());
 	}
 
 	@Override
-	public boolean test(@Nonnull ItemStack stack) {
+	public boolean test(@NonNull ItemStack stack) {
 		return ingredient.test(stack);
 	}
 
@@ -37,7 +37,7 @@ public record TargetComponentIngredient(Ingredient ingredient) implements ICusto
 		return ingredient.isSimple();
 	}
 
-	@Nonnull
+	@NonNull
 	@Override
 	public IngredientType<?> getType() {
 		return ActuallyRecipes.Ingredients.TARGET_NBT.get();
@@ -49,7 +49,7 @@ public record TargetComponentIngredient(Ingredient ingredient) implements ICusto
     public static Ingredient of(ItemStack itemStack) {
         return new TargetComponentIngredient(Ingredient.of(itemStack)).toVanilla();
     }
-    public static Ingredient of(@Nonnull TagKey<Item> tag) {
+    public static Ingredient of(@NonNull TagKey<Item> tag) {
         return new TargetComponentIngredient(Ingredient.of(tag)).toVanilla();
     }
 }

@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:iron_horse_armor"
-  },
+  "ingredient": "minecraft:iron_horse_armor",
   "result": [
     {
       "result": {

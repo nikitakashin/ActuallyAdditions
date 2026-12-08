@@ -23,7 +23,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 public class ReconstructorRenderer implements BlockEntityRenderer<TileEntityAtomicReconstructor> {
 
@@ -31,7 +31,7 @@ public class ReconstructorRenderer implements BlockEntityRenderer<TileEntityAtom
     }
 
     @Override
-    public void render(TileEntityAtomicReconstructor tile, float partialTicks, @Nonnull PoseStack matrices, @Nonnull MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
+    public void render(TileEntityAtomicReconstructor tile, float partialTicks, @NonNull PoseStack matrices, @NonNull MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
         if(!tile.getLevel().getBlockState(tile.getBlockPos()).is(ActuallyBlocks.ATOMIC_RECONSTRUCTOR.get()))
             return; //TODO crash bandage
         ItemStack stack = tile.inv.getStackInSlot(0);

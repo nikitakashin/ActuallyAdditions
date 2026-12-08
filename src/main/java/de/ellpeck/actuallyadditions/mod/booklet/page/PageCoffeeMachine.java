@@ -15,7 +15,7 @@
 //import de.ellpeck.actuallyadditions.api.recipe.CoffeeIngredient;
 //import de.ellpeck.actuallyadditions.mod.booklet.gui.GuiBooklet;
 //import de.ellpeck.actuallyadditions.mod.items.ActuallyItems;
-//import net.minecraft.item.ItemStack;
+//import net.minecraft.world.item.ItemStack;
 //import net.minecraftforge.api.distmarker.Dist;
 //import net.minecraftforge.api.distmarker.OnlyIn;
 //import net.minecraftforge.fml.client.gui.GuiUtils;

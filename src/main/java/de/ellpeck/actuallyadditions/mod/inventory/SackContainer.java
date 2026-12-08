@@ -23,11 +23,11 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.UUID;
 
 public class SackContainer extends AbstractContainerMenu implements IButtonReactor {
@@ -90,9 +90,9 @@ public class SackContainer extends AbstractContainerMenu implements IButtonReact
         return filter;
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public ItemStack quickMoveStack(@Nonnull Player player, int slot) {
+    public ItemStack quickMoveStack(@NonNull Player player, int slot) {
         int inventoryStart = this.bagInventory.getSlots() + 4;
         int inventoryEnd = inventoryStart + 26;
         int hotbarStart = inventoryEnd + 1;
@@ -139,10 +139,10 @@ public class SackContainer extends AbstractContainerMenu implements IButtonReact
     }
 
     @Override
-    public void clicked(int slotId, int dragType, @Nonnull ClickType clickTypeIn, @Nonnull Player player) {
+    public void clicked(int slotId, int dragType, @NonNull ContainerInput clickTypeIn, @NonNull Player player) {
         if (SlotFilter.checkFilter(this, slotId, player)) {
             return; //TODO: Check if this is correct, used to return ItemStack.EMPTY
-        } else if (clickTypeIn == ClickType.SWAP && dragType == this.inventory.selected) {
+        } else if (clickTypeIn == ContainerInput.SWAP && dragType == this.inventory.selected) {
             return; //TODO: Check if this is correct, used to return ItemStack.EMPTY
         } else {
             super.clicked(slotId, dragType, clickTypeIn, player);
@@ -150,7 +150,7 @@ public class SackContainer extends AbstractContainerMenu implements IButtonReact
     }
 
     @Override
-    public void removed(@Nonnull Player player) {
+    public void removed(@NonNull Player player) {
         ItemStack stack = this.inventory.getSelected();
         if (!stack.isEmpty() && stack.getItem() instanceof Sack) {
             stack.set(ActuallyComponents.AUTO_INSERT, this.autoInsert);
@@ -159,7 +159,7 @@ public class SackContainer extends AbstractContainerMenu implements IButtonReact
     }
 
     @Override
-    public boolean stillValid(@Nonnull Player player) {
+    public boolean stillValid(@NonNull Player player) {
         return true;
     }
 

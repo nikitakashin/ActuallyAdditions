@@ -21,7 +21,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -58,7 +58,7 @@ public class RenderWorm extends EntityRenderer<EntityWorm> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityWorm worm) {
+    public Identifier getTextureLocation(EntityWorm worm) {
         return InventoryMenu.BLOCK_ATLAS;
     }
 }

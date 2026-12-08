@@ -13,20 +13,20 @@
 //import de.ellpeck.actuallyadditions.mod.blocks.base.BlockBase;
 //import de.ellpeck.actuallyadditions.mod.blocks.base.ItemBlockBase;
 //import de.ellpeck.actuallyadditions.mod.util.StackUtil;
-//import net.minecraft.block.Block;
+//import net.minecraft.world.level.block.Block;
 //import net.minecraft.block.BlockSlab;
-//import net.minecraft.block.SoundType;
+//import net.minecraft.world.level.block.SoundType;
 //import net.minecraft.block.state.BlockStateContainer;
 //import net.minecraft.entity.EntityLivingBase;
 //import net.minecraft.entity.player.PlayerEntity;
 //import net.minecraft.item.EnumRarity;
-//import net.minecraft.item.ItemStack;
-//import net.minecraft.util.Direction;
+//import net.minecraft.world.item.ItemStack;
+//import net.minecraft.core.Direction;
 //import net.minecraft.util.EnumActionResult;
 //import net.minecraft.util.Hand;
 //import net.minecraft.util.SoundCategory;
 //import net.minecraft.util.math.AxisAlignedBB;
-//import net.minecraft.util.math.BlockPos;
+//import net.minecraft.core.BlockPos;
 //import net.minecraft.world.IBlockAccess;
 //import net.minecraft.world.World;
 //

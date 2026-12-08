@@ -21,7 +21,7 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -37,7 +37,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.registries.DeferredItem;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 
@@ -46,14 +46,14 @@ public class ItemRecipeGenerator extends RecipeProvider {
         super(packOutput, lookupProvider);
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public String getName() {
         return "Item " + super.getName();
     }
 
     @Override
-    protected void buildRecipes(@Nonnull RecipeOutput output, HolderLookup.Provider holderLookup) {
+    protected void buildRecipes(@NonNull RecipeOutput output, HolderLookup.Provider holderLookup) {
         HolderLookup.RegistryLookup<Enchantment> enchantmentLookup = holderLookup.lookupOrThrow(Registries.ENCHANTMENT);
         var recipeOutput = new NoAdvRecipeOutput(output);
 
@@ -637,7 +637,7 @@ public class ItemRecipeGenerator extends RecipeProvider {
 
     }
 
-    protected void generateReset(@Nonnull AABlockReg<?, ?, ?> item, @Nonnull RecipeOutput consumer) {
+    protected void generateReset(@NonNull AABlockReg<?, ?, ?> item, @NonNull RecipeOutput consumer) {
         Recipe.shapeless(item.getItem())
                 .ingredients(item.getItem())
                 .name(ActuallyAdditions.modLoc("reset/" + item.getName()))
@@ -681,12 +681,12 @@ public class ItemRecipeGenerator extends RecipeProvider {
     }
 
     public static void decompress(RecipeOutput consumer, ItemLike output, ItemLike input) {
-        ResourceLocation key = BuiltInRegistries.ITEM.getKey(output.asItem());
-        Recipe.shapeless(output, 9).requires(input).save(consumer, ResourceLocation.fromNamespaceAndPath(key.getNamespace(), "decompress/" + key.getPath()));
+        Identifier key = BuiltInRegistries.ITEM.getKey(output.asItem());
+        Recipe.shapeless(output, 9).requires(input).save(consumer, Identifier.fromNamespaceAndPath(key.getNamespace(), "decompress/" + key.getPath()));
     }
     public static void compress(RecipeOutput consumer, ItemLike output, ItemLike input) {
-        ResourceLocation key = BuiltInRegistries.ITEM.getKey(output.asItem());
-        Recipe.shaped(output).pattern("xxx","xxx", "xxx").define('x', input).save(consumer, ResourceLocation.fromNamespaceAndPath(key.getNamespace(), "compress/" + key.getPath()));
+        Identifier key = BuiltInRegistries.ITEM.getKey(output.asItem());
+        Recipe.shaped(output).pattern("xxx","xxx", "xxx").define('x', input).save(consumer, Identifier.fromNamespaceAndPath(key.getNamespace(), "compress/" + key.getPath()));
     }
     public static void addShard(RecipeOutput consumer, DeferredItem<? extends Item> shard, DeferredItem<? extends Item> crystal) {
         compress(consumer, crystal, shard);
@@ -778,7 +778,7 @@ public class ItemRecipeGenerator extends RecipeProvider {
         }
 
         private static class Shapeless extends ShapelessRecipeBuilder {
-            private ResourceLocation name;
+            private Identifier name;
             public Shapeless(ItemLike result) {
                 this(result, 1);
             }
@@ -792,13 +792,13 @@ public class ItemRecipeGenerator extends RecipeProvider {
                 return this;
             }
 
-            public ItemRecipeGenerator.Recipe.Shapeless name(ResourceLocation name) {
+            public ItemRecipeGenerator.Recipe.Shapeless name(Identifier name) {
                 this.name = name;
                 return this;
             }
 
             @Override
-            public void save(@Nonnull RecipeOutput consumer) {
+            public void save(@NonNull RecipeOutput consumer) {
                 this.unlockedBy("has_book", has(ActuallyItems.ITEM_BOOKLET.get()));
                 if (this.name != null) {
                     this.save(consumer, this.name);
@@ -807,7 +807,7 @@ public class ItemRecipeGenerator extends RecipeProvider {
                 }
             }
             @Override
-            public void save(@Nonnull RecipeOutput consumer, @Nonnull ResourceLocation location) {
+            public void save(@NonNull RecipeOutput consumer, @NonNull Identifier location) {
                 this.unlockedBy("", has(Items.AIR));
                 super.save(consumer, location);
             }
@@ -850,13 +850,13 @@ public class ItemRecipeGenerator extends RecipeProvider {
             }
 
             @Override
-            public void save(@Nonnull RecipeOutput consumerIn) {
+            public void save(@NonNull RecipeOutput consumerIn) {
                 this.unlockedBy("has_book", has(ActuallyItems.ITEM_BOOKLET.get()));
                 super.save(consumerIn);
             }
 
             @Override
-            public void save(@Nonnull RecipeOutput consumer, @Nonnull ResourceLocation location) {
+            public void save(@NonNull RecipeOutput consumer, @NonNull Identifier location) {
                 this.unlockedBy("", has(Items.AIR));
                 super.save(consumer, location);
             }

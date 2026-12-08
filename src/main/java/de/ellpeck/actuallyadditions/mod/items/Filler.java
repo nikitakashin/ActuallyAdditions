@@ -31,7 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.List;
 import java.util.Optional;
 
@@ -73,7 +73,7 @@ public class Filler extends ItemEnergy {
         return Optional.empty();
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public InteractionResult useOn(UseOnContext context) {
         if (context.getPlayer() == null) {
@@ -100,7 +100,7 @@ public class Filler extends ItemEnergy {
     }
 
     @Override
-    public void releaseUsing(@Nonnull ItemStack stack, Level world, @Nonnull LivingEntity entity, int timeLeft) {
+    public void releaseUsing(@NonNull ItemStack stack, Level world, @NonNull LivingEntity entity, int timeLeft) {
         if (!world.isClientSide) {
             boolean clear = true;
             if (entity instanceof Player player) {
@@ -123,7 +123,7 @@ public class Filler extends ItemEnergy {
     }
 
     @Override
-    public void inventoryTick(@Nonnull ItemStack stack, @Nonnull Level world, @Nonnull Entity entity, int itemSlot, boolean isSelected) {
+    public void inventoryTick(@NonNull ItemStack stack, @NonNull Level world, @NonNull Entity entity, int itemSlot, boolean isSelected) {
         super.inventoryTick(stack, world, entity, itemSlot, isSelected);
 
 
@@ -207,7 +207,7 @@ public class Filler extends ItemEnergy {
 
 
     @Override
-    public void appendHoverText(@Nonnull ItemStack stack, @Nonnull TooltipContext context, @Nonnull List<Component> tooltip, @Nonnull TooltipFlag flagIn) {
+    public void appendHoverText(@NonNull ItemStack stack, @NonNull TooltipContext context, @NonNull List<Component> tooltip, @NonNull TooltipFlag flagIn) {
         super.appendHoverText(stack, context, tooltip, flagIn);
 
         MutableComponent display = loadData(stack)
@@ -218,7 +218,7 @@ public class Filler extends ItemEnergy {
     }
 
     @Override
-    public int getUseDuration(@Nonnull ItemStack stack, @Nonnull LivingEntity livingEntity) {
+    public int getUseDuration(@NonNull ItemStack stack, @NonNull LivingEntity livingEntity) {
         return Integer.MAX_VALUE;
     }
 }

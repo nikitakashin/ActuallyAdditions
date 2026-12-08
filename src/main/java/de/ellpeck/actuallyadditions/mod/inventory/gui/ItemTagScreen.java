@@ -2,21 +2,21 @@ package de.ellpeck.actuallyadditions.mod.inventory.gui;
 
 import de.ellpeck.actuallyadditions.mod.inventory.ItemTagContainer;
 import de.ellpeck.actuallyadditions.mod.network.packet.ButtonToContainerPacket;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.Optional;
 
 public class ItemTagScreen extends AAScreen<ItemTagContainer> {
@@ -45,7 +45,7 @@ public class ItemTagScreen extends AAScreen<ItemTagContainer> {
     }
 
     @Override
-    protected void renderBg(@Nonnull GuiGraphics pGuiGraphics, float pPartialTick, int pMouseX, int pMouseY) {
+    protected void renderBg(@NonNull GuiGraphicsExtractor pGuiGraphics, float pPartialTick, int pMouseX, int pMouseY) {
 
     }
 
@@ -54,7 +54,7 @@ public class ItemTagScreen extends AAScreen<ItemTagContainer> {
 
         if (valid) {
             this.tagBox.setTextColor(0x00FF00);
-            TagKey<Item> tagKey = TagKey.create(Registries.ITEM, ResourceLocation.tryParse(text));
+            TagKey<Item> tagKey = TagKey.create(Registries.ITEM, Identifier.tryParse(text));
             Optional<HolderSet.Named<Item>> optionalNamed = BuiltInRegistries.ITEM.getTag(tagKey);
 
             if (optionalNamed.isPresent()) {
@@ -91,7 +91,7 @@ public class ItemTagScreen extends AAScreen<ItemTagContainer> {
         return tagBox.keyPressed(pKeyCode, pScanCode, pModifiers) || tagBox.canConsumeInput() || super.keyPressed(pKeyCode, pScanCode, pModifiers);
     }
     private boolean validateTag(String tag) {
-        return ResourceLocation.tryParse(tag) != null;
+        return Identifier.tryParse(tag) != null;
         //return !tag.matches("^[a-z0-9_\\-]+:[a-z0-9_\\-]+(/[a-z0-9_\\-]+)*$");
     }
 }

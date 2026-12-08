@@ -14,7 +14,7 @@
 //import java.util.Random;
 //
 //import de.ellpeck.actuallyadditions.mod.gen.village.component.VillageComponentEngineerHouse;
-//import net.minecraft.util.Direction;
+//import net.minecraft.core.Direction;
 //import net.minecraft.world.gen.structure.StructureComponent;
 //import net.minecraft.world.gen.structure.StructureVillagePieces;
 //import net.minecraftforge.fml.common.registry.VillagerRegistry;

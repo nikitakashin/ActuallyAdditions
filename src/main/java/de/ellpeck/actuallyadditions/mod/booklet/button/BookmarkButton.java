@@ -22,9 +22,9 @@
 //import de.ellpeck.actuallyadditions.mod.util.StackUtil;
 //import de.ellpeck.actuallyadditions.mod.util.StringUtil;
 //import net.minecraft.client.Minecraft;
-//import net.minecraft.client.gui.screen.Screen;
-//import net.minecraft.client.gui.widget.button.Button;
-//import net.minecraft.item.ItemStack;
+//import net.minecraft.client.gui.screens.Screen;
+//import net.minecraft.client.gui.components.Button;
+//import net.minecraft.world.item.ItemStack;
 //import net.minecraft.util.text.StringTextComponent;
 //import net.minecraft.util.text.TextFormatting;
 //import net.minecraftforge.api.distmarker.Dist;

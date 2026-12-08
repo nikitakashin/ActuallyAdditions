@@ -14,7 +14,7 @@ import de.ellpeck.actuallyadditions.api.misc.IDisableableItem;
 import de.ellpeck.actuallyadditions.mod.items.ActuallyItems;
 import net.minecraft.core.Holder;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorMaterial;
 
 public class ItemArmorAA extends ArmorItem implements IDisableableItem {
     private final boolean disabled;

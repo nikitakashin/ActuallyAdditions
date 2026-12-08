@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:pink_tulip"
-  },
+  "ingredient": "minecraft:pink_tulip",
   "result": [
     {
       "result": {

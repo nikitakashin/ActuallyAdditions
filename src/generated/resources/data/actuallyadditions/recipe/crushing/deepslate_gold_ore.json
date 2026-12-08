@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:crushing",
-  "ingredient": {
-    "item": "minecraft:deepslate_gold_ore"
-  },
+  "ingredient": "minecraft:deepslate_gold_ore",
   "result": [
     {
       "result": {

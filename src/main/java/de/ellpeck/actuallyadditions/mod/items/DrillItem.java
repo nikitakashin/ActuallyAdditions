@@ -24,7 +24,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -52,7 +52,7 @@ import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.*;
 
 public class DrillItem extends ItemEnergy {
@@ -82,7 +82,7 @@ public class DrillItem extends ItemEnergy {
     }
 
     @Override
-    public boolean canPerformAction(@Nonnull ItemStack stack, @Nonnull ItemAbility toolAction) {
+    public boolean canPerformAction(@NonNull ItemStack stack, @NonNull ItemAbility toolAction) {
         return ACTIONS.contains(toolAction);
     }
 
@@ -115,7 +115,7 @@ public class DrillItem extends ItemEnergy {
         stack.set(ActuallyComponents.CONTENTS, ItemContainerContents.fromItems(stacks));
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
@@ -167,7 +167,7 @@ public class DrillItem extends ItemEnergy {
      * @param drill The Drill
      * @return A List of all Upgrades
      */
-    public static List<ItemDrillUpgrade.UpgradeType> getUpgrades(@Nonnull ItemStack drill) {
+    public static List<ItemDrillUpgrade.UpgradeType> getUpgrades(@NonNull ItemStack drill) {
         var contents = drill.getOrDefault(ActuallyComponents.CONTENTS, ItemContainerContents.EMPTY);
         List<ItemDrillUpgrade.UpgradeType> upgrades = new ArrayList<>();
 
@@ -187,7 +187,7 @@ public class DrillItem extends ItemEnergy {
      * @param drill The Drill
      * @return A String of all Upgrades
      */
-    public static String getUpgradesString(@Nonnull ItemStack drill) {
+    public static String getUpgradesString(@NonNull ItemStack drill) {
         List<ItemDrillUpgrade.UpgradeType> upgrades = getUpgrades(drill);
         StringBuilder sb = new StringBuilder();
         for (ItemDrillUpgrade.UpgradeType upgrade : upgrades) {
@@ -212,18 +212,18 @@ public class DrillItem extends ItemEnergy {
         return sb.toString();
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, @Nonnull Player player, @Nonnull InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level world, @NonNull Player player, @NonNull InteractionHand hand) {
         if (!world.isClientSide && player.isShiftKeyDown() && hand == InteractionHand.MAIN_HAND) {
             player.openMenu(new SimpleMenuProvider((id, inv, p) -> new ContainerDrill(id, inv), Component.translatable("container.actuallyadditions.drill")));
         }
         return new InteractionResultHolder<>(InteractionResult.PASS, player.getItemInHand(hand));
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public InteractionResult interactLivingEntity(@Nonnull ItemStack stack, @Nonnull Player player, @Nonnull LivingEntity entityHit, @Nonnull InteractionHand hand) {
+    public InteractionResult interactLivingEntity(@NonNull ItemStack stack, @NonNull Player player, @NonNull LivingEntity entityHit, @NonNull InteractionHand hand) {
         int use = this.getEnergyUsePerBlock(stack);
         if (!(entityHit instanceof Player) || !((Player) entityHit).isCreative()) {
             if (this.getEnergyStored(stack) >= use) {
@@ -233,9 +233,9 @@ public class DrillItem extends ItemEnergy {
         return InteractionResult.SUCCESS;
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public ItemAttributeModifiers getDefaultAttributeModifiers(@Nonnull ItemStack stack) {
+    public ItemAttributeModifiers getDefaultAttributeModifiers(@NonNull ItemStack stack) {
             return this.getEnergyStored(stack) >= ENERGY_USE
                     ? this.attributes_powered
                     : this.attributes_unpowered;
@@ -243,7 +243,7 @@ public class DrillItem extends ItemEnergy {
 
 
     @Override
-    public float getDestroySpeed(@Nonnull ItemStack stack, @Nonnull BlockState state) {
+    public float getDestroySpeed(@NonNull ItemStack stack, @NonNull BlockState state) {
         return this.getEnergyStored(stack) >= this.getEnergyUsePerBlock(stack)
                 ? (this.hasExtraWhitelist(state.getBlock()) || state.is(ActuallyTags.Blocks.MINEABLE_WITH_DRILL))
                 ? this.getEfficiencyFromUpgrade(stack)
@@ -253,7 +253,7 @@ public class DrillItem extends ItemEnergy {
 
     private Set<UUID> breakers = new HashSet<>();
 
-    public boolean onBreakBlock(@Nonnull ItemStack stack, @Nonnull BlockPos pos, @Nonnull Player player) {
+    public boolean onBreakBlock(@NonNull ItemStack stack, @NonNull BlockPos pos, @NonNull Player player) {
         if (!breakers.add(player.getUUID())) return false; // Prevent multiple break operations from cascading, and don't execute when sneaking. (Borrowed from Apotheosis)
         Level level = player.level();
         boolean toReturn = false;
@@ -297,7 +297,7 @@ public class DrillItem extends ItemEnergy {
     }
 
     @Override
-    public boolean isCorrectToolForDrops(@Nonnull ItemStack stack, @Nonnull BlockState state) {
+    public boolean isCorrectToolForDrops(@NonNull ItemStack stack, @NonNull BlockState state) {
         return this.getEnergyStored(stack) >= this.getEnergyUsePerBlock(stack) && super.isCorrectToolForDrops(stack, state);
     }
 
@@ -556,7 +556,7 @@ public class DrillItem extends ItemEnergy {
 
     private boolean hasExtraWhitelist(Block block) {
         if (block != null) {
-            ResourceLocation location = BuiltInRegistries.BLOCK.getKey(block);
+            Identifier location = BuiltInRegistries.BLOCK.getKey(block);
             if (location != null) {
                 String name = location.toString();
                 if (name != null) {
@@ -572,12 +572,12 @@ public class DrillItem extends ItemEnergy {
     }
 
     @Override
-    public boolean shouldCauseBlockBreakReset(@Nonnull ItemStack oldStack, @Nonnull ItemStack newStack) {
+    public boolean shouldCauseBlockBreakReset(@NonNull ItemStack oldStack, @NonNull ItemStack newStack) {
         return !ItemStack.isSameItem(newStack, oldStack);
     }
 
     @Override
-    public void appendHoverText(@Nonnull ItemStack stack, @Nonnull TooltipContext context, @Nonnull List<Component> tooltip, @Nonnull TooltipFlag flagIn) {
+    public void appendHoverText(@NonNull ItemStack stack, @NonNull TooltipContext context, @NonNull List<Component> tooltip, @NonNull TooltipFlag flagIn) {
         super.appendHoverText(stack, context, tooltip, flagIn);
 
         String augmentList = getUpgradesString(stack);

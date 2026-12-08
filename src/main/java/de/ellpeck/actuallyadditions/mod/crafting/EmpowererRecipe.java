@@ -16,11 +16,11 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.ArrayList;
 import java.util.List;
 
-public class EmpowererRecipe implements Recipe<RecipeInput> {
+public class EmpowererRecipe implements MachineRecipe<RecipeInput> {
     public static String NAME = "empowering";
     protected final Ingredient input;
     protected final ItemStack output;
@@ -66,7 +66,7 @@ public class EmpowererRecipe implements Recipe<RecipeInput> {
     }
 
     @Override
-    public boolean matches(@Nonnull RecipeInput pInv, @Nonnull Level pLevel) {
+    public boolean matches(@NonNull RecipeInput pInv, @NonNull Level pLevel) {
         return false;
     }
 
@@ -76,31 +76,25 @@ public class EmpowererRecipe implements Recipe<RecipeInput> {
     }
 
     @Override
-    @Nonnull
-    public ItemStack assemble(RecipeInput pInv, HolderLookup.Provider provider) {
+    @NonNull
+    public ItemStack assemble(RecipeInput pInv) {
         return output.copy();
     }
 
-    @Override
-    public boolean canCraftInDimensions(int pWidth, int pHeight) {
-        return false;
-    }
-
-    @Override
-    @Nonnull
+    @NonNull
     public ItemStack getResultItem(HolderLookup.Provider provider) {
         return output;
     }
 
     @Override
-    @Nonnull
-    public RecipeSerializer<?> getSerializer() {
+    @NonNull
+    public RecipeSerializer<EmpowererRecipe> getSerializer() {
         return ActuallyRecipes.EMPOWERING_RECIPE.get();
     }
 
     @Override
-    @Nonnull
-    public RecipeType<?> getType() {
+    @NonNull
+    public RecipeType<EmpowererRecipe> getType() {
         return ActuallyRecipes.Types.EMPOWERING.get();
     }
 
@@ -140,12 +134,12 @@ public class EmpowererRecipe implements Recipe<RecipeInput> {
         return this.particleColor;
     }
 
-    public static class Serializer implements RecipeSerializer<EmpowererRecipe> {
-        private static final MapCodec<EmpowererRecipe> CODEC = RecordCodecBuilder.mapCodec(
+    public static class Serializer {
+        public static final MapCodec<EmpowererRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
-                                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(recipe -> recipe.output),
-                                Ingredient.CODEC_NONEMPTY.fieldOf("base").forGetter(recipe -> recipe.input),
-                                Ingredient.CODEC_NONEMPTY
+                                ItemStack.CODEC.fieldOf("result").forGetter(recipe -> recipe.output),
+                                Ingredient.CODEC.fieldOf("base").forGetter(recipe -> recipe.input),
+                                Ingredient.CODEC
                                         .listOf()
                                         .fieldOf("modifiers")
                                         .flatXmap(
@@ -157,7 +151,7 @@ public class EmpowererRecipe implements Recipe<RecipeInput> {
                                                     } else {
                                                         return aingredient.length != 4
                                                                 ? DataResult.error(() -> "Must have exactly 4 modifiers. has: %s".formatted(aingredient.length))
-                                                                : DataResult.success(NonNullList.of(Ingredient.EMPTY, aingredient));
+                                                                : DataResult.success(NonNullList.copyOf(list));
                                                     }
                                                 },
                                                 DataResult::success
@@ -173,19 +167,9 @@ public class EmpowererRecipe implements Recipe<RecipeInput> {
                 EmpowererRecipe.Serializer::toNetwork, EmpowererRecipe.Serializer::fromNetwork
         );
 
-        @Override
-        public MapCodec<EmpowererRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, EmpowererRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
-
 //        @Override
-//        @Nonnull
-//        public EmpowererRecipe fromJson(@Nonnull ResourceLocation pRecipeId, @Nonnull JsonObject pJson) {
+//        @NonNull
+//        public EmpowererRecipe fromJson(@NonNull ResourceLocation pRecipeId, @NonNull JsonObject pJson) {
 //            Ingredient base = Ingredient.fromJson(GsonHelper.getAsJsonObject(pJson, "base"));
 //
 //            JsonArray modifiers = GsonHelper.getAsJsonArray(pJson, "modifiers");
@@ -210,9 +194,9 @@ public class EmpowererRecipe implements Recipe<RecipeInput> {
             Ingredient input = Ingredient.CONTENTS_STREAM_CODEC.decode(pBuffer);
 
             int i = pBuffer.readVarInt();
-            NonNullList<Ingredient> nonnulllist = NonNullList.withSize(i, Ingredient.EMPTY);
-            for (int j = 0; j < nonnulllist.size(); ++j) {
-                nonnulllist.set(j, Ingredient.CONTENTS_STREAM_CODEC.decode(pBuffer));
+            NonNullList<Ingredient> nonnulllist = NonNullList.create();
+            for (int j = 0; j < i; ++j) {
+                nonnulllist.add(Ingredient.CONTENTS_STREAM_CODEC.decode(pBuffer));
             }
 
             int energy = pBuffer.readInt();
