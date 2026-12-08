@@ -56,8 +56,8 @@ public class BlockLaserRelay extends FullyDirectionalBlock.Container implements 
 
     private final Type type;
 
-    public BlockLaserRelay(Type type) {
-        super(ActuallyBlocks.defaultPickProps());
+    public BlockLaserRelay(Properties properties, Type type) {
+        super(properties);
         this.type = type;
     }
 
@@ -132,7 +132,7 @@ public class BlockLaserRelay extends FullyDirectionalBlock.Container implements 
                         relay.inv.setStackInSlot(0, ItemStack.EMPTY);
 
                         if (!player.getInventory().add(inRelay)) {
-                            player.spawnAtLocation(inRelay, 0);
+                            player.spawnAtLocation((net.minecraft.server.level.ServerLevel) world, inRelay, 0);
                         }
                     }
                     return InteractionResult.TRY_WITH_EMPTY_HAND;
@@ -186,8 +186,8 @@ public class BlockLaserRelay extends FullyDirectionalBlock.Container implements 
 
 
     @Override
-    public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (state != newState) {
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel world, BlockPos pos, boolean isMoving) {
+        if (!world.getBlockState(pos).is(this)) {
             ConcurrentSet<IConnectionPair> connectionPairs = ActuallyAdditionsAPI.connectionHandler.getConnectionsFor(pos, world);
             ActuallyAdditionsAPI.connectionHandler.removeRelayFromNetwork(pos, world);
             List<BlockPos> relayPositions = new ArrayList<>();
@@ -206,7 +206,7 @@ public class BlockLaserRelay extends FullyDirectionalBlock.Container implements 
                 }
             });
         }
-        super.onRemove(state, world, pos, newState, isMoving);
+        super.affectNeighborsAfterRemoval(state, world, pos, isMoving);
     }
 
     @Override

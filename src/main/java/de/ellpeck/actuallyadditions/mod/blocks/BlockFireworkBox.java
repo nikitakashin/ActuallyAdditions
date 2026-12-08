@@ -28,8 +28,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class BlockFireworkBox extends BlockContainerBase {
-    public BlockFireworkBox() {
-        super(ActuallyBlocks.defaultPickProps());
+    public BlockFireworkBox(Properties properties) {
+        super(properties);
     }
 
     @Override

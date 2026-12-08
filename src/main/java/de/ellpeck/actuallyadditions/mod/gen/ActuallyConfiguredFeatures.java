@@ -3,25 +3,19 @@ package de.ellpeck.actuallyadditions.mod.gen;
 import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.blocks.base.AACrops;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.features.FeatureUtils;
-import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
-import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
-import net.minecraft.world.level.material.Fluids;
 
 import java.util.List;
 
@@ -40,33 +34,16 @@ public class ActuallyConfiguredFeatures {
 				OreConfiguration.target(deepslateRuleTest, ActuallyBlocks.BLACK_QUARTZ_ORE.get().defaultBlockState())
 		);
 		FeatureUtils.register(context, ORE_BLACK_QUARTZ, Feature.ORE, new OreConfiguration(list, 6));
-		FeatureUtils.register(context, CANOLA_PATCH, Feature.RANDOM_PATCH, plantPatch(ActuallyBlocks.CANOLA.get(), 10));
-		FeatureUtils.register(context, FLAX_PATCH, Feature.RANDOM_PATCH, plantPatch(ActuallyBlocks.FLAX.get(), 8));
-		FeatureUtils.register(context, COFFEE_PATCH, Feature.RANDOM_PATCH, plantPatch(ActuallyBlocks.COFFEE.get(), 6));
-		FeatureUtils.register(context, RICE_PATCH, Feature.RANDOM_PATCH, waterPlantPatch(ActuallyBlocks.RICE.get(), 20));
-	}
+        FeatureUtils.register(context, CANOLA_PATCH, Feature.SIMPLE_BLOCK, crop(ActuallyBlocks.CANOLA.get()));
+        FeatureUtils.register(context, FLAX_PATCH, Feature.SIMPLE_BLOCK, crop(ActuallyBlocks.FLAX.get()));
+        FeatureUtils.register(context, COFFEE_PATCH, Feature.SIMPLE_BLOCK, crop(ActuallyBlocks.COFFEE.get()));
+        FeatureUtils.register(context, RICE_PATCH, Feature.SIMPLE_BLOCK, crop(ActuallyBlocks.RICE.get()));
+    }
 
-	private static RandomPatchConfiguration plantPatch(Block crop, int tries) {
-		BlockStateProvider stateProvider = BlockStateProvider.simple(crop.defaultBlockState().setValue(AACrops.AGE, AACrops.MAX_AGE).setValue(AACrops.PERSISTENT, true));
-		return FeatureUtils.simpleRandomPatchConfiguration(
-				tries, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(stateProvider))
-		);
-	}
-
-	private static RandomPatchConfiguration waterPlantPatch(Block crop, int tries) {
-		BlockStateProvider stateProvider = BlockStateProvider.simple(crop.defaultBlockState().setValue(AACrops.AGE, AACrops.MAX_AGE).setValue(AACrops.PERSISTENT, true));
-		return new RandomPatchConfiguration(tries, 8, 0, PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(stateProvider),
-				BlockPredicateFilter.forPredicate(BlockPredicate.allOf(
-						BlockPredicate.ONLY_IN_AIR_PREDICATE,
-						BlockPredicate.anyOf(
-								BlockPredicate.matchesFluids(new BlockPos(1, -1, 0), Fluids.WATER, Fluids.FLOWING_WATER),
-								BlockPredicate.matchesFluids(new BlockPos(-1, -1, 0), Fluids.WATER, Fluids.FLOWING_WATER),
-								BlockPredicate.matchesFluids(new BlockPos(0, -1, 1), Fluids.WATER, Fluids.FLOWING_WATER),
-								BlockPredicate.matchesFluids(new BlockPos(0, -1, -1), Fluids.WATER, Fluids.FLOWING_WATER)
-						)
-				)))
-		);
-	}
+    private static SimpleBlockConfiguration crop(Block block) {
+        return new SimpleBlockConfiguration(BlockStateProvider.simple(block.defaultBlockState()
+                .setValue(AACrops.AGE, AACrops.MAX_AGE).setValue(AACrops.PERSISTENT, true)));
+    }
 
 	private static ResourceKey<ConfiguredFeature<?, ?>> createKey(String name) {
 		return ResourceKey.create(Registries.CONFIGURED_FEATURE, ActuallyAdditions.modLoc(name));

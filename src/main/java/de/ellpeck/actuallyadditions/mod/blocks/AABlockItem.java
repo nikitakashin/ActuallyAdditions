@@ -32,6 +32,9 @@ public class AABlockItem extends BlockItem {
         public void appendHoverText(ItemStack pStack, @Nullable TooltipContext pContext, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag pFlag) {
             super.appendHoverText(pStack, pContext, display, tooltip, pFlag);
 
+            if (getBlock() instanceof BlockPoweredFurnace) {
+                tooltip.accept(Component.translatable("tooltip.actuallyadditions.previouslyDoubleFurnace").withStyle(net.minecraft.ChatFormatting.ITALIC));
+            }
             if (pStack.has(ActuallyComponents.ENERGY_STORAGE)) {
                 int energy = pStack.getOrDefault(ActuallyComponents.ENERGY_STORAGE, 0);
                 NumberFormat format = NumberFormat.getInstance();

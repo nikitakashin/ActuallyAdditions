@@ -10,10 +10,13 @@
 
 package de.ellpeck.actuallyadditions.mod.items;
 
+import org.jspecify.annotations.Nullable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EquipmentSlot;
 import de.ellpeck.actuallyadditions.mod.items.base.ItemEnergy;
 import de.ellpeck.actuallyadditions.mod.util.ItemUtil;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -26,8 +29,8 @@ import java.util.List;
 
 public class ItemMagnetRing extends ItemEnergy {
 
-    public ItemMagnetRing() {
-        super(200000, 1000);
+    public ItemMagnetRing(Properties properties) {
+        super(properties.stacksTo(1), 200000, 1000);
     }
 
     @Override
@@ -36,8 +39,8 @@ public class ItemMagnetRing extends ItemEnergy {
     }
 
     @Override
-    public void inventoryTick(@NonNull ItemStack stack, @NonNull Level world, @NonNull Entity entity, int itemSlot, boolean isSelected) {
-        if (entity instanceof Player player && !world.isClientSide && !ItemUtil.isEnabled(stack)) {
+    public void inventoryTick(@NonNull ItemStack stack, ServerLevel world, Entity entity, @Nullable EquipmentSlot slot) {
+        if (entity instanceof Player player && !world.isClientSide() && !ItemUtil.isEnabled(stack)) {
 	        if (player.isCreative() || player.isSpectator()) {
                 return;
             }
@@ -47,7 +50,7 @@ public class ItemMagnetRing extends ItemEnergy {
                 List<ItemEntity> items = world.getEntitiesOfClass(ItemEntity.class, new AABB(entity.getX() - range, entity.getY() - range, entity.getZ() - range, entity.getX() + range, entity.getY() + range, entity.getZ() + range));
                 if (!items.isEmpty()) {
                     for (ItemEntity item : items) {
-                        if (item.getPersistentData().getBoolean("PreventRemoteMovement")) {
+                        if (item.getPersistentData().getBooleanOr("PreventRemoteMovement", false)) {
                             continue;
                         }
                         if (item.isAlive() && !item.hasPickUpDelay()) { // TODO config
@@ -73,10 +76,10 @@ public class ItemMagnetRing extends ItemEnergy {
 
     @NonNull
     @Override
-    public InteractionResultHolder<ItemStack> use(Level worldIn, @NonNull Player player, @NonNull InteractionHand hand) {
-        if (!worldIn.isClientSide && player.isShiftKeyDown()) {
+    public InteractionResult use(Level worldIn, @NonNull Player player, @NonNull InteractionHand hand) {
+        if (!worldIn.isClientSide() && player.isShiftKeyDown()) {
             ItemUtil.changeEnabled(player, hand);
-            return InteractionResultHolder.success(player.getItemInHand(hand));
+            return InteractionResult.SUCCESS;
         }
 
         return super.use(worldIn, player, hand);

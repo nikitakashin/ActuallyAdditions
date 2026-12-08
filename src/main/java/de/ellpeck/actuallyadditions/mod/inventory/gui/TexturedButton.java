@@ -10,8 +10,7 @@
 
 package de.ellpeck.actuallyadditions.mod.inventory.gui;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -43,23 +42,19 @@ public class TexturedButton extends Button {
     }
 
     @Override
-    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        int k = this.isHovered
+    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        int k = this.isHovered()
                 ? 1
                 : 0;
 
-        GlStateManager._enableBlend();
-        GlStateManager._blendFuncSeparate(770, 771, 1, 0);
-        GlStateManager._blendFunc(770, 771);
-        guiGraphics.blit(this.resLoc, this.getX(), this.getY(), this.texturePosX, this.texturePosY - this.height + k * this.height, this.width, this.height);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.resLoc, this.getX(), this.getY(), this.texturePosX, this.texturePosY - this.height + k * this.height, this.width, this.height, 256, 256);
         //            this.mouseDragged(minecraft, x, y);
     }
 
     public void drawHover(GuiGraphicsExtractor guiGraphics, int x, int y) {
         if (this.isMouseOver(x, y)) {
             Minecraft mc = Minecraft.getInstance();
-            guiGraphics.renderComponentTooltip(mc.font, this.textList.stream().map(Component::literal).collect(Collectors.toList()), x, y);
+            guiGraphics.setComponentTooltipForNextFrame(mc.font, this.textList.stream().map(Component::literal).collect(Collectors.toList()), x, y);
         }
     }
 }

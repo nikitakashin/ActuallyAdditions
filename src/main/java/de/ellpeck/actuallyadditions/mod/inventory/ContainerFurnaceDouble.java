@@ -19,10 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
-import net.minecraft.world.item.crafting.SmeltingRecipe;
+import net.minecraft.world.item.crafting.RecipePropertySet;
 
 import org.jspecify.annotations.NonNull;
 import java.util.Objects;
@@ -77,29 +74,11 @@ public class ContainerFurnaceDouble extends AbstractContainerMenu {
             }
             //Other Slots in Inventory excluded
             else if (slot >= inventoryStart) {
-                // TODO: VALIDATE
-                RecipeHolder<SmeltingRecipe> recipeHolder = this.furnace.getLevel().getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(newStack), this.furnace.getLevel()).orElse(null);
-                if (recipeHolder == null) {
+                if (!player.level().recipeAccess().propertySet(RecipePropertySet.FURNACE_INPUT).test(newStack)) {
                     return ItemStack.EMPTY;
                 }
-
-                ItemStack recipeOutput = recipeHolder.value().getResultItem(player.level().registryAccess());
-
-                //Shift from Inventory
-                if (!recipeOutput.isEmpty()) {
-                    if (!this.moveItemStackTo(newStack, TileEntityPoweredFurnace.SLOT_INPUT_1, TileEntityPoweredFurnace.SLOT_INPUT_1 + 1, false)) {
-                        if (!this.moveItemStackTo(newStack, TileEntityPoweredFurnace.SLOT_INPUT_2, TileEntityPoweredFurnace.SLOT_INPUT_2 + 1, false)) {
-                            return ItemStack.EMPTY;
-                        }
-                    }
-                }
-                //
-
-                else if (slot >= inventoryStart && slot <= inventoryEnd) {
-                    if (!this.moveItemStackTo(newStack, hotbarStart, hotbarEnd + 1, false)) {
-                        return ItemStack.EMPTY;
-                    }
-                } else if (slot >= inventoryEnd + 1 && slot < hotbarEnd + 1 && !this.moveItemStackTo(newStack, inventoryStart, inventoryEnd + 1, false)) {
+                if (!this.moveItemStackTo(newStack, TileEntityPoweredFurnace.SLOT_INPUT_1, TileEntityPoweredFurnace.SLOT_INPUT_1 + 1, false)
+                        && !this.moveItemStackTo(newStack, TileEntityPoweredFurnace.SLOT_INPUT_2, TileEntityPoweredFurnace.SLOT_INPUT_2 + 1, false)) {
                     return ItemStack.EMPTY;
                 }
             } else if (!this.moveItemStackTo(newStack, inventoryStart, hotbarEnd + 1, false)) {

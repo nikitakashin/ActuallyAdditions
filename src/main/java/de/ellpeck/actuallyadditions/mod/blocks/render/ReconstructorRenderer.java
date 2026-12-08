@@ -17,21 +17,19 @@ import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityAtomicReconstructor;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 
 import org.jspecify.annotations.NonNull;
 
-public class ReconstructorRenderer implements BlockEntityRenderer<TileEntityAtomicReconstructor> {
+public class ReconstructorRenderer extends MachineRenderer<TileEntityAtomicReconstructor> {
 
     public ReconstructorRenderer(BlockEntityRendererProvider.Context context) {
     }
 
     @Override
-    public void render(TileEntityAtomicReconstructor tile, float partialTicks, @NonNull PoseStack matrices, @NonNull MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
+    protected void extract(TileEntityAtomicReconstructor tile, float partialTicks, @NonNull PoseStack matrices, @NonNull MachineRenderState buffer, int combinedLight, int combinedOverlay) {
         if(!tile.getLevel().getBlockState(tile.getBlockPos()).is(ActuallyBlocks.ATOMIC_RECONSTRUCTOR.get()))
             return; //TODO crash bandage
         ItemStack stack = tile.inv.getStackInSlot(0);
@@ -57,7 +55,7 @@ public class ReconstructorRenderer implements BlockEntityRenderer<TileEntityAtom
         matrices.translate(0.0F, 0.0F, -0.5F);
 
         matrices.scale(0.5F, 0.5F, 0.5F);
-        int lightColor = LevelRenderer.getLightColor(tile.getLevel(), tile.getPosition().relative(direction));
+        int lightColor = LevelRenderer.getLightCoords(tile.getLevel(), tile.getPosition().relative(direction));
         AssetUtil.renderItemInWorld(stack, lightColor, combinedOverlay, matrices, buffer);
 
         matrices.popPose();

@@ -31,8 +31,8 @@ import java.util.function.Consumer;
 
 public class ItemPhantomConnector extends ItemBase {
 
-    public ItemPhantomConnector() {
-        super(ActuallyItems.defaultNonStacking());
+    public ItemPhantomConnector(Properties properties) {
+        super(properties.stacksTo(1));
     }
 
     public static ResourceKey<Level> getStoredWorld(ItemStack stack) {
@@ -57,7 +57,7 @@ public class ItemPhantomConnector extends ItemBase {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         ItemStack stack = context.getItemInHand();
-        if (!context.getLevel().isClientSide) {
+        if (!context.getLevel().isClientSide()) {
             //Passing Data to Phantoms
             BlockPos pos = context.getClickedPos();
             BlockEntity tile = context.getLevel().getBlockEntity(pos);
@@ -72,7 +72,7 @@ public class ItemPhantomConnector extends ItemBase {
                         }
                         clearStorage(stack, ActuallyComponents.POSITION.get(), ActuallyComponents.LEVEL.get());
                         if (context.getPlayer() != null)
-                            context.getPlayer().displayClientMessage(Component.translatable("tooltip.actuallyadditions.phantom.connected.desc"), true);
+                            context.getPlayer().sendOverlayMessage(Component.translatable("tooltip.actuallyadditions.phantom.connected.desc"));
                         return InteractionResult.SUCCESS;
                     }
                     return InteractionResult.FAIL;
@@ -81,7 +81,7 @@ public class ItemPhantomConnector extends ItemBase {
             //Storing Connections
             storeConnection(stack, pos.getX(), pos.getY(), pos.getZ(), context.getLevel());
             if (context.getPlayer() != null)
-                context.getPlayer().displayClientMessage(Component.translatable("tooltip.actuallyadditions.phantom.stored.desc"), true);
+                context.getPlayer().sendOverlayMessage(Component.translatable("tooltip.actuallyadditions.phantom.stored.desc"));
         }
         return InteractionResult.SUCCESS;
     }

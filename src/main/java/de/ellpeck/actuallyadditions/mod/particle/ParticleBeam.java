@@ -10,43 +10,20 @@
 
 package de.ellpeck.actuallyadditions.mod.particle;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
-import net.minecraft.client.Camera;
+import de.ellpeck.actuallyadditions.mod.blocks.render.MachineRenderState;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.util.FastColor;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.util.ARGB;
+import de.ellpeck.actuallyadditions.mod.blocks.render.RenderTypes;
+import net.minecraft.world.phys.Vec3;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 
-public class ParticleBeam extends Particle {
-    public static final ParticleRenderType LASER_RENDER = new ParticleRenderType() {
-
-        @Nullable
-        @Override
-        public BufferBuilder begin(Tesselator tesselator, TextureManager textureManager) {
-            RenderSystem.disableCull();
-            RenderSystem.enableBlend();
-            RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-            return tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        }
-
-        @Override
-        public String toString() {
-            return "actuallyadditions:laser_particle";
-        }
-    };
-
+public class ParticleBeam extends LaserParticleGroup.LaserParticle {
     private final double endX;
     private final double endY;
     private final double endZ;
@@ -65,21 +42,26 @@ public class ParticleBeam extends Particle {
         this.rotationTime = rotationTime;
         this.size = size;
         this.lifetime = maxAge;
-        this.alpha = FastColor.ARGB32.alpha(color) / 255.0F;
+        this.alpha = ARGB.alpha(color) / 255.0F;
     }
 
     @Override
-    public void render(VertexConsumer buffer, Camera camera, float partialTicks) {
-        float ageRatio = (float) this.age / (float) this.lifetime;
-        float currAlpha = this.alpha - ageRatio * this.alpha;
-        AssetUtil.renderLaserParticle(buffer, camera, this.x + 0.5, this.y + 0.5, this.z + 0.5, this.endX + 0.5, this.endY + 0.5, this.endZ + 0.5, (float) this.rotationTime, currAlpha, this.size, this.color);
+    void extract(MachineRenderState state, Vec3 camera) {
+        Vec3 start = new Vec3(x + 0.5, y + 0.5, z + 0.5);
+        Vec3 delta = new Vec3(endX - x, endY - y, endZ - z);
+        float opacity = alpha * (1F - (float) age / lifetime);
+        float roll = rotationTime > 0 ? (float)(360D * (level.getGameTime() % rotationTime / rotationTime)) : 0F;
+        PoseStack pose = new PoseStack();
+        pose.translate(start.x - camera.x, start.y - camera.y, start.z - camera.z);
+        pose.mulPose(Axis.YP.rotationDegrees((float)Math.toDegrees(Math.atan2(-delta.z, delta.x)) - 90F));
+        pose.mulPose(Axis.XP.rotationDegrees((float)Math.toDegrees(Math.atan2(delta.y, delta.horizontalDistance()))));
+        pose.mulPose(Axis.ZP.rotationDegrees(roll));
+        float length = (float)delta.length();
+        int r = ARGB.red(color), g = ARGB.green(color), b = ARGB.blue(color);
+        float width = size;
+        state.add(pose, (matrices, collector) -> collector.submitCustomGeometry(matrices, RenderTypes.LASER,
+                (transform, vertices) -> AssetUtil.drawLaser(vertices, transform.pose(), length, width, r, g, b, (int)(255 * opacity))));
     }
-
-    @Override
-    public ParticleRenderType getRenderType() {
-        return LASER_RENDER;
-    }
-
 
     public static class Factory implements ParticleProvider<BeamParticleData> {
         public Factory(SpriteSet sprite) {
@@ -88,7 +70,7 @@ public class ParticleBeam extends Particle {
 
         @Override
         public Particle createParticle(BeamParticleData data, ClientLevel worldIn, double x, double y, double z,
-                                       double xSpeed, double ySpeed, double zSpeed) {
+                                       double xSpeed, double ySpeed, double zSpeed, net.minecraft.util.RandomSource random) {
             return new ParticleBeam(worldIn, x, y, z, data.endX(), data.endY(), data.endZ(), data.color(), data.maxAge(),
                     data.rotationTime(), data.size());
         }
@@ -100,7 +82,7 @@ public class ParticleBeam extends Particle {
 
         public static ParticleOptions createData(double endX, double endY, double endZ, int color, float alpha,
                                                  int maxAge, double rotationTime, float size) {
-            return new BeamParticleData(endX, endY, endZ, FastColor.ARGB32.color((int)(alpha * 255F), color), maxAge, rotationTime, size);
+            return new BeamParticleData(endX, endY, endZ, ARGB.color((int)(alpha * 255F), color), maxAge, rotationTime, size);
         }
     }
 }

@@ -29,8 +29,8 @@ public class BlockBreaker extends FullyDirectionalBlock.Container {
 
     private final boolean isPlacer;
 
-    public BlockBreaker(boolean isPlacer) {
-        super(ActuallyBlocks.defaultPickProps());
+    public BlockBreaker(Properties properties, boolean isPlacer) {
+        super(properties);
         this.isPlacer = isPlacer;
     }
 

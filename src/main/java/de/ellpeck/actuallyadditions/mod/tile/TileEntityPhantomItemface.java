@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.ResourceHandler;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.blocks.BlockPhantom;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IAcceptor;
@@ -52,7 +54,7 @@ public class TileEntityPhantomItemface extends TileEntityPhantomface {
             BlockEntity tile = this.level.getBlockEntity(this.getBoundPosition());
             if (tile != null) {
                 for (Direction facing : Direction.values()) {
-                    if (this.level.getCapability(Capabilities.ItemHandler.BLOCK, this.getBoundPosition(), facing) != null) {
+                    if (this.level.getCapability(Capabilities.Item.BLOCK, this.getBoundPosition(), facing) != null) {
                         return true;
                     }
                 }
@@ -62,11 +64,11 @@ public class TileEntityPhantomItemface extends TileEntityPhantomface {
     }
 
     @Override
-    public IItemHandler getItemHandler(Direction facing) {
+    public ResourceHandler<ItemResource> getItemResourceHandler(Direction facing) {
         if (this.isBoundThingInRange()) {
             BlockEntity tile = this.level.getBlockEntity(this.getBoundPosition());
             if (tile != null) {
-                return this.level.getCapability(Capabilities.ItemHandler.BLOCK, this.getBoundPosition(), facing);
+                return this.level.getCapability(Capabilities.Item.BLOCK, this.getBoundPosition(), facing);
             }
         }
         return null;

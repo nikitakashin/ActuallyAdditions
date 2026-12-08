@@ -10,7 +10,7 @@
 
 package de.ellpeck.actuallyadditions.mod.inventory.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerRangedCollector;
 import de.ellpeck.actuallyadditions.mod.network.packet.ButtonToTilePacket;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityRangedCollector;
@@ -20,7 +20,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import org.jspecify.annotations.NonNull;
 
@@ -33,10 +33,8 @@ public class GuiRangedCollector extends AAScreen<ContainerRangedCollector> {
     private FilterSettingsGui filter;
 
     public GuiRangedCollector(ContainerRangedCollector container, Inventory inventory, Component title) {
-        super(container, inventory, title);
+        super(container, inventory, title, 176, 86 + 86);
         this.collector = container.collector;
-        this.imageWidth = 176;
-        this.imageHeight = 86 + 86;
     }
 
     @Override
@@ -47,8 +45,8 @@ public class GuiRangedCollector extends AAScreen<ContainerRangedCollector> {
     }
 
     @Override
-    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
-        super.render(guiGraphics, x, y, f);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
+        super.extractRenderState(guiGraphics, x, y, f);
 
         this.filter.drawHover(guiGraphics, x, y);
     }
@@ -61,16 +59,15 @@ public class GuiRangedCollector extends AAScreen<ContainerRangedCollector> {
     }
 
     @Override
-    public void renderBg(GuiGraphicsExtractor guiGraphics, float f, int x, int y) {
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
+        super.extractBackground(guiGraphics, x, y, f);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 86, 0, 0, 176, 86, 256, 256);
 
-        guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 86, 0, 0, 176, 86);
-
-        guiGraphics.blit(RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 86);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 86, 256, 256);
     }
     
     public void buttonClicked(int id) {
-        PacketDistributor.sendToServer(new ButtonToTilePacket(collector.getLevel().dimension().location(),
+        ClientPacketDistributor.sendToServer(new ButtonToTilePacket(collector.getLevel().dimension().identifier(),
                 this.collector.getBlockPos(), Minecraft.getInstance().player.getId(), id));
     }
 

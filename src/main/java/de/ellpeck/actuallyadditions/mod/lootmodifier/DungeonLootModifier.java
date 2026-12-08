@@ -27,8 +27,8 @@ public class DungeonLootModifier extends LootModifier {
 	public static final Supplier<MapCodec<DungeonLootModifier>> CODEC = Suppliers.memoize(() ->
 			RecordCodecBuilder.mapCodec(inst -> codecStart(inst).apply(inst, DungeonLootModifier::new)));
 
-	public DungeonLootModifier(LootItemCondition[] conditionsIn) {
-		super(conditionsIn);
+	public DungeonLootModifier(LootItemCondition[] conditionsIn, int priority) {
+		super(conditionsIn, priority);
 	}
 
 	@Override
@@ -122,7 +122,7 @@ public class DungeonLootModifier extends LootModifier {
 	}
 
 	private Item getRandomItem(RandomSource random, TagKey<Item> tagKey, Item defaultItem) {
-		HolderSet.Named<Item> holderSet = BuiltInRegistries.ITEM.getTag(tagKey).orElse(null);
+		HolderSet.Named<Item> holderSet = BuiltInRegistries.ITEM.get(tagKey).orElse(null);
 		if (holderSet != null) {
 			Holder<Item> itemHolder = holderSet.getRandomElement(random).orElse(null);
 			if (itemHolder != null) {

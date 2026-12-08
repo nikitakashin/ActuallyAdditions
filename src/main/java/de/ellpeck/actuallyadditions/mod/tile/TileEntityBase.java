@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import de.ellpeck.actuallyadditions.mod.fluids.TankResourceHandler;
 import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -232,6 +234,16 @@ public abstract class TileEntityBase extends BlockEntity {
         } else {
             return false;
         }
+    }
+
+    private ResourceHandler<FluidResource> fluidHandler;
+
+    public ResourceHandler<FluidResource> getFluidResourceHandler(Direction facing) {
+        if (getFluidHandler(facing) instanceof net.neoforged.neoforge.fluids.capability.templates.FluidTank tank) {
+            if (fluidHandler == null) fluidHandler = new TankResourceHandler(tank, true, true, this::setChanged);
+            return fluidHandler;
+        }
+        return null;
     }
 
     public IFluidHandler getFluidHandler(Direction facing) {

@@ -68,8 +68,8 @@ public class CrusherScreen extends AAScreen<CrusherContainer> {
     }
 
     @Override
-    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
-        super.render(guiGraphics, x, y, f);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
+        super.extractRenderState(guiGraphics, x, y, f);
         this.energy.render(guiGraphics, x, y);
 
         if (this.isDouble && this.buttonAutoSplit.isMouseOver(x,y)) {
@@ -78,7 +78,8 @@ public class CrusherScreen extends AAScreen<CrusherContainer> {
     }
 
     @Override
-    public void renderBg(GuiGraphicsExtractor guiGraphics, float f, int x, int y) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
+        super.extractBackground(guiGraphics, x, y, f);
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86, 256, 256);
 
         Identifier usedLoc = this.isDouble ? RES_LOC_DOUBLE : RES_LOC;

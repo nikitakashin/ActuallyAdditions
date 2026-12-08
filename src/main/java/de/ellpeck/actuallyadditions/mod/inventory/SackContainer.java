@@ -78,7 +78,7 @@ public class SackContainer extends AbstractContainerMenu implements IButtonReact
 
         // Player Hotbar.
         for (int i = 0; i < 9; i++) {
-            if (i == playerInventory.selected) {
+            if (i == playerInventory.getSelectedSlot()) {
                 this.addSlot(new SlotImmovable(playerInventory, i, 8 + i * 18, 152));
             } else {
                 this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 152));
@@ -142,7 +142,7 @@ public class SackContainer extends AbstractContainerMenu implements IButtonReact
     public void clicked(int slotId, int dragType, @NonNull ContainerInput clickTypeIn, @NonNull Player player) {
         if (SlotFilter.checkFilter(this, slotId, player)) {
             return; //TODO: Check if this is correct, used to return ItemStack.EMPTY
-        } else if (clickTypeIn == ContainerInput.SWAP && dragType == this.inventory.selected) {
+        } else if (clickTypeIn == ContainerInput.SWAP && dragType == this.inventory.getSelectedSlot()) {
             return; //TODO: Check if this is correct, used to return ItemStack.EMPTY
         } else {
             super.clicked(slotId, dragType, clickTypeIn, player);
@@ -151,7 +151,7 @@ public class SackContainer extends AbstractContainerMenu implements IButtonReact
 
     @Override
     public void removed(@NonNull Player player) {
-        ItemStack stack = this.inventory.getSelected();
+        ItemStack stack = this.inventory.getSelectedItem();
         if (!stack.isEmpty() && stack.getItem() instanceof Sack) {
             stack.set(ActuallyComponents.AUTO_INSERT, this.autoInsert);
         }
@@ -166,7 +166,7 @@ public class SackContainer extends AbstractContainerMenu implements IButtonReact
     @Override
     public void onButtonPressed(int buttonID, Player player) {
         if (buttonID == 0) {
-            ItemStack stack = this.inventory.getSelected();
+            ItemStack stack = this.inventory.getSelectedItem();
             this.autoInsert = !this.autoInsert;
             if (!stack.isEmpty() && stack.getItem() instanceof Sack) {
                 stack.set(ActuallyComponents.AUTO_INSERT, this.autoInsert);

@@ -10,7 +10,7 @@ import net.minecraft.world.level.Level;
 
 public class EnchantmentUtil {
 	public static Holder<Enchantment> getEnchantmentHolder(RegistryAccess registryAccess, ResourceKey<Enchantment> resourceKey) {
-		return registryAccess.registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(resourceKey);
+		return registryAccess.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(resourceKey);
 	}
 
 	public static Holder<Enchantment> getEnchantmentHolder(Entity entity, ResourceKey<Enchantment> resourceKey) {

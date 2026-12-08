@@ -1,0 +1,22 @@
+{
+  "wants": {
+    "id": "actuallyadditions:empowerer",
+    "count": 1
+  },
+  "gives": {
+    "id": "minecraft:emerald"
+  },
+  "max_uses": 3,
+  "xp": 15,
+  "reputation_discount": 0.05,
+  "given_item_modifiers": [
+    {
+      "function": "minecraft:set_count",
+      "count": {
+        "type": "minecraft:uniform",
+        "min": 15,
+        "max": 20
+      }
+    }
+  ]
+}

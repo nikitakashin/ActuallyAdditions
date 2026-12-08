@@ -24,7 +24,7 @@ import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -32,8 +32,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.fml.ModList;
 
 import java.util.List;
@@ -44,8 +42,8 @@ public class ItemBooklet extends ItemBase {
 
     public static IBookletPage forcedPage;
 
-    public ItemBooklet() {
-        super(ActuallyItems.defaultProps().stacksTo(1));
+    public ItemBooklet(Properties properties) {
+        super(properties.stacksTo(1));
     }
 
     @Override
@@ -56,7 +54,7 @@ public class ItemBooklet extends ItemBase {
 //            ItemStack blockStack = new ItemStack(block);
 //            IBookletPage page = BookletUtils.findFirstPageForStack(blockStack);
 //            if (page != null) {
-//                if (context.getLevel().isClientSide) {
+//                if (context.getLevel().isClientSide()) {
 //                    forcedPage = page;
 //                }
 //                this.use(context.getLevel(), context.getPlayer(), context.getHand());
@@ -67,11 +65,11 @@ public class ItemBooklet extends ItemBase {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
-        if (!world.isClientSide) {
+    public InteractionResult use(Level world, Player player, InteractionHand hand) {
+        if (!world.isClientSide()) {
             ServerPlayer serverPlayer = (ServerPlayer) player;
             PlayerAdvancements advancements = serverPlayer.getAdvancements();
-            ServerAdvancementManager manager = player.getServer().getAdvancements();
+            ServerAdvancementManager manager = serverPlayer.level().getServer().getAdvancements();
             AdvancementHolder advancement = manager.get(ActuallyAdditions.modLoc("root"));
             if (advancement != null && !advancements.getOrStartProgress(advancement).isDone()) {
                 advancements.award(advancement, "right_click");
@@ -85,11 +83,11 @@ public class ItemBooklet extends ItemBase {
         }
 //        player.openGui(ActuallyAdditions.INSTANCE, GuiHandler.GuiTypes.BOOK.ordinal(), world, (int) player.posX, (int) player.posY, (int) player.posZ);
 //
-//        if (!world.isClientSide) {
+//        if (!world.isClientSide()) {
 //            //TheAchievements.OPEN_BOOKLET.get(player);
 //            //TheAchievements.OPEN_BOOKLET_MILESTONE.get(player);
 //        }
-        return InteractionResultHolder.success(player.getItemInHand(hand));
+        return InteractionResult.SUCCESS;
     }
 
 
@@ -107,7 +105,6 @@ public class ItemBooklet extends ItemBase {
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
     public void displayHud(GuiGraphicsExtractor guiGraphics, Minecraft minecraft, Player player, ItemStack stack, HitResult rayCast, Window resolution) {
 //        if (rayCast != null && rayCast.getBlockPos() != null) {
 //            BlockState state = minecraft.level.getBlockState(rayCast.getBlockPos());

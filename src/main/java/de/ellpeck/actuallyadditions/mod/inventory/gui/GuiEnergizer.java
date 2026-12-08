@@ -10,6 +10,7 @@
 
 package de.ellpeck.actuallyadditions.mod.inventory.gui;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerEnergizer;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityEnergizer;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
@@ -27,10 +28,8 @@ public class GuiEnergizer extends AAScreen<ContainerEnergizer> {
     private EnergyDisplay energy;
 
     public GuiEnergizer(ContainerEnergizer container, Inventory inventory, Component title) {
-        super(container, inventory, title);
+        super(container, inventory, title, 176, 93 + 86);
         this.energizer = container.energizer;
-        this.imageWidth = 176;
-        this.imageHeight = 93 + 86;
     }
 
     @Override
@@ -40,16 +39,17 @@ public class GuiEnergizer extends AAScreen<ContainerEnergizer> {
     }
 
     @Override
-    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
-        super.render(guiGraphics, x, y, f);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
+        super.extractRenderState(guiGraphics, x, y, f);
         this.energy.render(guiGraphics, x, y);
     }
 
     @Override
-    public void renderBg(GuiGraphicsExtractor guiGraphics, float f, int x, int y) {
-        guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
+        super.extractBackground(guiGraphics, x, y, f);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86, 256, 256);
 
-        guiGraphics.blit(RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 93);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 93, 256, 256);
 
         this.energy.draw(guiGraphics);
     }

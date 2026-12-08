@@ -10,6 +10,10 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.neoforge.transfer.transaction.RootCommitJournal;
 import de.ellpeck.actuallyadditions.api.laser.Network;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.network.packet.SpawnLaserParticlePacket;
@@ -46,68 +50,52 @@ public class TileEntityItemInterface extends TileEntityBase {
     public TileEntityItemInterface(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
 
-        IItemHandler normalHandler = new IItemHandler() {
-            @Override
-            public int getSlots() {
-                return TileEntityItemInterface.this.getSlotCount();
+        ResourceHandler<ItemResource> normalHandler = new ResourceHandler<>() {
+            @Override public int size() { return getSlotCount(); }
+
+            @Override public ItemResource getResource(int index) {
+                var info = getSwitchedIndexHandler(index);
+                return info != null && info.isLoaded() ? info.handler.getResource(info.switchedIndex) : ItemResource.EMPTY;
             }
 
-            @NonNull
-            @Override
-            public ItemStack getStackInSlot(int slot) {
-                IItemHandlerInfo handler = TileEntityItemInterface.this.getSwitchedIndexHandler(slot);
-                if (handler != null && handler.isLoaded()) {
-                    return handler.handler.getStackInSlot(handler.switchedIndex);
+            @Override public long getAmountAsLong(int index) {
+                var info = getSwitchedIndexHandler(index);
+                return info != null && info.isLoaded() ? info.handler.getAmountAsLong(info.switchedIndex) : 0;
+            }
+
+            @Override public long getCapacityAsLong(int index, ItemResource resource) {
+                var info = getSwitchedIndexHandler(index);
+                return info != null && info.isLoaded() ? info.handler.getCapacityAsLong(info.switchedIndex, resource) : 0;
+            }
+
+            @Override public boolean isValid(int index, ItemResource resource) {
+                var info = getSwitchedIndexHandler(index);
+                return info != null && info.isLoaded() && info.handler.isValid(info.switchedIndex, resource)
+                        && isWhitelisted(info, resource.toStack(), false);
+            }
+
+            @Override public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+                return transfer(index, resource, amount, transaction, false);
+            }
+
+            @Override public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
+                return transfer(index, resource, amount, transaction, true);
+            }
+
+            private int transfer(int index, ItemResource resource, int amount, TransactionContext transaction, boolean extract) {
+                var info = getSwitchedIndexHandler(index);
+                if (info == null || !info.isLoaded() || !isWhitelisted(info, resource.toStack(amount), extract)) return 0;
+                int moved = extract ? info.handler.extract(info.switchedIndex, resource, amount, transaction)
+                        : info.handler.insert(info.switchedIndex, resource, amount, transaction);
+                if (moved > 0) {
+                    BlockPos local = connectedRelay.getBlockPos();
+                    BlockPos remote = info.relayInQuestion.getBlockPos();
+                    new RootCommitJournal(() -> {
+                        setChanged();
+                        doItemParticle(resource.toStack(moved), extract ? local : remote, extract ? remote : local);
+                    }).updateSnapshots(transaction);
                 }
-                return ItemStack.EMPTY;
-            }
-
-            @NonNull
-            @Override
-            public ItemStack insertItem(int slot, @NonNull ItemStack stack, boolean simulate) {
-                IItemHandlerInfo info = TileEntityItemInterface.this.getSwitchedIndexHandler(slot);
-                if (info != null && info.isLoaded() && TileEntityItemInterface.this.isWhitelisted(info, stack, false)) {
-                    ItemStack remain = info.handler.insertItem(info.switchedIndex, stack, simulate);
-                    if (!ItemStack.isSameItem(remain, stack) && !simulate) {
-                        TileEntityItemInterface.this.setChanged();
-                        TileEntityItemInterface.this.doItemParticle(stack, info.relayInQuestion.getBlockPos(), TileEntityItemInterface.this.connectedRelay.getBlockPos());
-                    }
-                    return remain;
-                }
-                return stack;
-            }
-
-            @NonNull
-            @Override
-            public ItemStack extractItem(int slot, int amount, boolean simulate) {
-                ItemStack stackIn = this.getStackInSlot(slot);
-                if (!stackIn.isEmpty()) {
-                    IItemHandlerInfo info = TileEntityItemInterface.this.getSwitchedIndexHandler(slot);
-                    if (info != null && info.isLoaded() && TileEntityItemInterface.this.isWhitelisted(info, stackIn, true)) {
-                        ItemStack extracted = info.handler.extractItem(info.switchedIndex, amount, simulate);
-                        if (!extracted.isEmpty() && !simulate) {
-                            TileEntityItemInterface.this.setChanged();
-                            TileEntityItemInterface.this.doItemParticle(extracted, TileEntityItemInterface.this.connectedRelay.getBlockPos(), info.relayInQuestion.getBlockPos());
-                        }
-                        return extracted;
-                    }
-                }
-                return ItemStack.EMPTY;
-            }
-
-            @Override
-            public int getSlotLimit(int slot) {
-                IItemHandlerInfo info = TileEntityItemInterface.this.getSwitchedIndexHandler(slot);
-                if (info != null && info.isLoaded()) {
-                    return info.handler.getSlotLimit(info.switchedIndex);
-                } else {
-                    return 0;
-                }
-            }
-
-            @Override
-            public boolean isItemValid(int slot, @NonNull ItemStack stack) {
-                return true;
+                return moved;
             }
         };
 
@@ -133,6 +121,11 @@ public class TileEntityItemInterface extends TileEntityBase {
         if (t instanceof TileEntityItemInterface tile) {
             tile.serverTick();
         }
+    }
+
+    @Override
+    public ResourceHandler<ItemResource> getItemResourceHandler(Direction facing) {
+        return this.itemHandler.getResourceHandler();
     }
 
     @Override
@@ -188,9 +181,9 @@ public class TileEntityItemInterface extends TileEntityBase {
                         for (GenericItemHandlerInfo info : this.genericInfos) {
                             if (!info.isLoaded()) continue;
                             for (SlotlessableItemHandlerWrapper handler : info.handlers) {
-                                IItemHandler normalHandler = handler.getNormalHandler();
+                                var normalHandler = handler.getResourceHandler();
                                 if (normalHandler != null) {
-                                    for (int i = 0; i < normalHandler.getSlots(); i++) {
+                                    for (int i = 0; i < normalHandler.size(); i++) {
                                         this.itemHandlerInfos.put(slotsQueried, new IItemHandlerInfo(normalHandler, i, info.relayInQuestion));
                                         slotsQueried++;
                                     }
@@ -219,6 +212,7 @@ public class TileEntityItemInterface extends TileEntityBase {
     }
 
     private void clearInfos() {
+        this.slotCount = 0;
         if (!this.genericInfos.isEmpty()) {
             this.genericInfos.clear();
         }
@@ -289,10 +283,10 @@ public class TileEntityItemInterface extends TileEntityBase {
 
     public static class IItemHandlerInfo extends SpecificItemHandlerInfo {
 
-        public final IItemHandler handler;
+        public final ResourceHandler<ItemResource> handler;
         public final int switchedIndex;
 
-        public IItemHandlerInfo(IItemHandler handler, int switchedIndex, TileEntityLaserRelayItem relayInQuestion) {
+        public IItemHandlerInfo(ResourceHandler<ItemResource> handler, int switchedIndex, TileEntityLaserRelayItem relayInQuestion) {
             super(relayInQuestion);
             this.handler = handler;
             this.switchedIndex = switchedIndex;

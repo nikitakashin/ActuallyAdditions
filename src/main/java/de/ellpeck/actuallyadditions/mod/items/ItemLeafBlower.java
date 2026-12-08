@@ -17,7 +17,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -39,16 +39,16 @@ public class ItemLeafBlower extends ItemBase implements IDisplayStandItem {
 
     private final boolean isAdvanced;
 
-    public ItemLeafBlower(boolean isAdvanced) {
-        super(ActuallyItems.defaultProps().stacksTo(1));
+    public ItemLeafBlower(Properties properties, boolean isAdvanced) {
+        super(properties.stacksTo(1));
         this.isAdvanced = isAdvanced;
     }
 
     @NonNull
     @Override
-    public InteractionResultHolder<ItemStack> use(@NonNull Level world, Player player, @NonNull InteractionHand hand) {
+    public InteractionResult use(@NonNull Level world, Player player, @NonNull InteractionHand hand) {
         player.startUsingItem(hand);
-        return InteractionResultHolder.success(player.getItemInHand(hand));
+        return InteractionResult.SUCCESS;
     }
 
     @NonNull
@@ -68,7 +68,7 @@ public class ItemLeafBlower extends ItemBase implements IDisplayStandItem {
     }
 
     private boolean doUpdate(Level world, int x, int y, int z, int time, ItemStack stack) {
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             if (time <= this.getUseDuration(stack, null) && (this.isAdvanced || time % 3 == 0)) {
                 //Breaks the Blocks
                 boolean broke = this.breakStuff(world, x, y, z);

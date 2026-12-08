@@ -12,6 +12,10 @@ import org.jspecify.annotations.Nullable;
 import java.util.function.Consumer;
 
 public class ItemTag extends ItemBase {
+    public ItemTag(Properties properties) {
+        super(properties);
+    }
+
     @Override
     public void appendHoverText(ItemStack pStack, @Nullable TooltipContext pLevel, TooltipDisplay tooltipDisplay, Consumer<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
         var data = pStack.get(ActuallyComponents.ITEM_TAG);
@@ -35,7 +39,7 @@ public class ItemTag extends ItemBase {
 /*    @Nonnull
     @Override
     public InteractionResultHolder<ItemStack> use(Level pLevel, @Nonnull Player pPlayer, @Nonnull InteractionHand pUsedHand) {
-        if (!pLevel.isClientSide)
+        if (!pLevel.isClientSide())
             pPlayer.openMenu(new SimpleMenuProvider((pId, pInventory, player) -> new ItemTagContainer(pId, pInventory), Component.translatable("container.actuallyadditions.item_tag")));
 
         return super.use(pLevel, pPlayer, pUsedHand);

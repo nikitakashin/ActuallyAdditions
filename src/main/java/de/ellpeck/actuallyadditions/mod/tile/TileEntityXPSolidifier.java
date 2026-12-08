@@ -159,7 +159,7 @@ public class TileEntityXPSolidifier extends TileEntityInventoryBase implements I
                 List<ExperienceOrb> orbs = level.getEntitiesOfClass(ExperienceOrb.class, new AABB(pos.getX() - range, pos.getY() - range, pos.getZ() - range, pos.getX() + 1 + range, pos.getY() + 1 + range, pos.getZ() + 1 + range));
                 if (orbs != null && !orbs.isEmpty()) {
                     for (ExperienceOrb orb : orbs) {
-                        if (orb != null && orb.isAlive() && !orb.getPersistentData().getBoolean(ActuallyAdditions.MODID + "FromSolidified")) {
+                        if (orb != null && orb.isAlive() && !orb.getPersistentData().getBooleanOr(ActuallyAdditions.MODID + "FromSolidified", false)) {
                             tile.singlePointAmount += orb.getValue();
                             orb.discard();
 

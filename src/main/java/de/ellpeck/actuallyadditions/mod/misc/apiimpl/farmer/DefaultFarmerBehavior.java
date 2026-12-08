@@ -48,7 +48,7 @@ public class DefaultFarmerBehavior implements IFarmerBehavior {
         if (toPlant != null) {
             BlockPos farmland = pos.below();
             BlockState targetBlockstate = world.getBlockState(farmland);
-            if (!(targetBlockstate.getBlock() instanceof FarmBlock) && (targetBlockstate.is(BlockTags.DIRT) || targetBlockstate.is(Blocks.GRASS_BLOCK))) {
+            if (!(targetBlockstate.getBlock() instanceof FarmlandBlock) && (targetBlockstate.is(BlockTags.DIRT) || targetBlockstate.is(Blocks.GRASS_BLOCK))) {
                 world.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
                 useHoeAt(world, farmland);
                 world.playSound(null, farmland, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);

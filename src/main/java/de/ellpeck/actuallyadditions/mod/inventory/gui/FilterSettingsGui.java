@@ -121,7 +121,7 @@ public class FilterSettingsGui {
         }
         //TODO tooltips still jank
         if (!list.isEmpty()) {
-            guiGraphics.renderComponentTooltip(mc.font, list, mouseX, mouseY);
+            guiGraphics.setComponentTooltipForNextFrame(mc.font, list, mouseX, mouseY);
         }
     }
 }

@@ -10,7 +10,7 @@
 
 package de.ellpeck.actuallyadditions.mod.inventory.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerLaserRelayItemWhitelist;
 import de.ellpeck.actuallyadditions.mod.network.PacketHelperClient;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityLaserRelayItemAdvanced;
@@ -42,10 +42,8 @@ public class GuiLaserRelayItemWhitelist extends AAScreen<ContainerLaserRelayItem
     private Button buttonSmartWhitelistRight;
 
     public GuiLaserRelayItemWhitelist(ContainerLaserRelayItemWhitelist container, Inventory inventory, Component title) {
-        super(container, inventory, title);
+        super(container, inventory, title, 176, 93 + 86);
         this.tile = container.tile;
-        this.imageWidth = 176;
-        this.imageHeight = 93 + 86;
     }
 
     @Override
@@ -79,8 +77,8 @@ public class GuiLaserRelayItemWhitelist extends AAScreen<ContainerLaserRelayItem
     }
 
     @Override
-    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.render(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
         this.leftFilter.drawHover(guiGraphics, mouseX, mouseY);
         this.rightFilter.drawHover(guiGraphics, mouseX, mouseY);
 
@@ -88,24 +86,23 @@ public class GuiLaserRelayItemWhitelist extends AAScreen<ContainerLaserRelayItem
             List<FormattedCharSequence> list = new ArrayList<>();
             list.add(Component.translatable("info.actuallyadditions.gui.smart").withStyle(ChatFormatting.BOLD).getVisualOrderText());
             list.addAll(this.font.split(Component.translatable("info.actuallyadditions.gui.smartInfo"), 200));
-            guiGraphics.renderTooltip(this.font, list, mouseX, mouseY); //renderTooltip
+            guiGraphics.setTooltipForNextFrame(this.font, list, mouseX, mouseY); //renderTooltip
         }
     }
 
     @Override
-    public void renderLabels(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y) {
+    public void extractLabels(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y) {
         AssetUtil.displayNameString(guiGraphics, this.font, this.imageWidth, -10, this.title.getString());
 
-        guiGraphics.drawString(font, inboundText, 46 - this.font.width(inboundText) / 2, 80, 0x404040, false);
-        guiGraphics.drawString(font, outboundText, 131 - this.font.width(outboundText) / 2, 80, 0x404040, false);
+        guiGraphics.text(font, inboundText, 46 - this.font.width(inboundText) / 2, 80, 0xFF404040, false);
+        guiGraphics.text(font, outboundText, 131 - this.font.width(outboundText) / 2, 80, 0xFF404040, false);
     }
 
     @Override
-    public void renderBg(GuiGraphicsExtractor guiGraphics, float f, int x, int y) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
+        super.extractBackground(guiGraphics, x, y, f);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86, 256, 256);
 
-        guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86);
-
-        guiGraphics.blit(RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 93);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 93, 256, 256);
     }
 }

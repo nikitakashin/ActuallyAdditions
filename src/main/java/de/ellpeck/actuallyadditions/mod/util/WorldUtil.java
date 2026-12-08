@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.util;
 
+import net.neoforged.neoforge.transfer.RangedResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
 import de.ellpeck.actuallyadditions.mod.ActuallyAdditionsClient;
 import de.ellpeck.actuallyadditions.mod.items.ActuallyItems;
@@ -41,7 +43,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
 import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.event.level.BlockEvent.BreakEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -60,16 +62,17 @@ public final class WorldUtil {
     }
 
     public static boolean doItemInteraction(SlotlessableItemHandlerWrapper extractWrapper, SlotlessableItemHandlerWrapper insertWrapper, int maxExtract, int extractSlotStart, int extractSlotEnd, int insertSlotStart, int insertSlotEnd, FilterSettings filter) {
-        ItemStack theoreticalExtract = extractItem(extractWrapper, maxExtract, true, extractSlotStart, extractSlotEnd, filter);
-        if (!theoreticalExtract.isEmpty()) {
-            ItemStack remaining = StackUtil.insertItem(insertWrapper, theoreticalExtract, false, insertSlotStart, insertSlotEnd);
-            if (!ItemStack.matches(remaining, theoreticalExtract)) {
-                int toExtract = theoreticalExtract.getCount() - remaining.getCount();
-                extractItem(extractWrapper, toExtract, false, extractSlotStart, extractSlotEnd, filter);
-                return true;
-            }
-        }
-        return false;
+        var from = extractWrapper.getResourceHandler();
+        var to = insertWrapper.getResourceHandler();
+        if (from == null || to == null) return false;
+        int firstFrom = Math.clamp(extractSlotStart, 0, from.size());
+        int lastFrom = Math.clamp(extractSlotEnd, firstFrom, from.size());
+        int firstTo = Math.clamp(insertSlotStart, 0, to.size());
+        int lastTo = Math.clamp(insertSlotEnd, firstTo, to.size());
+        if (firstFrom == lastFrom || firstTo == lastTo) return false;
+        return ResourceHandlerUtil.move(RangedResourceHandler.of(from, firstFrom, lastFrom),
+                RangedResourceHandler.of(to, firstTo, lastTo),
+                resource -> filter == null || !filter.needsCheck() || filter.check(resource.toStack()), maxExtract, null) > 0;
     }
 
     public static ItemStack extractItem(SlotlessableItemHandlerWrapper extractWrapper, int maxExtract, boolean simulate, int slotStart, int slotEnd, FilterSettings filter) {
@@ -128,15 +131,9 @@ public final class WorldUtil {
 
     public static void doFluidInteraction(Level level, BlockPos posFrom, BlockPos posTo, Direction sideTo, int maxTransfer) {
         if (maxTransfer > 0) {
-            IFluidHandler handlerFrom = level.getCapability(Capabilities.FluidHandler.BLOCK, posFrom, sideTo);
-            IFluidHandler handlerTo = level.getCapability(Capabilities.FluidHandler.BLOCK, posTo, sideTo.getOpposite());
-            if (handlerFrom != null && handlerTo != null) {
-                FluidStack drain = handlerFrom.drain(maxTransfer, IFluidHandler.FluidAction.SIMULATE);
-                if (!drain.isEmpty()) {
-                    int filled = handlerTo.fill(drain.copy(), IFluidHandler.FluidAction.EXECUTE);
-                    handlerFrom.drain(filled, IFluidHandler.FluidAction.EXECUTE);
-                }
-            }
+            var source = level.getCapability(Capabilities.Fluid.BLOCK, posFrom, sideTo);
+            var target = level.getCapability(Capabilities.Fluid.BLOCK, posTo, sideTo.getOpposite());
+            net.neoforged.neoforge.transfer.ResourceHandlerUtil.move(source, target, _ -> true, maxTransfer, null);
         }
     }
 
@@ -245,9 +242,9 @@ public final class WorldUtil {
 
     public static void setHandItemWithoutAnnoyingSound(Player player, InteractionHand hand, ItemStack stack) {
         if (hand == InteractionHand.MAIN_HAND) {
-            player.getInventory().items.set(player.getInventory().selected, stack);
+            player.getInventory().setItem(player.getInventory().getSelectedSlot(), stack);
         } else if (hand == InteractionHand.OFF_HAND) {
-            player.getInventory().offhand.set(0, stack);
+            player.getInventory().setItem(net.minecraft.world.entity.player.Inventory.SLOT_OFFHAND, stack);
         }
     }
 
@@ -257,12 +254,12 @@ public final class WorldUtil {
         if (level instanceof ServerLevel) {
             FakePlayer fake = FakePlayerFactory.getMinecraft((ServerLevel) level);
             ItemStack fakeTool = new ItemStack(ActuallyItems.NETHERITE_AIOT.get());
-            fake.getInventory().items.set(fake.getInventory().selected, fakeTool);
+            fake.getInventory().setItem(fake.getInventory().getSelectedSlot(), fakeTool);
             BlockPos tePos = caller.getBlockPos();
             fake.setPos(tePos.getX() + 0.5, tePos.getY() + 0.5, tePos.getZ() + 0.5);
             BlockState state = level.getBlockState(pos);
 
-            BreakEvent event = new BreakEvent(level, pos, state, fake);
+            BreakBlockEvent event = new BreakBlockEvent(level, pos, state, fake);
             NeoForge.EVENT_BUS.post(event);
             if (!event.isCanceled()) {
                 return EventHooks.doPlayerHarvestCheck(fake, state, level, pos) ? 1F : 0F;
@@ -287,12 +284,12 @@ public final class WorldUtil {
         if (player.isCreative()) {
             BlockState state = level.getBlockState(pos);
             Block block = state.getBlock();
-            if (block.onDestroyedByPlayer(state, level, pos, player, false, state.getFluidState())) {
+            if (block.onDestroyedByPlayer(state, level, pos, player, stack, false, state.getFluidState())) {
                 block.destroy(level, pos, state);
             }
 
             // send update to client
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 //((ServerPlayerEntity) player).connection.send(new SPacketBlockChange(world, pos)); //TODO dunno what this is
             }
             return true;
@@ -310,7 +307,7 @@ public final class WorldUtil {
         stack.mineBlock(level, state, pos, player);
 
         // server sided handling
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             // send the blockbreak event
             var event = CommonHooks.fireBlockBreak(level, ((ServerPlayer) player).gameMode.getGameModeForPlayer(), (ServerPlayer) player, pos, state);
             if (event.isCanceled()) {
@@ -318,7 +315,7 @@ public final class WorldUtil {
             }
 
             BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (block.onDestroyedByPlayer(state, level, pos, player, true, state.getFluidState())) { // boolean is if block can be harvested, checked above
+            if (block.onDestroyedByPlayer(state, level, pos, player, stack, true, state.getFluidState())) { // boolean is if block can be harvested, checked above
                 block.destroy(level, pos, state);
                 block.playerDestroy(level, player, pos, state, blockEntity, stack);
 //                block.popExperience(((ServerLevel) level), pos, xp);
@@ -335,7 +332,7 @@ public final class WorldUtil {
 
             // following code can be found in PlayerControllerMP.onPlayerDestroyBlock
             level.levelEvent(2001, pos, Block.getId(state));
-            if (block.onDestroyedByPlayer(state, level, pos, player, true, state.getFluidState())) {
+            if (block.onDestroyedByPlayer(state, level, pos, player, stack, true, state.getFluidState())) {
                 block.destroy(level, pos, state);
             }
 

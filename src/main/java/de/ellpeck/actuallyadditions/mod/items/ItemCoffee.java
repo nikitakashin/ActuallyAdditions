@@ -36,8 +36,8 @@ import java.util.function.Consumer;
 public class ItemCoffee extends ItemBase { //TODO: Do we want to change the saturation? Currently it's 5.0F which becomes 40 in game. That's a lot of saturation.
     private static final FoodProperties FOOD = new FoodProperties.Builder().nutrition(8).saturationModifier(5.0F).alwaysEdible().build();
 
-    public ItemCoffee() {
-        super(ActuallyItems.defaultProps().food(FOOD).durability(3).setNoRepair());
+    public ItemCoffee(Properties properties) {
+        super(properties.food(FOOD).durability(3).setNoCombineRepair());
     }
 
     @Nullable
@@ -91,10 +91,6 @@ public class ItemCoffee extends ItemBase { //TODO: Do we want to change the satu
         }
     }
 
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return false;
-    }
 
 //    @Override
 //    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {

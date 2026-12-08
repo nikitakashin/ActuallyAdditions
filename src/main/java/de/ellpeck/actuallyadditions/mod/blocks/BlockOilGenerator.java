@@ -35,8 +35,8 @@ import org.jspecify.annotations.Nullable;
 
 public class BlockOilGenerator extends DirectionalBlock.Container {
 
-    public BlockOilGenerator() {
-        super(ActuallyBlocks.defaultPickProps().sound(SoundType.METAL).randomTicks());
+    public BlockOilGenerator(Properties properties) {
+        super(properties.sound(SoundType.METAL).randomTicks());
     }
 
     @Nullable

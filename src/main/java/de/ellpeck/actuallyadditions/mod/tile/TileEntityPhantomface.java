@@ -10,6 +10,7 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.api.tile.IPhantomTile;
@@ -151,15 +152,15 @@ public abstract class TileEntityPhantomface extends TileEntityInventoryBase impl
 
     
     public void renderParticles() {
-        if (this.level.random.nextInt(2) == 0) {
-            double d1 = this.boundPosition.getY() + this.level.random.nextFloat();
-            int i1 = this.level.random.nextInt(2) * 2 - 1;
-            int j1 = this.level.random.nextInt(2) * 2 - 1;
-            double d4 = (this.level.random.nextFloat() - 0.5D) * 0.125D;
+        if (this.level.getRandom().nextInt(2) == 0) {
+            double d1 = this.boundPosition.getY() + this.level.getRandom().nextFloat();
+            int i1 = this.level.getRandom().nextInt(2) * 2 - 1;
+            int j1 = this.level.getRandom().nextInt(2) * 2 - 1;
+            double d4 = (this.level.getRandom().nextFloat() - 0.5D) * 0.125D;
             double d2 = this.boundPosition.getZ() + 0.5D + 0.25D * j1;
-            double d5 = this.level.random.nextFloat() * 1.0F * j1;
+            double d5 = this.level.getRandom().nextFloat() * 1.0F * j1;
             double d0 = this.boundPosition.getX() + 0.5D + 0.25D * i1;
-            double d3 = this.level.random.nextFloat() * 1.0F * i1;
+            double d3 = this.level.getRandom().nextFloat() * 1.0F * i1;
             this.level.addParticle(ParticleTypes.PORTAL, d0, d1, d2, d3, d4, d5);
         }
     }
@@ -196,7 +197,7 @@ public abstract class TileEntityPhantomface extends TileEntityInventoryBase impl
             BlockState state = this.level.getBlockState(pos);
 
             if (state.hasAnalogOutputSignal()) {
-                return state.getAnalogOutputSignal(this.level, pos);
+                return state.getAnalogOutputSignal(this.level, pos, Direction.UP);
             }
         }
         return 0;

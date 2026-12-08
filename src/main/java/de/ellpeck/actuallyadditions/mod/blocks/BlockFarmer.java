@@ -33,8 +33,8 @@ import org.jspecify.annotations.Nullable;
 public class BlockFarmer extends DirectionalBlock.Container implements IHudDisplay {
     private static final IBlockHud HUD = new FarmerHud();
 
-    public BlockFarmer() {
-        super(ActuallyBlocks.defaultPickProps().sound(SoundType.METAL));
+    public BlockFarmer(Properties properties) {
+        super(properties.sound(SoundType.METAL));
     }
 
     @Nullable

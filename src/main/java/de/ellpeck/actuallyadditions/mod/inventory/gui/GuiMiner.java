@@ -10,7 +10,7 @@
 
 package de.ellpeck.actuallyadditions.mod.inventory.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerMiner;
 import de.ellpeck.actuallyadditions.mod.network.PacketHelperClient;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityVerticalDigger;
@@ -29,10 +29,8 @@ public class GuiMiner extends AAScreen<ContainerMiner> {
     private final TileEntityVerticalDigger miner;
 
     public GuiMiner(ContainerMiner container, Inventory inventory, Component title) {
-        super(container, inventory, title);
+        super(container, inventory, title, 176, 93 + 86);
         this.miner = container.miner;
-        this.imageWidth = 176;
-        this.imageHeight = 93 + 86;
     }
 
     @Override
@@ -47,16 +45,15 @@ public class GuiMiner extends AAScreen<ContainerMiner> {
         }).bounds(this.leftPos + this.imageWidth / 2 + 1, this.topPos + 75, 50, 20).build());
     }
     @Override
-    public void renderBg(GuiGraphicsExtractor guiGraphics, float f, int x, int y) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
+        super.extractBackground(guiGraphics, x, y, f);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86, 256, 256);
 
-        guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86);
-
-        guiGraphics.blit(RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 93);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 93, 256, 256);
 
         String mining = this.miner.onlyMineOres
             ? "Only Mining Ores"
             : "Mining Everything";
-        guiGraphics.drawString(font, mining, this.leftPos + this.imageWidth / 2 - this.font.width(mining) / 2, this.topPos + 8, 0x404040, false);
+        guiGraphics.text(font, mining, this.leftPos + this.imageWidth / 2 - this.font.width(mining) / 2, this.topPos + 8, 0xFF404040, false);
     }
 }

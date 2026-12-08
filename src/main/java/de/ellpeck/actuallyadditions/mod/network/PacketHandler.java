@@ -15,7 +15,7 @@ import de.ellpeck.actuallyadditions.mod.network.handler.ClientPayloadHandler;
 import de.ellpeck.actuallyadditions.mod.network.handler.ServerPayloadHandler;
 import de.ellpeck.actuallyadditions.mod.network.packet.*;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.DirectionalPayloadHandler;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class PacketHandler {
@@ -24,9 +24,9 @@ public final class PacketHandler {
     public static void register(final RegisterPayloadHandlersEvent event) {
         final PayloadRegistrar registrar = event.registrar(ActuallyAdditions.MODID);
 
-        registrar.playToClient(SpawnLaserPacket.ID, SpawnLaserPacket.CODEC, ClientPayloadHandler.getInstance()::handleSpawnLaser);
-        registrar.playToClient(SpawnLaserParticlePacket.ID, SpawnLaserParticlePacket.CODEC, ClientPayloadHandler.getInstance()::handleSpawnLaserParticle);
-        registrar.playToClient(TileUpdatePacket.ID, TileUpdatePacket.CODEC, ClientPayloadHandler.getInstance()::handleTileUpdate);
+        registrar.playToClient(SpawnLaserPacket.ID, SpawnLaserPacket.CODEC);
+        registrar.playToClient(SpawnLaserParticlePacket.ID, SpawnLaserParticlePacket.CODEC);
+        registrar.playToClient(TileUpdatePacket.ID, TileUpdatePacket.CODEC);
 
         registrar.playToServer(ButtonToTilePacket.ID, ButtonToTilePacket.CODEC, ServerPayloadHandler.getInstance()::handleButtonToTile);
         registrar.playToServer(StringToTilePacket.ID, StringToTilePacket.CODEC, ServerPayloadHandler.getInstance()::handleStringToTile);
@@ -34,7 +34,13 @@ public final class PacketHandler {
         registrar.playToServer(ButtonToContainerPacket.ID, ButtonToContainerPacket.CODEC, ServerPayloadHandler.getInstance()::handleButtonToContainer);
         registrar.playToServer(HotkeyPacket.TYPE, HotkeyPacket.CODEC, HotkeyPacket::handle);
 
-        registrar.playBidirectional(SyncPlayerPacket.ID, SyncPlayerPacket.CODEC,
-                new DirectionalPayloadHandler<>(ClientPayloadHandler.getInstance()::handleSyncPlayer, ServerPayloadHandler.getInstance()::handleSyncPlayer));
+        registrar.playBidirectional(SyncPlayerPacket.ID, SyncPlayerPacket.CODEC, ServerPayloadHandler.getInstance()::handleSyncPlayer);
+    }
+    public static void registerClient(RegisterClientPayloadHandlersEvent event) {
+        ClientPayloadHandler handler = ClientPayloadHandler.getInstance();
+        event.register(SpawnLaserPacket.ID, handler::handleSpawnLaser);
+        event.register(SpawnLaserParticlePacket.ID, handler::handleSpawnLaserParticle);
+        event.register(TileUpdatePacket.ID, handler::handleTileUpdate);
+        event.register(SyncPlayerPacket.ID, handler::handleSyncPlayer);
     }
 }

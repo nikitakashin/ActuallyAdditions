@@ -10,53 +10,23 @@
 
 package de.ellpeck.actuallyadditions.mod.particle;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import com.mojang.math.Axis;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
-import net.minecraft.Util;
-import net.minecraft.client.Camera;
+import net.minecraft.util.Util;
+import de.ellpeck.actuallyadditions.mod.blocks.render.MachineRenderState;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 //TODO: Figure out how to make items render ghostly (translucent)
-public class ParticleLaserItem extends Particle {
-    public static final ParticleRenderType ITEM_RENDER = new ParticleRenderType() {
-
-        @Nullable
-        @Override
-        public BufferBuilder begin(Tesselator tesselator, TextureManager textureManager) {
-            RenderSystem.disableCull();
-            RenderSystem.enableBlend();
-            RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                    GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-            return tesselator.begin(Mode.QUADS, DefaultVertexFormat.PARTICLE);
-        }
-
-        @Override
-        public String toString() {
-            return "actuallyadditions:item_particle";
-        }
-    };
-
+public class ParticleLaserItem extends LaserParticleGroup.LaserParticle {
     private final double otherX;
     private final double otherY;
     private final double otherZ;
@@ -68,7 +38,7 @@ public class ParticleLaserItem extends Particle {
     }
 
     public ParticleLaserItem(ClientLevel world, double posX, double posY, double posZ, ItemStack stack, double motionY, double otherX, double otherY, double otherZ) {
-        super(world, posX + (world.random.nextDouble() - 0.5) / 8, posY, posZ + (world.random.nextDouble() - 0.5) / 8);
+        super(world, posX + (world.getRandom().nextDouble() - 0.5) / 8, posY, posZ + (world.getRandom().nextDouble() - 0.5) / 8);
         this.stack = stack;
         this.otherX = otherX;
         this.otherY = otherY;
@@ -93,28 +63,13 @@ public class ParticleLaserItem extends Particle {
     }
 
     @Override
-    public void render(VertexConsumer vertexConsumer, Camera renderInfo, float partialTicks) {
-        Vec3 cam = renderInfo.getPosition();
-
-        PoseStack matrices = new PoseStack();
-        matrices.pushPose();
-
-        matrices.translate(x - cam.x, y - cam.y, z - cam.z);
-        matrices.scale(0.3F, 0.3F, 0.3F);
-
-        double boop = Util.getMillis() / 600D;
-        matrices.mulPose(Axis.YP.rotationDegrees((float) (boop * 40D % 360)));
-
-        int blockLight = level.getBrightness(LightLayer.BLOCK, BlockPos.containing(x, y, z));
-        int skyLight = level.getBrightness(LightLayer.SKY, BlockPos.containing(x, y, z));
-        AssetUtil.renderItemWithoutScrewingWithColors(this.stack, matrices, LightTexture.pack(blockLight, skyLight), OverlayTexture.NO_OVERLAY);
-
-        matrices.popPose();
-    }
-
-    @Override
-    public ParticleRenderType getRenderType() {
-        return ITEM_RENDER;
+    void extract(MachineRenderState state, Vec3 camera) {
+        PoseStack pose = new PoseStack();
+        pose.translate(x - camera.x, y - camera.y, z - camera.z);
+        pose.scale(0.3F, 0.3F, 0.3F);
+        pose.mulPose(Axis.YP.rotationDegrees((float)(Util.getMillis() / 600D * 40D % 360)));
+        int light = net.minecraft.client.renderer.LevelRenderer.getLightCoords(level, BlockPos.containing(x, y, z));
+        AssetUtil.renderItemInWorld(stack, light, OverlayTexture.NO_OVERLAY, pose, state);
     }
 
     public static class Factory implements ParticleProvider<LaserItemParticleData> {
@@ -123,7 +78,7 @@ public class ParticleLaserItem extends Particle {
         }
 
         @Override
-        public Particle createParticle(LaserItemParticleData data, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(LaserItemParticleData data, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, net.minecraft.util.RandomSource random) {
             return new ParticleLaserItem(worldIn, x, y, z, data.stack(), ySpeed, data.outputX(), data.outputY(), data.outputZ());
         }
 

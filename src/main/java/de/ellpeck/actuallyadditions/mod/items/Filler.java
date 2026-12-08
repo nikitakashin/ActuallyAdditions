@@ -10,6 +10,9 @@
 
 package de.ellpeck.actuallyadditions.mod.items;
 
+import org.jspecify.annotations.Nullable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EquipmentSlot;
 import de.ellpeck.actuallyadditions.mod.components.ActuallyComponents;
 import de.ellpeck.actuallyadditions.mod.items.base.ItemEnergy;
 import de.ellpeck.actuallyadditions.mod.util.Util;
@@ -38,8 +41,8 @@ import java.util.function.Consumer;
 
 public class Filler extends ItemEnergy {
 
-    public Filler() {
-        super(500000, 1000);
+    public Filler(Properties properties) {
+        super(properties.stacksTo(1), 500000, 1000);
     }
 
     private static boolean removeFittingItem(BlockState state, Player player) {
@@ -82,7 +85,7 @@ public class Filler extends ItemEnergy {
         }
 
         ItemStack stack = context.getItemInHand();
-        if (!context.getLevel().isClientSide && context.getPlayer().getUseItemRemainingTicks() <= 0) {
+        if (!context.getLevel().isClientSide() && context.getPlayer().getUseItemRemainingTicks() <= 0) {
             if (context.getPlayer().isCrouching()) {
                 BlockState state = context.getLevel().getBlockState(context.getClickedPos());
                 saveData(state, stack);
@@ -101,8 +104,8 @@ public class Filler extends ItemEnergy {
     }
 
     @Override
-    public void releaseUsing(@NonNull ItemStack stack, Level world, @NonNull LivingEntity entity, int timeLeft) {
-        if (!world.isClientSide) {
+    public boolean releaseUsing(@NonNull ItemStack stack, Level world, @NonNull LivingEntity entity, int timeLeft) {
+        if (!world.isClientSide()) {
             boolean clear = true;
             if (entity instanceof Player player) {
                 HitResult result = player.pick(Util.getReachDistance(player), 1f, false);
@@ -120,18 +123,18 @@ public class Filler extends ItemEnergy {
             }
         }
 
-        super.releaseUsing(stack, world, entity, timeLeft);
+        return super.releaseUsing(stack, world, entity, timeLeft);
     }
 
     @Override
-    public void inventoryTick(@NonNull ItemStack stack, @NonNull Level world, @NonNull Entity entity, int itemSlot, boolean isSelected) {
-        super.inventoryTick(stack, world, entity, itemSlot, isSelected);
+    public void inventoryTick(@NonNull ItemStack stack, ServerLevel world, Entity entity, @Nullable EquipmentSlot slot) {
+        super.inventoryTick(stack, world, entity, slot);
 
 
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             boolean shouldClear = false;
 
-            if (isSelected) {
+            if (slot == EquipmentSlot.MAINHAND) {
                 if (entity instanceof Player player) {
                     boolean creative = player.isCreative();
 

@@ -33,8 +33,8 @@ import org.jspecify.annotations.Nullable;
 public class BlockFluidCollector extends FullyDirectionalBlock.Container {
     private final boolean isPlacer;
 
-    public BlockFluidCollector(boolean isPlacer) {
-        super(ActuallyBlocks.defaultPickProps());
+    public BlockFluidCollector(Properties properties, boolean isPlacer) {
+        super(properties);
         this.isPlacer = isPlacer;
     }
 

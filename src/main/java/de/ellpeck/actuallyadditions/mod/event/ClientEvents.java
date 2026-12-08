@@ -10,14 +10,10 @@
 
 package de.ellpeck.actuallyadditions.mod.event;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.ellpeck.actuallyadditions.api.misc.IGoggles;
 import de.ellpeck.actuallyadditions.mod.blocks.IHudDisplay;
 import de.ellpeck.actuallyadditions.mod.config.ClientConfig;
 import de.ellpeck.actuallyadditions.mod.config.CommonConfig;
-import de.ellpeck.actuallyadditions.mod.data.WorldData;
 import de.ellpeck.actuallyadditions.mod.inventory.gui.EnergyDisplay;
 import de.ellpeck.actuallyadditions.mod.items.DrillItem;
 import de.ellpeck.actuallyadditions.mod.items.ItemDrillUpgrade;
@@ -29,7 +25,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -46,13 +41,12 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
 
 public class ClientEvents {
@@ -67,10 +61,6 @@ public class ClientEvents {
     public void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
 
-        if (mc.level == null) {
-            WorldData.clear();
-        }
-
         if (mc.player != null) {
             renderEngineerEffect(mc.player);
         }
@@ -84,7 +74,7 @@ public class ClientEvents {
      * @param player The player wearing the goggles.
      */
     private void renderEngineerEffect(Player player) {
-        ItemStack face = player.getInventory().armor.get(3);
+        ItemStack face = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
         if (player != null && !face.isEmpty() && face.getItem() instanceof IGoggles goggles && goggles.displaySpectralMobs()) {
             double range = 8;
             AABB aabb = new AABB(player.getX() - range, player.getY() - range, player.getZ() - range, player.getX() + range, player.getY() + range, player.getZ() + range);
@@ -258,7 +248,7 @@ public class ClientEvents {
                                 .append(Component.translatable("info.actuallyadditions.redstoneMode." + (base.isPulseMode
                             ? "pulse"
                             : "deactivation")).withStyle(ChatFormatting.DARK_RED));
-                        guiGraphics.drawString(font, component, (int) (minecraft.getWindow().getGuiScaledWidth() / 2f + 5), (int) (minecraft.getWindow().getGuiScaledHeight() / 2f + 5), 0xFFFFFF);
+                        guiGraphics.text(font, component, (int) (minecraft.getWindow().getGuiScaledWidth() / 2f + 5), (int) (minecraft.getWindow().getGuiScaledHeight() / 2f + 5), 0xFFFFFFFF);
 
                         Component expl;
                         if (!stack.isEmpty() && stack.getItem() == CommonConfig.Other.redstoneConfigureItem) {
@@ -266,7 +256,7 @@ public class ClientEvents {
                         } else {
                             expl = Component.translatable("info.actuallyadditions.redstoneMode.invalidItem", Component.translatable(CommonConfig.Other.redstoneConfigureItem.asItem().getDescriptionId()).getString()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
                         }
-                        guiGraphics.drawString(font, expl, (int) (minecraft.getWindow().getGuiScaledWidth() / 2f + 5), (int) (minecraft.getWindow().getGuiScaledHeight() / 2f + 15), 0xFFFFFF);
+                        guiGraphics.text(font, expl, (int) (minecraft.getWindow().getGuiScaledWidth() / 2f + 5), (int) (minecraft.getWindow().getGuiScaledHeight() / 2f + 15), 0xFFFFFFFF);
                     }
                 }
 
@@ -277,12 +267,7 @@ public class ClientEvents {
                         }
                         energyDisplay.setData(2, minecraft.getWindow().getGuiScaledHeight() - 96, display.getEnergyStorage(), true, true);
 
-                        PoseStack matrices = guiGraphics.pose();
-                        matrices.pushPose();
-//                        GlStateManager._color4f(1F, 1F, 1F, 1F);
-                        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
                         energyDisplay.draw(guiGraphics);
-                        matrices.popPose();
                     }
                 }
             }
@@ -290,7 +275,7 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void renderBlockHighlight(RenderHighlightEvent.Block event) {
+    public void renderBlockHighlight(ExtractBlockOutlineRenderStateEvent event) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         if (mc.player == null)
@@ -302,14 +287,13 @@ public class ClientEvents {
         if (stack.getItem() instanceof DrillItem drillItem) {
             if (!player.isShiftKeyDown() && upgrades.contains(ItemDrillUpgrade.UpgradeType.THREE_BY_THREE)) {
                 Level level = player.level();
-                Vec3 vec3 = event.getCamera().getPosition();
+                Vec3 vec3 = event.getCamera().position();
                 double d0 = vec3.x();
                 double d1 = vec3.y();
                 double d2 = vec3.z();
-                BlockHitResult blockHitResult = event.getTarget();
+                BlockHitResult blockHitResult = event.getHitResult();
                 BlockPos targetPos = blockHitResult.getBlockPos();
                 BlockState blockState = level.getBlockState(targetPos);
-                VertexConsumer lineConsumer = event.getMultiBufferSource().getBuffer(RenderType.lines());
                 if (stack.isCorrectToolForDrops(blockState)) {
                     int radius = 0;
                     if (upgrades.contains(ItemDrillUpgrade.UpgradeType.FIVE_BY_FIVE)) {
@@ -322,7 +306,15 @@ public class ClientEvents {
                     List<BlockPos> coords = drillItem.gatherBreakingPositions(stack, radius, level, targetPos, blockHitResult.getDirection(), player);
                     for (BlockPos blockPos : coords) {
                         if (blockPos.equals(targetPos)) continue; //Let the original event draw this one!
-                        AssetUtil.renderHitOutline(event.getPoseStack(), lineConsumer, player, d0, d1, d2, level, blockPos, level.getBlockState(blockPos));
+                        var shape = level.getBlockState(blockPos).getShape(level, blockPos, event.getCollisionContext());
+                        event.addCustomRenderer((outline, buffers, pose, translucent, levelState) -> {
+                            if (translucent == outline.isTranslucent()) {
+                                var lines = buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.lines());
+                                AssetUtil.renderShape(pose, lines, shape, blockPos.getX() - d0, blockPos.getY() - d1,
+                                        blockPos.getZ() - d2, 0, 0, 0, 0.4F);
+                            }
+                            return false;
+                        });
                     }
                 }
             }

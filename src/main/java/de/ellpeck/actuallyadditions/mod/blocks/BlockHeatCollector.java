@@ -25,8 +25,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class BlockHeatCollector extends BlockContainerBase {
-    public BlockHeatCollector() {
-        super(ActuallyBlocks.defaultPickProps(2.5F, 10.0F));
+    public BlockHeatCollector(Properties properties) {
+        super(properties);
     }
 
     @Nullable

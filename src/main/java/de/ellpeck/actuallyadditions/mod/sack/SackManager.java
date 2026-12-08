@@ -7,13 +7,13 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
+import de.ellpeck.actuallyadditions.mod.data.LegacySavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.fml.util.thread.SidedThreadGroups;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
-import org.jspecify.annotations.NonNull;
 import java.util.HashMap;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,19 +21,27 @@ import java.util.UUID;
 public class SackManager extends SavedData {
     private static final String NAME = ActuallyAdditions.MODID + "_sack_data";
 
+    private static final SavedDataType<SackManager> TYPE = new SavedDataType<>(
+            ActuallyAdditions.modLoc("sack_data"),
+            level -> LegacySavedData.read(level, NAME)
+                    .map(tag -> load(tag, level.registryAccess())).orElseGet(SackManager::new),
+            level -> CompoundTag.CODEC.xmap(
+                    tag -> load(tag, level.registryAccess()), manager -> manager.save(level.registryAccess())));
+
     private static final SackManager blankClient = new SackManager();
 
-    private static final HashMap<UUID, SackData> data = new HashMap<>();
+    private final HashMap<UUID, SackData> data = new HashMap<>();
 
     public SackManager() {
         super();
     }
 
     public static SackManager get() {
-        if (Thread.currentThread().getThreadGroup() == SidedThreadGroups.SERVER)
-            return ServerLifecycleHooks.getCurrentServer().getLevel(Level.OVERWORLD).getDataStorage().computeIfAbsent(new Factory<>(SackManager::new, SackManager::load), NAME);
-        else
-            return blankClient;
+        var server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null && Thread.currentThread().getThreadGroup() == SidedThreadGroups.SERVER) {
+            return server.overworld().getDataStorage().computeIfAbsent(TYPE);
+        }
+        return blankClient;
     }
 
     public Optional<SackData> getSack(UUID uuid) {
@@ -93,19 +101,20 @@ public class SackManager extends SavedData {
         return Optional.empty();
     }
 
-    public static SackManager load(CompoundTag nbt, HolderLookup.Provider provider) {
-        if (nbt.contains("Sacks")) {
-            ListTag list = nbt.getList("Sacks", CompoundTag.TAG_COMPOUND);
-            list.forEach((sackNBT) -> SackData.fromNBT((CompoundTag) sackNBT, provider).ifPresent((sack) -> data.put(sack.getUuid(), sack)));
+    private static SackManager load(CompoundTag nbt, HolderLookup.Provider provider) {
+        SackManager manager = new SackManager();
+        for (var entry : nbt.getListOrEmpty("Sacks")) {
+            if (entry instanceof CompoundTag sackTag) {
+                SackData.fromNBT(sackTag, provider).ifPresent(sack -> manager.data.put(sack.getUuid(), sack));
+            }
         }
-        return new SackManager();
+        return manager;
     }
 
-    @Override
-    @NonNull
-    public CompoundTag save(CompoundTag compound, HolderLookup.Provider provider) {
+    private CompoundTag save(HolderLookup.Provider provider) {
+        CompoundTag compound = new CompoundTag();
         ListTag sacks = new ListTag();
-        data.forEach(((uuid, sackData) -> sacks.add(sackData.toNBT(provider))));
+        data.values().forEach(sack -> sacks.add(sack.toNBT(provider)));
         compound.put("Sacks", sacks);
         return compound;
     }

@@ -16,14 +16,13 @@ import net.minecraft.world.level.block.SoundType;
 public class BlockCrystal extends ActuallyBlock {
     private final boolean isEmpowered;
 
-    public BlockCrystal(boolean isEmpowered) {
-        super(ActuallyBlocks.defaultPickProps().sound(SoundType.AMETHYST));
+    public BlockCrystal(Properties properties, boolean isEmpowered) {
+        super(properties.sound(SoundType.AMETHYST));
         this.isEmpowered = isEmpowered;
     }
 
-    @Override
-    public AABlockItem createBlockItem() {
-        return new AABlockItem(this, getItemProperties()) {
+    public AABlockItem createBlockItem(net.minecraft.world.item.Item.Properties properties) {
+        return new AABlockItem(this, properties) {
             @Override
             public boolean isFoil(ItemStack stack) {
                 return isEmpowered;

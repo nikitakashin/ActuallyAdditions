@@ -10,6 +10,12 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
+import net.neoforged.neoforge.transfer.EmptyResourceHandler;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.api.laser.IConnectionPair;
@@ -42,55 +48,19 @@ import java.util.concurrent.ConcurrentHashMap;
 public class TileEntityLaserRelayFluids extends TileEntityLaserRelay {
 
     public final ConcurrentHashMap<Direction, BlockEntity> handlersAround = new ConcurrentHashMap<>();
-    private final IFluidHandler[] fluidHandlers = new IFluidHandler[6];
+    private final java.util.Map<Direction, ResourceHandler<FluidResource>> fluidHandlers = new java.util.EnumMap<>(Direction.class);
     private Mode mode = Mode.BOTH;
 
     public TileEntityLaserRelayFluids(BlockPos pos, BlockState state) {
         super(ActuallyBlocks.LASER_RELAY_FLUIDS.getTileEntityType(), pos, state, LaserType.FLUID);
 
-        for (int i = 0; i < this.fluidHandlers.length; i++) {
-            Direction facing = Direction.values()[i];
-
-            // TODO: [port] this might just not work due to the new contract
-            this.fluidHandlers[i] = new IFluidHandler() {
+        for (Direction facing : Direction.values()) {
+            fluidHandlers.put(facing, new DelegatingResourceHandler<>(EmptyResourceHandler.<FluidResource>instance()) {
                 @Override
-                public int getTanks() {
-                    return 0;
+                public int insert(FluidResource resource, int amount, TransactionContext transaction) {
+                    return transmitFluid(facing, resource.toStack(amount), transaction);
                 }
-
-                @NonNull
-                @Override
-                public FluidStack getFluidInTank(int tank) {
-                    return FluidStack.EMPTY;
-                }
-
-                @Override
-                public int getTankCapacity(int tank) {
-                    return 0;
-                }
-
-                @Override
-                public boolean isFluidValid(int tank, @NonNull FluidStack stack) {
-                    return false;
-                }
-
-                @Override
-                public int fill(FluidStack resource, FluidAction action) {
-                    return TileEntityLaserRelayFluids.this.transmitFluid(facing, resource, action);
-                }
-
-                @NonNull
-                @Override
-                public FluidStack drain(FluidStack resource, FluidAction action) {
-                    return FluidStack.EMPTY;
-                }
-
-                @NonNull
-                @Override
-                public FluidStack drain(int maxDrain, FluidAction action) {
-                    return FluidStack.EMPTY;
-                }
-            };
+            });
         }
     }
 
@@ -132,7 +102,7 @@ public class TileEntityLaserRelayFluids extends TileEntityLaserRelay {
             if (this.level.hasChunkAt(pos)) {
                 BlockEntity tile = this.level.getBlockEntity(pos);
                 if (tile != null && !(tile instanceof TileEntityLaserRelay)) {
-                    if (this.level.getCapability(Capabilities.FluidHandler.BLOCK, tile.getBlockPos(), side.getOpposite()) != null) {
+                    if (this.level.getCapability(Capabilities.Fluid.BLOCK, tile.getBlockPos(), side.getOpposite()) != null) {
                         this.handlersAround.put(side, tile);
 
                         BlockEntity oldTile = old.get(side);
@@ -154,24 +124,22 @@ public class TileEntityLaserRelayFluids extends TileEntityLaserRelay {
 
     // TODO: [port] super hacky, find better way of handling this.
     @Override
-    public IFluidHandler getFluidHandler(Direction facing) {
-        return this.fluidHandlers[facing == null
-            ? 0
-            : facing.ordinal()];
+    public ResourceHandler<FluidResource> getFluidResourceHandler(Direction facing) {
+        return fluidHandlers.get(facing == null ? Direction.DOWN : facing);
     }
 
-    private int transmitFluid(Direction from, FluidStack stack, IFluidHandler.FluidAction action) {
+    private int transmitFluid(Direction from, FluidStack stack, TransactionContext transaction) {
         int transmitted = 0;
         if (stack != null && this.mode != Mode.OUTPUT_ONLY) {
             Network network = this.getNetwork();
             if (network != null) {
-                transmitted = this.transferFluidToReceiverInNeed(from, network, stack, action);
+                transmitted = this.transferFluidToReceiverInNeed(from, network, stack, transaction);
             }
         }
         return transmitted;
     }
 
-    private int transferFluidToReceiverInNeed(Direction from, Network network, FluidStack stack, IFluidHandler.FluidAction action) {
+    private int transferFluidToReceiverInNeed(Direction from, Network network, FluidStack stack, TransactionContext transaction) {
         int transmitted = 0;
         //Keeps track of all the Laser Relays and Energy Acceptors that have been checked already to make nothing run multiple times
         Set<BlockPos> alreadyChecked = new HashSet<>();
@@ -193,9 +161,13 @@ public class TileEntityLaserRelayFluids extends TileEntityLaserRelay {
                                     BlockEntity tile = theRelay.handlersAround.get(facing);
                                     Direction opp = facing.getOpposite();
 
-                                    boolean received = Optional.ofNullable(this.level.getCapability(Capabilities.FluidHandler.BLOCK, tile.getBlockPos(), opp))
-                                            .map(cap -> cap.fill(stack, IFluidHandler.FluidAction.SIMULATE) > 0).orElse(false);
-                                    if (received) {
+                                    var target = level.getCapability(Capabilities.Fluid.BLOCK, tile.getBlockPos(), opp);
+                                    if (target == null) continue;
+                                    int accepts;
+                                    try (Transaction probe = Transaction.open(transaction)) {
+                                        accepts = target.insert(FluidResource.of(stack), stack.getAmount(), probe);
+                                    }
+                                    if (accepts > 0) {
                                         totalReceiverAmount++;
                                         workedOnce = true;
                                     }
@@ -225,14 +197,10 @@ public class TileEntityLaserRelayFluids extends TileEntityLaserRelay {
                         if (!alreadyChecked.contains(tile.getBlockPos())) {
                             alreadyChecked.add(tile.getBlockPos());
                             if (theRelay != this || side != from) {
-                                transmitted += Optional.ofNullable(this.level.getCapability(Capabilities.FluidHandler.BLOCK, tile.getBlockPos(), opp))
-                                        .map(cap -> {
-                                    int trans = 0;
-                                    FluidStack copy = stack.copy();
-                                    copy.setAmount(amountPer);
-                                    trans += cap.fill(copy, action);
-                                    return trans;
-                                }).orElse(0);
+                                var target = level.getCapability(Capabilities.Fluid.BLOCK, tile.getBlockPos(), opp);
+                                if (target != null) {
+                                    transmitted += target.insert(FluidResource.of(stack), Math.min(amountPer, stack.getAmount() - transmitted), transaction);
+                                }
 
                                 //If everything that could be transmitted was transmitted
                                 if (transmitted >= stack.getAmount()) {

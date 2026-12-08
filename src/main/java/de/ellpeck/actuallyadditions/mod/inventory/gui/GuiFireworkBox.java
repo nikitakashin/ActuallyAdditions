@@ -10,13 +10,14 @@
 
 package de.ellpeck.actuallyadditions.mod.inventory.gui;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerFireworkBox;
 import de.ellpeck.actuallyadditions.mod.network.PacketHelperClient;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityFireworkBox;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -26,17 +27,15 @@ import java.text.DecimalFormat;
 import java.text.NumberFormat;
 
 
-public class GuiFireworkBox extends AbstractContainerScreen<ContainerFireworkBox> {
+public class GuiFireworkBox extends AAScreen<ContainerFireworkBox> {
 
     private static final Identifier RES_LOC = AssetUtil.getGuiLocation("gui_firework_box");
 
     protected final TileEntityFireworkBox tile;
 
     public GuiFireworkBox(ContainerFireworkBox screenContainer, Inventory inv, Component titleIn) {
-        super(screenContainer, inv, titleIn);
+        super(screenContainer, inv, titleIn, 302, 130);
         this.tile = screenContainer.fireworkbox;
-        this.imageWidth = 302;
-        this.imageHeight = 130;
     }
 
     @Override
@@ -62,21 +61,22 @@ public class GuiFireworkBox extends AbstractContainerScreen<ContainerFireworkBox
     }
 
     @Override
-    protected void renderLabels(GuiGraphicsExtractor guiGraphics, int pMouseX, int pMouseY) {
-        guiGraphics.drawString(font, this.title, (int)(this.getXSize() / 2f - font.width(this.title) / 2f), -10, 0xFFFFFF, false);
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int pMouseX, int pMouseY) {
+        guiGraphics.text(font, this.title, (int)(this.getXSize() / 2f - font.width(this.title) / 2f), -10, 0xFFFFFFFF, false);
     }
 
     @Override
-    protected void renderBg(GuiGraphicsExtractor guiGraphics, float partialTicks, int x, int y) {
-        guiGraphics.blit(RES_LOC, this.leftPos, this.topPos, 0, 0, this.getXSize(), this.getYSize(), 512, 512);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
+        super.extractBackground(guiGraphics, x, y, partialTicks);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RES_LOC, this.leftPos, this.topPos, 0, 0, this.getXSize(), this.getYSize(), 512, 512);
     }
 
     @Override
-    public boolean mouseDragged(double pMouseX, double pMouseY, int pButton, double pDragX, double pDragY) {
-        if (this.getFocused() != null && this.isDragging() && pButton == 0) {
-            return this.getFocused().mouseDragged(pMouseX, pMouseY, pButton, pDragX, pDragY);
+    public boolean mouseDragged(MouseButtonEvent event, double pDragX, double pDragY) {
+        if (this.getFocused() != null && this.isDragging() && event.button() == 0) {
+            return this.getFocused().mouseDragged(event, pDragX, pDragY);
         }
-        return super.mouseDragged(pMouseX, pMouseY, pButton, pDragX, pDragY);
+        return super.mouseDragged(event, pDragX, pDragY);
     }
 
     private static class CustomSlider extends AbstractSliderButton {
@@ -100,9 +100,9 @@ public class GuiFireworkBox extends AbstractContainerScreen<ContainerFireworkBox
         }
 
         @Override
-        protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
-            super.onDrag(mouseX, mouseY, dragX, dragY);
-            this.setValueFromMouse(mouseX);
+        protected void onDrag(MouseButtonEvent event, double dragX, double dragY) {
+            super.onDrag(event, dragX, dragY);
+            this.setValueFromMouse(event.x());
         }
 
         private void setValueFromMouse(double mouseX) {
@@ -155,11 +155,6 @@ public class GuiFireworkBox extends AbstractContainerScreen<ContainerFireworkBox
         @Override
         protected void updateMessage() {
             this.setMessage(sliderName.copy().append(": ").append(this.getValueString()));
-        }
-
-        @Override
-        public boolean mouseReleased(double pMouseX, double pMouseY, int pButton) {
-            return super.mouseReleased(pMouseX, pMouseY, pButton);
         }
 
         @Override

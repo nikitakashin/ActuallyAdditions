@@ -78,7 +78,6 @@ public class TileEntityItemInterfaceHopping extends TileEntityItemInterface {
 
                                     Optional<IItemHandler> handler = Optional.ofNullable(tile.itemHandler.getNormalHandler());
                                     handler.ifPresent(cap -> {
-                                        System.out.println(cap.getSlots());
                                         for (int i = 0; i < cap.getSlots(); i++) {
                                             ItemStack left = cap.insertItem(i, item.getItem(), false);
                                             item.setItem(left);
@@ -111,7 +110,7 @@ public class TileEntityItemInterfaceHopping extends TileEntityItemInterface {
 
         BlockEntity from = this.level.getBlockEntity(this.getBlockPos().relative(Direction.UP));
         if (from != null && !(from instanceof TileEntityItemInterface)) {
-            IItemHandler normal = this.level.getCapability(Capabilities.ItemHandler.BLOCK, from.getBlockPos(), Direction.DOWN);
+            var normal = this.level.getCapability(Capabilities.Item.BLOCK, from.getBlockPos(), Direction.DOWN);
 
             Object slotless = null;
             // TODO: [port] add back
@@ -132,7 +131,7 @@ public class TileEntityItemInterfaceHopping extends TileEntityItemInterface {
         if (this.level.isLoaded(toPos)) {
             BlockEntity to = this.level.getBlockEntity(toPos);
             if (to != null && !(to instanceof TileEntityItemInterface)) {
-                IItemHandler normal = this.level.getCapability(Capabilities.ItemHandler.BLOCK, to.getBlockPos(), facing.getOpposite());
+                var normal = this.level.getCapability(Capabilities.Item.BLOCK, to.getBlockPos(), facing.getOpposite());
 
                 Object slotless = null;
                 //                TODO: [port] Add back

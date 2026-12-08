@@ -1005,7 +1005,7 @@
   "container.actuallyadditions.item_tag": "Item Tag",
 
   "key.actualladditions.crafting_stick_open.desc": "Open the Crafting Stick",
-  "key.actuallyadditions.category": "Actually Additions",
+  "key.category.actuallyadditions.general": "Actually Additions",
 
   "actuallyadditions.configuration.doUpdateCheck": "Do Update Check",
   "actuallyadditions.configuration.doBatDrops": "Do Bat Drops",

@@ -10,19 +10,25 @@
 
 package de.ellpeck.actuallyadditions.mod.util.compat;
 
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 
 public class SlotlessableItemHandlerWrapper {
     //TODO: Check if we need this wrapper at all? The previous implementation used CommonCapabilities ISlotlessItemhandler
 
+    private final ResourceHandler<ItemResource> handler;
     private final IItemHandler normalHandler;
     @Deprecated
     private final Object slotlessHandler;
 
-    public SlotlessableItemHandlerWrapper(IItemHandler normalHandler, Object slotlessHandler) {
-        this.normalHandler = normalHandler;
+    public SlotlessableItemHandlerWrapper(ResourceHandler<ItemResource> handler, Object slotlessHandler) {
+        this.handler = handler;
+        this.normalHandler = handler == null ? null : IItemHandler.of(handler);
         this.slotlessHandler = slotlessHandler;
     }
+
+    public ResourceHandler<ItemResource> getResourceHandler() { return handler; }
 
     public IItemHandler getNormalHandler() {
         return this.normalHandler;

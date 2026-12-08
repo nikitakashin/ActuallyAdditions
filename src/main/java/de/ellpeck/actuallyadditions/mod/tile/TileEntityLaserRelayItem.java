@@ -89,7 +89,7 @@ public class TileEntityLaserRelayItem extends TileEntityLaserRelay {
             if (this.level.hasChunkAt(pos)) {
                 BlockEntity tile = this.level.getBlockEntity(pos);
                 if (tile != null && !(tile instanceof TileEntityItemInterface) && !(tile instanceof TileEntityLaserRelay)) {
-                    IItemHandler itemHandler = this.level.getCapability(Capabilities.ItemHandler.BLOCK, tile.getBlockPos(), side.getOpposite());
+                    var itemHandler = this.level.getCapability(Capabilities.Item.BLOCK, tile.getBlockPos(), side.getOpposite());
 
                     Object slotlessHandler = null;
                     // TODO: [port] add this back maybe?

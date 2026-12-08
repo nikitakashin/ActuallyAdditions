@@ -26,8 +26,8 @@ import java.util.List;
 
 public class BlockLampController extends FullyDirectionalBlock {
 
-    public BlockLampController() {
-        super(ActuallyBlocks.defaultPickProps());
+    public BlockLampController(Properties properties) {
+        super(properties);
     }
 
     @Override

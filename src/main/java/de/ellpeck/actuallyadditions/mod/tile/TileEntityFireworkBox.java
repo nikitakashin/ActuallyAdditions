@@ -167,7 +167,7 @@ public class TileEntityFireworkBox extends TileEntityBase implements IEnergyDisp
         if (this.areaOfEffect <= 0) {
             return 0.5;
         } else {
-            return Mth.nextDouble(this.level.random, 0, this.areaOfEffect * 2) - this.areaOfEffect;
+            return Mth.nextDouble(this.level.getRandom(), 0, this.areaOfEffect * 2) - this.areaOfEffect;
         }
     }
 
@@ -188,8 +188,8 @@ public class TileEntityFireworkBox extends TileEntityBase implements IEnergyDisp
         boolean flicker = false;
         boolean trail = false;
 
-        if (this.level.random.nextFloat() <= this.trailOrFlickerChance) {
-            if (this.level.random.nextFloat() <= this.flickerChance) {
+        if (this.level.getRandom().nextFloat() <= this.trailOrFlickerChance) {
+            if (this.level.getRandom().nextFloat() <= this.flickerChance) {
                 flicker = true;
             } else {
                 trail = true;
@@ -199,14 +199,14 @@ public class TileEntityFireworkBox extends TileEntityBase implements IEnergyDisp
         // TODO: [port] Validate this is the correct way to get colors
         int[] colors = new int[this.getRandomWithPlay(this.colorAmount)];
         for (int i = 0; i < colors.length; i++) {
-            colors[i] = DyeColor.values()[this.level.random.nextInt(DyeColor.values().length)].getFireworkColor();
+            colors[i] = DyeColor.values()[this.level.getRandom().nextInt(DyeColor.values().length)].getFireworkColor();
         }
 
         return new FireworkExplosion(FireworkExplosion.Shape.byId((byte) this.getRandomType()), IntList.of(colors), IntList.of(), trail, flicker);
     }
 
     private int getRandomWithPlay(int value) {
-        return Mth.clamp(Mth.nextInt(this.level.random, value - this.intValuePlay, value + this.intValuePlay), 1, 6);
+        return Mth.clamp(Mth.nextInt(this.level.getRandom(), value - this.intValuePlay, value + this.intValuePlay), 1, 6);
     }
 
     private int getRandomType() {

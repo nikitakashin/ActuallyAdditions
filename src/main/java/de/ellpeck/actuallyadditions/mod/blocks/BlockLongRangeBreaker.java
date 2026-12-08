@@ -26,8 +26,8 @@ import org.jspecify.annotations.Nullable;
 
 public class BlockLongRangeBreaker extends FullyDirectionalBlock.Container {
 
-    public BlockLongRangeBreaker() {
-        super(ActuallyBlocks.defaultPickProps());
+    public BlockLongRangeBreaker(Properties properties) {
+        super(properties);
     }
 
     @Nullable

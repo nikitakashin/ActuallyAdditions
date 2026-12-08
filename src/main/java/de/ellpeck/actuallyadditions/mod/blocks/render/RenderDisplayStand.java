@@ -15,9 +15,7 @@ import com.mojang.math.Axis;
 import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityDisplayStand;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
-import net.minecraft.Util;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.util.Util;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.BlockItem;
@@ -25,12 +23,12 @@ import net.minecraft.world.item.ItemStack;
 
 import org.jspecify.annotations.NonNull;
 
-public class RenderDisplayStand implements BlockEntityRenderer<TileEntityDisplayStand> {
+public class RenderDisplayStand extends MachineRenderer<TileEntityDisplayStand> {
     public RenderDisplayStand(BlockEntityRendererProvider.Context context) {
     }
 
     @Override
-    public void render(TileEntityDisplayStand tile, float partialTicks, @NonNull PoseStack matrices, @NonNull MultiBufferSource buffer, int combinedLightIn, int combinedOverlayIn) {
+    protected void extract(TileEntityDisplayStand tile, float partialTicks, @NonNull PoseStack matrices, @NonNull MachineRenderState buffer, int combinedLightIn, int combinedOverlayIn) {
         ItemStack stack = tile.inv.getStackInSlot(0);
         if (stack.isEmpty()) {
             return;

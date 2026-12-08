@@ -31,6 +31,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.RecipePropertySet;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
@@ -164,11 +165,11 @@ public class TileEntityPoweredFurnace extends TileEntityInventoryBase implements
     }
 
     public boolean validInput(ItemStack stack) {
-        return getOutputForInput(stack).isPresent();
+        return level != null && level.recipeAccess().propertySet(RecipePropertySet.FURNACE_INPUT).test(stack);
     }
 
     public Optional<ItemStack> getOutputForInput(ItemStack stack) {
-        return level.getServer().getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level).map(recipe -> recipe.value().getResultItem(this.level.registryAccess()));
+        return level.getServer().getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level).map(recipe -> recipe.value().assemble(new SingleRecipeInput(stack)));
     }
 
     public Optional<RecipeHolder<SmeltingRecipe>> getRecipeForInput(ItemStack stack) {
@@ -190,7 +191,7 @@ public class TileEntityPoweredFurnace extends TileEntityInventoryBase implements
         ItemStack output = this.inv.getStackInSlot(theOutput);
         if (!input.isEmpty()) {
             Optional<RecipeHolder<SmeltingRecipe>> recipe = getRecipeForInput(input);
-            return recipe.map($ -> output.isEmpty() || ItemStack.isSameItem(output, $.value().getResultItem(this.level.registryAccess())) && output.getCount() <= output.getMaxStackSize() - $.value().getResultItem(this.level.registryAccess()).getCount()).orElse(false);
+            return recipe.map($ -> output.isEmpty() || ItemStack.isSameItem(output, $.value().assemble(new SingleRecipeInput(input))) && output.getCount() <= output.getMaxStackSize() - $.value().assemble(new SingleRecipeInput(input)).getCount()).orElse(false);
         }
         return false;
     }

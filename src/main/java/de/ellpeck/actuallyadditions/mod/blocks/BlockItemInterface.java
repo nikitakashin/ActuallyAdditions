@@ -22,8 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 public class BlockItemInterface extends BlockContainerBase {
-    public BlockItemInterface() {
-        super(ActuallyBlocks.defaultPickProps());
+    public BlockItemInterface(Properties properties) {
+        super(properties);
     }
 
     @Nullable

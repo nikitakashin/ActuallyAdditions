@@ -1,0 +1,8 @@
+{
+  "amount": 2,
+  "trades": [
+    "actuallyadditions:engineer/2/coffee_beans_to_emerald",
+    "actuallyadditions:engineer/2/emerald_to_item_interface",
+    "actuallyadditions:engineer/2/emerald_to_laser_relay"
+  ]
+}

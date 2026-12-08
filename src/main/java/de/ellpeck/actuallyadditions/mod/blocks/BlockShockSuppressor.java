@@ -34,8 +34,8 @@ import java.util.List;
 
 public class BlockShockSuppressor extends Block implements EntityBlock {
 
-    public BlockShockSuppressor() {
-        super(ActuallyBlocks.defaultPickProps(20F, 2000.0F));
+    public BlockShockSuppressor(Properties properties) {
+        super(properties);
         NeoForge.EVENT_BUS.register(this);
     }
 

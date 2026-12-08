@@ -25,13 +25,11 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.PathType;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredItem;
 
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class FluidAA implements Supplier<Fluid> {
@@ -58,30 +56,16 @@ public class FluidAA implements Supplier<Fluid> {
         this.name = fluidName;
         this.stillTexture = ActuallyAdditions.modLoc("block/" + textureName + "_still");
         this.flowingTexture = ActuallyAdditions.modLoc("block/" + textureName + "_flowing");
-        this.fluidType = InitFluids.FLUID_TYPES.register(name, () -> new FluidType(createTypeProperties()) {
-            @SuppressWarnings("removal")
-            @Override
-            public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
-                consumer.accept(new IClientFluidTypeExtensions() {
-
-                    @Override
-                    public Identifier getStillTexture() {
-                        return FluidAA.this.stillTexture;
-                    }
-
-                    @Override
-                    public Identifier getFlowingTexture() {
-                        return FluidAA.this.flowingTexture;
-                    }
-                });
-            }
-        });
+        this.fluidType = InitFluids.FLUID_TYPES.register(name, () -> new FluidType(createTypeProperties()));
 
         source = InitFluids.FLUIDS.register(name, () ->  new BaseFlowingFluid.Source(createProperties(fluidType, source, flowing, bucket, fluidBlock)));
         flowing = InitFluids.FLUIDS.register(name + "_flowing", () -> new BaseFlowingFluid.Flowing(createProperties(fluidType, source, flowing, bucket, fluidBlock)));
-        fluidBlock = ActuallyBlocks.BLOCKS.register(name, () -> new LiquidBlock(source.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)));
-        bucket = ActuallyItems.ITEMS.register(name + "_bucket", () -> new BucketItem(source.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+        fluidBlock = ActuallyBlocks.BLOCKS.registerBlock(name, properties -> new LiquidBlock(source.get(), properties), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER));
+        bucket = ActuallyItems.ITEMS.registerItem(name + "_bucket", properties -> new BucketItem(source.get(), properties.craftRemainder(Items.BUCKET).stacksTo(1)));
     }
+
+    public Identifier getStillTexture() { return stillTexture; }
+    public Identifier getFlowingTexture() { return flowingTexture; }
 
     public FluidType getFluidType() {
         return fluidType.get();

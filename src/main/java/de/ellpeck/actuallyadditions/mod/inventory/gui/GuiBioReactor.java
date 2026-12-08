@@ -10,7 +10,7 @@
 
 package de.ellpeck.actuallyadditions.mod.inventory.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerBioReactor;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityBioReactor;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
@@ -28,10 +28,8 @@ public class GuiBioReactor extends AAScreen<ContainerBioReactor> {
     private EnergyDisplay energy;
 
     public GuiBioReactor(ContainerBioReactor container, Inventory inventory, Component title) {
-        super(container, inventory, title);
+        super(container, inventory, title, 176, 93 + 86);
         this.tile = container.tile;
-        this.imageWidth = 176;
-        this.imageHeight = 93 + 86;
     }
 
     @Override
@@ -41,26 +39,25 @@ public class GuiBioReactor extends AAScreen<ContainerBioReactor> {
     }
 
     @Override
-    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.render(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
         this.energy.render(guiGraphics, mouseX, mouseY);
     }
 
     @Override
-    public void renderBg(GuiGraphicsExtractor guiGraphics, float partialTicks, int x, int y) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
+        super.extractBackground(guiGraphics, x, y, partialTicks);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86, 256, 256);
 
-        guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86);
-
-        guiGraphics.blit(RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 93);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 93, 256, 256);
 
         if (this.tile.burnTime > 0) {
             int i = this.tile.burnTime * 13 / this.tile.maxBurnTime;
-            guiGraphics.blit(RES_LOC, this.leftPos + 87, this.topPos + 51 + 12 - i, 176, 96 - i, 14, i);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RES_LOC, this.leftPos + 87, this.topPos + 51 + 12 - i, 176, 96 - i, 14, i, 256, 256);
         }
 
         if (this.tile.producePerTick > 0) {
-            guiGraphics.drawCenteredString(this.font, Component.literal(this.tile.producePerTick + " ").append(Component.translatable("misc.actuallyadditions.energy_tick")), this.leftPos + 87, this.topPos + 86, 0xFFFFFF);
+            guiGraphics.centeredText(this.font, Component.literal(this.tile.producePerTick + " ").append(Component.translatable("misc.actuallyadditions.energy_tick")), this.leftPos + 87, this.topPos + 86, 0xFFFFFFFF);
         }
 
         this.energy.draw(guiGraphics);

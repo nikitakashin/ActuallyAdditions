@@ -13,7 +13,7 @@ package de.ellpeck.actuallyadditions.mod.items;
 import de.ellpeck.actuallyadditions.mod.items.base.ItemBase;
 
 public class ItemLaserRelayUpgrade extends ItemBase {
-    public ItemLaserRelayUpgrade() {
-        super();
+    public ItemLaserRelayUpgrade(Properties properties) {
+        super(properties);
     }
 }

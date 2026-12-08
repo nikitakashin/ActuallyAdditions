@@ -17,16 +17,17 @@ import de.ellpeck.actuallyadditions.mod.network.packet.NumberToTilePacket;
 import de.ellpeck.actuallyadditions.mod.network.packet.SyncPlayerPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public final class PacketHelperClient {
 
     public static void sendButtonPacket(BlockEntity tile, int buttonId) {
         BlockPos pos = tile.getBlockPos();
-        PacketDistributor.sendToServer(new ButtonToTilePacket(tile.getLevel().dimension().location(),
+        ClientPacketDistributor.sendToServer(new ButtonToTilePacket(tile.getLevel().dimension().identifier(),
                 pos, Minecraft.getInstance().player.getId(), buttonId));
     }
 
@@ -37,8 +38,8 @@ public final class PacketHelperClient {
 
         Player player = Minecraft.getInstance().player;
         if (player != null) {
-            compound.putString("World", player.level().dimension().location().toString());
-            compound.putUUID("UUID", player.getUUID());
+            compound.putString("World", player.level().dimension().identifier().toString());
+            compound.store("UUID", UUIDUtil.CODEC, player.getUUID());
 
             PlayerSave data = PlayerData.getDataFromPlayer(player);
 
@@ -61,14 +62,14 @@ public final class PacketHelperClient {
 //                }
 //            }
 
-            PacketDistributor.sendToServer(new SyncPlayerPacket(compound));
+            ClientPacketDistributor.sendToServer(new SyncPlayerPacket(compound));
         }
     }
 
 
     public static void sendNumberPacket(BlockEntity tile, double number, int id) {
-        PacketDistributor.sendToServer(new NumberToTilePacket(
-                tile.getLevel().dimension().location(), tile.getBlockPos(), Minecraft.getInstance().player.getId(), number, id
+        ClientPacketDistributor.sendToServer(new NumberToTilePacket(
+                tile.getLevel().dimension().identifier(), tile.getBlockPos(), Minecraft.getInstance().player.getId(), number, id
         ));
     }
 }

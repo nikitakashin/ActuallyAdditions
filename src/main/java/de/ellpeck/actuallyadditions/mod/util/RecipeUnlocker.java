@@ -25,15 +25,15 @@ public class RecipeUnlocker {
         Player player = event.getEntity();
 
         CompoundTag tag = player.getPersistentData();
-        if (tag.contains(modtag) && tag.getInt(modtag) >= version) {
+        if (tag.contains(modtag) && tag.getIntOr(modtag, 0) >= version) {
             return;
         }
 
         if (player instanceof ServerPlayer) {
-            MinecraftServer server = player.getServer();
+            MinecraftServer server = ((ServerPlayer) player).level().getServer();
             if (server != null) {
                 var recipes = new ArrayList<>(server.getRecipeManager().getRecipes());
-                recipes.removeIf((recipe -> !recipe.id().getNamespace().contains(MODID)));
+                recipes.removeIf((recipe -> !recipe.id().identifier().getNamespace().equals(MODID)));
                 player.awardRecipes(recipes);
                 tag.putInt(modtag, version);
             }

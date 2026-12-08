@@ -35,6 +35,6 @@ public final class BannerHelper {
     }
 
     public static void register(BootstrapContext<BannerPattern> pContext, ResourceKey<BannerPattern> pResourceKey) {
-        pContext.register(pResourceKey, new BannerPattern(pResourceKey.location(), "block.minecraft.banner." + pResourceKey.location().toShortLanguageKey()));
+        pContext.register(pResourceKey, new BannerPattern(pResourceKey.identifier(), "block.minecraft.banner." + pResourceKey.identifier().toShortLanguageKey()));
     }
 }

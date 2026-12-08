@@ -59,7 +59,7 @@ public class VoidSackContainer extends AbstractContainerMenu implements IButtonR
 
         // Player Hotbar
         for (int i = 0; i < 9; i++) {
-            if (i == inventory.selected) {
+            if (i == inventory.getSelectedSlot()) {
                 this.addSlot(new SlotImmovable(inventory, i, 8 + i * 18, 105));
             } else {
                 this.addSlot(new Slot(inventory, i, 8 + i * 18, 105));
@@ -71,7 +71,7 @@ public class VoidSackContainer extends AbstractContainerMenu implements IButtonR
     public void clicked(int slotId, int dragType, @NonNull ContainerInput clickTypeIn, @NonNull Player player) {
         if (SlotFilter.checkFilter(this, slotId, player)) {
             return;
-        } else if (clickTypeIn == ContainerInput.SWAP && dragType == this.inventory.selected) {
+        } else if (clickTypeIn == ContainerInput.SWAP && dragType == this.inventory.getSelectedSlot()) {
             return;
         } else {
             super.clicked(slotId, dragType, clickTypeIn, player);
@@ -80,7 +80,7 @@ public class VoidSackContainer extends AbstractContainerMenu implements IButtonR
 
     @Override
     public void removed(@NonNull Player player) {
-        ItemStack stack = this.inventory.getSelected();
+        ItemStack stack = this.inventory.getSelectedItem();
         stack.set(ActuallyComponents.AUTO_INSERT, this.autoInsert);
         stack.set(ActuallyComponents.FILTER_SETTINGS, new FilterSettingsComponent(filter));
         super.removed(player);

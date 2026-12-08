@@ -19,10 +19,10 @@ import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.items.base.ItemBase;
 import de.ellpeck.actuallyadditions.mod.items.base.ItemEnergy;
 import de.ellpeck.actuallyadditions.mod.items.lens.ItemLens;
-import net.minecraft.world.item.BannerPatternItem;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.FuelValues;
 import net.neoforged.bus.api.IEventBus;
@@ -42,7 +42,7 @@ public final class ActuallyItems {
 
     // MISC ITEMS
     public static final DeferredItem<ItemBase> CANOLA = ITEMS.registerItem("canola", ItemBase::new);
-    public static final DeferredItem<ItemCoffee> COFFEE_CUP = ITEMS.register("coffee_cup", ItemCoffee::new);
+    public static final DeferredItem<ItemCoffee> COFFEE_CUP = ITEMS.registerItem("coffee_cup", ItemCoffee::new);
     public static final DeferredItem<ItemBase> RING = ITEMS.registerItem("ring", ItemBase::new);
     public static final DeferredItem<ItemBase> BASIC_COIL = ITEMS.registerItem("basic_coil", ItemBase::new);
     public static final DeferredItem<ItemBase> ADVANCED_COIL = ITEMS.registerItem("advanced_coil", ItemBase::new);
@@ -71,8 +71,8 @@ public final class ActuallyItems {
             return true;
         }
     });
-    public static final DeferredItem<CanolaSeed> CRYSTALLIZED_CANOLA_SEED = ITEMS.register("crystallized_canola_seed", () -> new CanolaSeed(false));
-    public static final DeferredItem<CanolaSeed> EMPOWERED_CANOLA_SEED = ITEMS.register("empowered_canola_seed", () -> new CanolaSeed(true));
+    public static final DeferredItem<CanolaSeed> CRYSTALLIZED_CANOLA_SEED = ITEMS.registerItem("crystallized_canola_seed", props -> new CanolaSeed(props, false));
+    public static final DeferredItem<CanolaSeed> EMPOWERED_CANOLA_SEED = ITEMS.registerItem("empowered_canola_seed", props -> new CanolaSeed(props, true));
 
     // SHARDS
     public static final DeferredItem<ItemBase> RESTONIA_CRYSTAL_SHARD = ITEMS.registerItem("restonia_crystal_shard", ItemBase::new);
@@ -100,51 +100,51 @@ public final class ActuallyItems {
     // BLACK QUARTZ
     public static final DeferredItem<ItemBase> BLACK_QUARTZ = ITEMS.registerItem("black_quartz", ItemBase::new);
 
-    public static final DeferredItem<ItemEngineerGoggles> ENGINEERS_GOGGLES_ADVANCED = ITEMS.register("engineers_goggles_advanced", () -> new ItemEngineerGoggles(true));
-    public static final DeferredItem<ItemEngineerGoggles> ENGINEERS_GOGGLES = ITEMS.register("engineers_goggles", () -> new ItemEngineerGoggles(false));
-    public static final DeferredItem<ItemLaserRelayUpgrade> LASER_UPGRADE_RANGE = ITEMS.register("laser_upgrade_range", ItemLaserRelayUpgrade::new);
-    public static final DeferredItem<ItemLaserRelayUpgrade> LASER_UPGRADE_INVISIBILITY = ITEMS.register("laser_upgrade_invisibility", ItemLaserRelayUpgrade::new);
-    public static final DeferredItem<Filler> HANDHELD_FILLER = ITEMS.register("handheld_filler", Filler::new);
-    public static final DeferredItem<Sack> TRAVELERS_SACK = ITEMS.register("travelers_sack", () -> new Sack(false));
-    public static final DeferredItem<Sack> VOID_SACK = ITEMS.register("void_sack", () -> new Sack(true));
-    public static final DeferredItem<Worm> WORM = ITEMS.register("worm", Worm::new);
-    public static final DeferredItem<ItemPlayerProbe> PLAYER_PROBE = ITEMS.register("player_probe", ItemPlayerProbe::new);
-    public static final DeferredItem<ItemFilter> FILTER = ITEMS.register("filter", ItemFilter::new);
-    public static final DeferredItem<Item> ITEM_TAG = ITEMS.register("item_tag", ItemTag::new);
-    public static final DeferredItem<ItemWaterBowl> WATER_BOWL = ITEMS.register("water_bowl", ItemWaterBowl::new);
-    public static final DeferredItem<ItemGeneric> CRATE_KEEPER = ITEMS.register("crate_keeper", () -> new ItemGeneric(defaultProps().stacksTo(1)));
-    public static final DeferredItem<ItemLens> LENS_OF_COLOR = ITEMS.register("lens_of_color", () -> new ItemLens(ActuallyAdditionsAPI.lensColor));
-    public static final DeferredItem<ItemLens> LENS_OF_DETONATION = ITEMS.register("lens_of_detonation", () -> new ItemLens(ActuallyAdditionsAPI.lensDetonation));
-    public static final DeferredItem<ItemLens> LENS_OF_CERTAIN_DEATH = ITEMS.register("lens_of_certain_death", () -> new ItemLens(ActuallyAdditionsAPI.lensDeath));
-    public static final DeferredItem<ItemLens> LENS_OF_THE_KILLER = ITEMS.register("lens_of_the_killer", () -> new ItemLens(ActuallyAdditionsAPI.lensEvenMoarDeath));
-    public static final DeferredItem<ItemLens> LENS_OF_DISENCHANTING = ITEMS.register("lens_of_disenchanting", () -> new ItemLens(ActuallyAdditionsAPI.lensDisenchanting));
-    public static final DeferredItem<ItemLens> LENS_OF_THE_MINER = ITEMS.register("lens_of_the_miner", () -> new ItemLens(ActuallyAdditionsAPI.lensMining));
-    public static final DeferredItem<ItemLaserWrench> LASER_WRENCH = ITEMS.register("laser_wrench", ItemLaserWrench::new);
+    public static final DeferredItem<ItemEngineerGoggles> ENGINEERS_GOGGLES_ADVANCED = ITEMS.registerItem("engineers_goggles_advanced", props -> new ItemEngineerGoggles(props, true));
+    public static final DeferredItem<ItemEngineerGoggles> ENGINEERS_GOGGLES = ITEMS.registerItem("engineers_goggles", props -> new ItemEngineerGoggles(props, false));
+    public static final DeferredItem<ItemLaserRelayUpgrade> LASER_UPGRADE_RANGE = ITEMS.registerItem("laser_upgrade_range", ItemLaserRelayUpgrade::new);
+    public static final DeferredItem<ItemLaserRelayUpgrade> LASER_UPGRADE_INVISIBILITY = ITEMS.registerItem("laser_upgrade_invisibility", ItemLaserRelayUpgrade::new);
+    public static final DeferredItem<Filler> HANDHELD_FILLER = ITEMS.registerItem("handheld_filler", Filler::new);
+    public static final DeferredItem<Sack> TRAVELERS_SACK = ITEMS.registerItem("travelers_sack", props -> new Sack(props, false));
+    public static final DeferredItem<Sack> VOID_SACK = ITEMS.registerItem("void_sack", props -> new Sack(props, true));
+    public static final DeferredItem<Worm> WORM = ITEMS.registerItem("worm", Worm::new);
+    public static final DeferredItem<ItemPlayerProbe> PLAYER_PROBE = ITEMS.registerItem("player_probe", ItemPlayerProbe::new);
+    public static final DeferredItem<ItemFilter> FILTER = ITEMS.registerItem("filter", ItemFilter::new);
+    public static final DeferredItem<Item> ITEM_TAG = ITEMS.registerItem("item_tag", ItemTag::new);
+    public static final DeferredItem<ItemWaterBowl> WATER_BOWL = ITEMS.registerItem("water_bowl", ItemWaterBowl::new);
+    public static final DeferredItem<ItemGeneric> CRATE_KEEPER = ITEMS.registerItem("crate_keeper", props -> new ItemGeneric(props.stacksTo(1)));
+    public static final DeferredItem<ItemLens> LENS_OF_COLOR = ITEMS.registerItem("lens_of_color", props -> new ItemLens(props, ActuallyAdditionsAPI.lensColor));
+    public static final DeferredItem<ItemLens> LENS_OF_DETONATION = ITEMS.registerItem("lens_of_detonation", props -> new ItemLens(props, ActuallyAdditionsAPI.lensDetonation));
+    public static final DeferredItem<ItemLens> LENS_OF_CERTAIN_DEATH = ITEMS.registerItem("lens_of_certain_death", props -> new ItemLens(props, ActuallyAdditionsAPI.lensDeath));
+    public static final DeferredItem<ItemLens> LENS_OF_THE_KILLER = ITEMS.registerItem("lens_of_the_killer", props -> new ItemLens(props, ActuallyAdditionsAPI.lensEvenMoarDeath));
+    public static final DeferredItem<ItemLens> LENS_OF_DISENCHANTING = ITEMS.registerItem("lens_of_disenchanting", props -> new ItemLens(props, ActuallyAdditionsAPI.lensDisenchanting));
+    public static final DeferredItem<ItemLens> LENS_OF_THE_MINER = ITEMS.registerItem("lens_of_the_miner", props -> new ItemLens(props, ActuallyAdditionsAPI.lensMining));
+    public static final DeferredItem<ItemLaserWrench> LASER_WRENCH = ITEMS.registerItem("laser_wrench", ItemLaserWrench::new);
     //    public static final DeferredItem<Item> itemChestToCrateUpgrade = ITEMS.register("", new ItemChestToCrateUpgrade("chest_to_crate_upgrade", TileEntityChest.class, InitBlocks.blockGiantChest.getDefaultState()));
     //    public static final DeferredItem<Item> itemSmallToMediumCrateUpgrade = ITEMS.register("", new ItemChestToCrateUpgrade("small_to_medium_crate_upgrade", TileEntityGiantChest.class, InitBlocks.blockGiantChestMedium.getDefaultState()));
     //    public static final DeferredItem<Item> itemMediumToLargeCrateUpgrade = ITEMS.register("", new ItemChestToCrateUpgrade("medium_to_large_crate_upgrade", TileEntityGiantChestMedium.class, InitBlocks.blockGiantChestLarge.getDefaultState()));
-    public static final DeferredItem<ItemBooklet> ITEM_BOOKLET = ITEMS.register("booklet", ItemBooklet::new);
-    public static final DeferredItem<ItemGrowthRing> RING_OF_GROWTH = ITEMS.register("ring_of_growth", ItemGrowthRing::new);
-    public static final DeferredItem<ItemMagnetRing> RING_OF_MAGNETIZING = ITEMS.register("ring_of_magnetizing", ItemMagnetRing::new);
-    public static final DeferredItem<ItemTeleportStaff> TELEPORT_STAFF = ITEMS.register("teleport_staff", ItemTeleportStaff::new);
-    public static final DeferredItem<ItemWingsOfTheBats> WINGS_OF_THE_BATS = ITEMS.register("wings_of_the_bats", ItemWingsOfTheBats::new);
+    public static final DeferredItem<ItemBooklet> ITEM_BOOKLET = ITEMS.registerItem("booklet", ItemBooklet::new);
+    public static final DeferredItem<ItemGrowthRing> RING_OF_GROWTH = ITEMS.registerItem("ring_of_growth", ItemGrowthRing::new);
+    public static final DeferredItem<ItemMagnetRing> RING_OF_MAGNETIZING = ITEMS.registerItem("ring_of_magnetizing", ItemMagnetRing::new);
+    public static final DeferredItem<ItemTeleportStaff> TELEPORT_STAFF = ITEMS.registerItem("teleport_staff", ItemTeleportStaff::new);
+    public static final DeferredItem<ItemWingsOfTheBats> WINGS_OF_THE_BATS = ITEMS.registerItem("wings_of_the_bats", ItemWingsOfTheBats::new);
 
-    public static final DeferredItem<DrillItem> DRILL_MAIN = ITEMS.register("drill_light_blue", DrillItem::new);
-    public static final DeferredItem<DrillItem> DRILL_BLACK = ITEMS.register("drill_black", DrillItem::new);
-    public static final DeferredItem<DrillItem> DRILL_BLUE = ITEMS.register("drill_blue", DrillItem::new);
-    public static final DeferredItem<DrillItem> DRILL_BROWN = ITEMS.register("drill_brown", DrillItem::new);
-    public static final DeferredItem<DrillItem> DRILL_CYAN = ITEMS.register("drill_cyan", DrillItem::new);
-    public static final DeferredItem<DrillItem> DRILL_GRAY = ITEMS.register("drill_gray", DrillItem::new);
-    public static final DeferredItem<DrillItem> DRILL_GREEN = ITEMS.register("drill_green", DrillItem::new);
-    public static final DeferredItem<DrillItem> DRILL_LIGHT_GRAY = ITEMS.register("drill_light_gray", DrillItem::new);
-    public static final DeferredItem<DrillItem> DRILL_LIME = ITEMS.register("drill_lime", DrillItem::new);
-    public static final DeferredItem<DrillItem> DRILL_MAGENTA = ITEMS.register("drill_magenta", DrillItem::new);
-    public static final DeferredItem<DrillItem> DRILL_ORANGE = ITEMS.register("drill_orange", DrillItem::new);
-    public static final DeferredItem<DrillItem> DRILL_PINK = ITEMS.register("drill_pink", DrillItem::new);
-    public static final DeferredItem<DrillItem> DRILL_PURPLE = ITEMS.register("drill_purple", DrillItem::new);
-    public static final DeferredItem<DrillItem> DRILL_RED = ITEMS.register("drill_red", DrillItem::new);
-    public static final DeferredItem<DrillItem> DRILL_WHITE = ITEMS.register("drill_white", DrillItem::new);
-    public static final DeferredItem<DrillItem> DRILL_YELLOW = ITEMS.register("drill_yellow", DrillItem::new);
+    public static final DeferredItem<DrillItem> DRILL_MAIN = ITEMS.registerItem("drill_light_blue", DrillItem::new);
+    public static final DeferredItem<DrillItem> DRILL_BLACK = ITEMS.registerItem("drill_black", DrillItem::new);
+    public static final DeferredItem<DrillItem> DRILL_BLUE = ITEMS.registerItem("drill_blue", DrillItem::new);
+    public static final DeferredItem<DrillItem> DRILL_BROWN = ITEMS.registerItem("drill_brown", DrillItem::new);
+    public static final DeferredItem<DrillItem> DRILL_CYAN = ITEMS.registerItem("drill_cyan", DrillItem::new);
+    public static final DeferredItem<DrillItem> DRILL_GRAY = ITEMS.registerItem("drill_gray", DrillItem::new);
+    public static final DeferredItem<DrillItem> DRILL_GREEN = ITEMS.registerItem("drill_green", DrillItem::new);
+    public static final DeferredItem<DrillItem> DRILL_LIGHT_GRAY = ITEMS.registerItem("drill_light_gray", DrillItem::new);
+    public static final DeferredItem<DrillItem> DRILL_LIME = ITEMS.registerItem("drill_lime", DrillItem::new);
+    public static final DeferredItem<DrillItem> DRILL_MAGENTA = ITEMS.registerItem("drill_magenta", DrillItem::new);
+    public static final DeferredItem<DrillItem> DRILL_ORANGE = ITEMS.registerItem("drill_orange", DrillItem::new);
+    public static final DeferredItem<DrillItem> DRILL_PINK = ITEMS.registerItem("drill_pink", DrillItem::new);
+    public static final DeferredItem<DrillItem> DRILL_PURPLE = ITEMS.registerItem("drill_purple", DrillItem::new);
+    public static final DeferredItem<DrillItem> DRILL_RED = ITEMS.registerItem("drill_red", DrillItem::new);
+    public static final DeferredItem<DrillItem> DRILL_WHITE = ITEMS.registerItem("drill_white", DrillItem::new);
+    public static final DeferredItem<DrillItem> DRILL_YELLOW = ITEMS.registerItem("drill_yellow", DrillItem::new);
 
 
     public static final DeferredItem<ItemBattery> SINGLE_BATTERY = ITEMS.registerItem("single_battery", props -> new ItemBattery(props, 200000, 1000));
@@ -152,42 +152,42 @@ public final class ActuallyItems {
     public static final DeferredItem<ItemBattery> TRIPLE_BATTERY = ITEMS.registerItem("triple_battery", props -> new ItemBattery(props, 600000, 10000));
     public static final DeferredItem<ItemBattery> QUADRUPLE_BATTERY = ITEMS.registerItem("quadruple_battery", props -> new ItemBattery(props, 1000000, 30000));
     public static final DeferredItem<ItemBattery> QUINTUPLE_BATTERY = ITEMS.registerItem("quintuple_battery", props -> new ItemBattery(props, 2000000, 100000));
-    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_SPEED = ITEMS.register("drill_upgrade_speed", () -> new ItemDrillUpgrade(ItemDrillUpgrade.UpgradeType.SPEED));
-    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_SPEED_II = ITEMS.register("drill_upgrade_speed_ii", () -> new ItemDrillUpgrade(ItemDrillUpgrade.UpgradeType.SPEED_II));
-    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_SPEED_III = ITEMS.register("drill_upgrade_speed_iii", () -> new ItemDrillUpgrade(ItemDrillUpgrade.UpgradeType.SPEED_III));
-    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_SILK_TOUCH = ITEMS.register("drill_upgrade_silk_touch", () -> new ItemDrillUpgrade(ItemDrillUpgrade.UpgradeType.SILK_TOUCH));
-    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_FORTUNE = ITEMS.register("drill_upgrade_fortune", () -> new ItemDrillUpgrade(ItemDrillUpgrade.UpgradeType.FORTUNE));
-    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_FORTUNE_II = ITEMS.register("drill_upgrade_fortune_ii", () -> new ItemDrillUpgrade(ItemDrillUpgrade.UpgradeType.FORTUNE_II));
-    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_THREE_BY_THREE = ITEMS.register("drill_upgrade_three_by_three", () -> new ItemDrillUpgrade(ItemDrillUpgrade.UpgradeType.THREE_BY_THREE));
-    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_FIVE_BY_FIVE = ITEMS.register("drill_upgrade_five_by_five", () -> new ItemDrillUpgrade(ItemDrillUpgrade.UpgradeType.FIVE_BY_FIVE));
-    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_BLOCK_PLACING = ITEMS.register("drill_upgrade_block_placing", () -> new ItemDrillUpgrade(ItemDrillUpgrade.UpgradeType.PLACER));
-    public static final DeferredItem<ItemPhantomConnector> PHANTOM_CONNECTOR = ITEMS.register("phantom_connector", ItemPhantomConnector::new);
+    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_SPEED = ITEMS.registerItem("drill_upgrade_speed", props -> new ItemDrillUpgrade(props, ItemDrillUpgrade.UpgradeType.SPEED));
+    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_SPEED_II = ITEMS.registerItem("drill_upgrade_speed_ii", props -> new ItemDrillUpgrade(props, ItemDrillUpgrade.UpgradeType.SPEED_II));
+    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_SPEED_III = ITEMS.registerItem("drill_upgrade_speed_iii", props -> new ItemDrillUpgrade(props, ItemDrillUpgrade.UpgradeType.SPEED_III));
+    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_SILK_TOUCH = ITEMS.registerItem("drill_upgrade_silk_touch", props -> new ItemDrillUpgrade(props, ItemDrillUpgrade.UpgradeType.SILK_TOUCH));
+    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_FORTUNE = ITEMS.registerItem("drill_upgrade_fortune", props -> new ItemDrillUpgrade(props, ItemDrillUpgrade.UpgradeType.FORTUNE));
+    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_FORTUNE_II = ITEMS.registerItem("drill_upgrade_fortune_ii", props -> new ItemDrillUpgrade(props, ItemDrillUpgrade.UpgradeType.FORTUNE_II));
+    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_THREE_BY_THREE = ITEMS.registerItem("drill_upgrade_three_by_three", props -> new ItemDrillUpgrade(props, ItemDrillUpgrade.UpgradeType.THREE_BY_THREE));
+    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_FIVE_BY_FIVE = ITEMS.registerItem("drill_upgrade_five_by_five", props -> new ItemDrillUpgrade(props, ItemDrillUpgrade.UpgradeType.FIVE_BY_FIVE));
+    public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_BLOCK_PLACING = ITEMS.registerItem("drill_upgrade_block_placing", props -> new ItemDrillUpgrade(props, ItemDrillUpgrade.UpgradeType.PLACER));
+    public static final DeferredItem<ItemPhantomConnector> PHANTOM_CONNECTOR = ITEMS.registerItem("phantom_connector", ItemPhantomConnector::new);
     //public static final DeferredItem<Item> FOOD = ITEMS.register("food", () -> new ItemBase()); //just... food? //TODO
-    public static final DeferredItem<ItemCrafterOnAStick> CRAFTER_ON_A_STICK = ITEMS.register("crafter_on_a_stick", ItemCrafterOnAStick::new);
+    public static final DeferredItem<ItemCrafterOnAStick> CRAFTER_ON_A_STICK = ITEMS.registerItem("crafter_on_a_stick", ItemCrafterOnAStick::new);
     //public static final DeferredItem<Item> DUST = ITEMS.register("dust", ItemDust::new); //TODO flatten
-    public static final DeferredItem<ItemSolidifiedExperience> SOLIDIFIED_EXPERIENCE = ITEMS.register("solidified_experience", ItemSolidifiedExperience::new);
-    public static final DeferredItem<ItemLeafBlower> LEAF_BLOWER = ITEMS.register("leaf_blower", () -> new ItemLeafBlower(false));
-    public static final DeferredItem<ItemLeafBlower> ADVANCED_LEAF_BLOWER = ITEMS.register("advanced_leaf_blower", () -> new ItemLeafBlower(true));
+    public static final DeferredItem<ItemSolidifiedExperience> SOLIDIFIED_EXPERIENCE = ITEMS.registerItem("solidified_experience", ItemSolidifiedExperience::new);
+    public static final DeferredItem<ItemLeafBlower> LEAF_BLOWER = ITEMS.registerItem("leaf_blower", props -> new ItemLeafBlower(props, false));
+    public static final DeferredItem<ItemLeafBlower> ADVANCED_LEAF_BLOWER = ITEMS.registerItem("advanced_leaf_blower", props -> new ItemLeafBlower(props, true));
 
-    public static final DeferredItem<AABlockItem.AASeedItem> COFFEE_BEANS = ITEMS.register("coffee_beans", () -> new AABlockItem.AASeedItem(ActuallyBlocks.COFFEE.get(), ActuallyItems.defaultProps()));
+    public static final DeferredItem<AABlockItem.AASeedItem> COFFEE_BEANS = ITEMS.registerItem("coffee_beans", props -> new AABlockItem.AASeedItem(ActuallyBlocks.COFFEE.get(), props));
 
-    public static final DeferredItem<AABlockItem.AASeedItem> RICE_SEEDS = ITEMS.register("rice_seeds", () -> new AABlockItem.AASeedItem(ActuallyBlocks.RICE.get(), ActuallyItems.defaultProps())); //() -> new ItemSeed("seedRice", ActuallyBlocks.RICE.get(), FOOD.get(), TheFoods.RICE.ordinal()));
-    public static final DeferredItem<AABlockItem.AASeedItem> CANOLA_SEEDS = ITEMS.register("canola_seeds", () -> new AABlockItem.AASeedItem(ActuallyBlocks.CANOLA.get(), ActuallyItems.defaultProps())); //() -> new ItemFoodSeed("seedCanola", ActuallyBlocks.CANOLA, itemMisc, 0, 1, 0.01F, 10).setPotionEffect(new PotionEffect(MobEffects.NAUSEA, 1000, 0), 0.2F));
-    public static final DeferredItem<AABlockItem.AASeedItem> FLAX_SEEDS = ITEMS.register("flax_seeds", () -> new AABlockItem.AASeedItem(ActuallyBlocks.FLAX.get(), ActuallyItems.defaultProps())); //() -> new ItemSeed("seedFlax", ActuallyBlocks.FLAX, Items.STRING, 0));
+    public static final DeferredItem<AABlockItem.AASeedItem> RICE_SEEDS = ITEMS.registerItem("rice_seeds", props -> new AABlockItem.AASeedItem(ActuallyBlocks.RICE.get(), props)); //() -> new ItemSeed("seedRice", ActuallyBlocks.RICE.get(), FOOD.get(), TheFoods.RICE.ordinal()));
+    public static final DeferredItem<AABlockItem.AASeedItem> CANOLA_SEEDS = ITEMS.registerItem("canola_seeds", props -> new AABlockItem.AASeedItem(ActuallyBlocks.CANOLA.get(), props)); //() -> new ItemFoodSeed("seedCanola", ActuallyBlocks.CANOLA, itemMisc, 0, 1, 0.01F, 10).setPotionEffect(new PotionEffect(MobEffects.NAUSEA, 1000, 0), 0.2F));
+    public static final DeferredItem<AABlockItem.AASeedItem> FLAX_SEEDS = ITEMS.registerItem("flax_seeds", props -> new AABlockItem.AASeedItem(ActuallyBlocks.FLAX.get(), props)); //() -> new ItemSeed("seedFlax", ActuallyBlocks.FLAX, Items.STRING, 0));
 
     // TOOLS & ARMOR
-    public static final DeferredItem<AllInOneTool> WOODEN_AIOT = ITEMS.register("wooden_aiot", () -> new AllInOneTool(Tiers.WOOD));
-    public static final DeferredItem<AllInOneTool> STONE_AIOT = ITEMS.register("stone_aiot", () -> new AllInOneTool(Tiers.STONE));
-    public static final DeferredItem<AllInOneTool> IRON_AIOT = ITEMS.register("iron_aiot", () -> new AllInOneTool(Tiers.IRON));
-    public static final DeferredItem<AllInOneTool> GOLD_AIOT = ITEMS.register("gold_aiot", () -> new AllInOneTool(Tiers.GOLD));
-    public static final DeferredItem<AllInOneTool> DIAMOND_AIOT = ITEMS.register("diamond_aiot", () -> new AllInOneTool(Tiers.DIAMOND));
-    public static final DeferredItem<AllInOneTool> NETHERITE_AIOT = ITEMS.register("netherite_aiot", () -> new AllInOneTool(Tiers.NETHERITE));
+    public static final DeferredItem<AllInOneTool> WOODEN_AIOT = ITEMS.registerItem("wooden_aiot", props -> new AllInOneTool(props, ToolMaterial.WOOD));
+    public static final DeferredItem<AllInOneTool> STONE_AIOT = ITEMS.registerItem("stone_aiot", props -> new AllInOneTool(props, ToolMaterial.STONE));
+    public static final DeferredItem<AllInOneTool> IRON_AIOT = ITEMS.registerItem("iron_aiot", props -> new AllInOneTool(props, ToolMaterial.IRON));
+    public static final DeferredItem<AllInOneTool> GOLD_AIOT = ITEMS.registerItem("gold_aiot", props -> new AllInOneTool(props, ToolMaterial.GOLD));
+    public static final DeferredItem<AllInOneTool> DIAMOND_AIOT = ITEMS.registerItem("diamond_aiot", props -> new AllInOneTool(props, ToolMaterial.DIAMOND));
+    public static final DeferredItem<AllInOneTool> NETHERITE_AIOT = ITEMS.registerItem("netherite_aiot", props -> new AllInOneTool(props, ToolMaterial.NETHERITE));
 
     // Banner Pattern
-    public static final DeferredItem<BannerPatternItem> DRILL_PATTERN = ITEMS.register("drill_pattern", () -> new BannerPatternItem(ActuallyTags.BannerPatterns.PATTERN_DRILL, defaultNonStacking()));
-    public static final DeferredItem<BannerPatternItem> LEAF_BLO_PATTERN = ITEMS.register("leaf_blo_pattern", () -> new BannerPatternItem(ActuallyTags.BannerPatterns.PATTERN_LEAF_BLO, defaultNonStacking()));
-    public static final DeferredItem<BannerPatternItem> PHAN_CON_PATTERN = ITEMS.register("phan_con_pattern", () -> new BannerPatternItem(ActuallyTags.BannerPatterns.PATTERN_PHAN_CON, defaultNonStacking()));
-    public static final DeferredItem<BannerPatternItem> BOOK_PATTERN = ITEMS.register("book_pattern", () -> new BannerPatternItem(ActuallyTags.BannerPatterns.PATTERN_BOOK, defaultNonStacking()));
+    public static final DeferredItem<Item> DRILL_PATTERN = ITEMS.registerItem("drill_pattern", props -> new Item(props.stacksTo(1).delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, context -> context.getOrThrow(ActuallyTags.BannerPatterns.PATTERN_DRILL))));
+    public static final DeferredItem<Item> LEAF_BLO_PATTERN = ITEMS.registerItem("leaf_blo_pattern", props -> new Item(props.stacksTo(1).delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, context -> context.getOrThrow(ActuallyTags.BannerPatterns.PATTERN_LEAF_BLO))));
+    public static final DeferredItem<Item> PHAN_CON_PATTERN = ITEMS.registerItem("phan_con_pattern", props -> new Item(props.stacksTo(1).delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, context -> context.getOrThrow(ActuallyTags.BannerPatterns.PATTERN_PHAN_CON))));
+    public static final DeferredItem<Item> BOOK_PATTERN = ITEMS.registerItem("book_pattern", props -> new Item(props.stacksTo(1).delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, context -> context.getOrThrow(ActuallyTags.BannerPatterns.PATTERN_BOOK))));
 
     public static final Set<DeferredItem<? extends Item>> SIMPLE_ITEMS = ImmutableSet.of(
         // Crystals

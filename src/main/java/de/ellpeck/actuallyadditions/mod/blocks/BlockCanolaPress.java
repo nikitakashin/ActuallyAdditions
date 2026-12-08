@@ -32,8 +32,8 @@ import org.jspecify.annotations.Nullable;
 
 public class BlockCanolaPress extends BlockContainerBase {
 
-    public BlockCanolaPress() {
-        super(ActuallyBlocks.defaultPickProps());
+    public BlockCanolaPress(Properties properties) {
+        super(properties);
     }
 
     //    @Override

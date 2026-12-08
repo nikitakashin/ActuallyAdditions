@@ -16,7 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -25,14 +25,14 @@ import net.minecraft.world.phys.Vec3;
 
 public class ItemTeleportStaff extends ItemEnergy {
 
-    public ItemTeleportStaff() {
-        super(250000, 1000);
+    public ItemTeleportStaff(Properties properties) {
+        super(properties.stacksTo(1), 250000, 1000);
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
+    public InteractionResult use(Level world, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             HitResult rayTraceResult = player.pick(100,1F,false);
             if (rayTraceResult.getType() == HitResult.Type.BLOCK || rayTraceResult.getType() == HitResult.Type.MISS) {
                 Vec3 location = rayTraceResult.getLocation();
@@ -49,13 +49,13 @@ public class ItemTeleportStaff extends ItemEnergy {
                     world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
                     if (!player.isCreative()) {
                         this.extractEnergy(stack, use, false);
-                        player.getCooldowns().addCooldown(this, 50);
+                        player.getCooldowns().addCooldown(stack, 50);
                     }
-                    return InteractionResultHolder.success(stack);
+                    return InteractionResult.SUCCESS;
                 }
             }
         }
         player.swing(hand);
-        return InteractionResultHolder.fail(stack);
+        return InteractionResult.FAIL;
     }
 }

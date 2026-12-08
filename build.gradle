@@ -19,8 +19,19 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
+def includeDatagen = providers.gradleProperty('includeDatagen').map { it.toBoolean() }.getOrElse(false)
+
+sourceSets {
+    datagen {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
 neoForge {
     version = project.neo_version
+
+    addModdingDependenciesTo sourceSets.datagen
 
     runs {
         client {
@@ -49,8 +60,9 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', "actuallyadditions"
         }
 
-        data {
+        if (includeDatagen) data {
             clientData()
+            sourceSet = sourceSets.datagen
             programArguments.addAll '--mod', "actuallyadditions", '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
 
@@ -67,6 +79,7 @@ neoForge {
     mods {
         "actuallyadditions" {
             sourceSet(sourceSets.main)
+            if (includeDatagen) sourceSet(sourceSets.datagen)
         }
     }
 }
@@ -75,6 +88,9 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    datagenCompileOnly.extendsFrom compileOnly
+    datagenImplementation.extendsFrom implementation
+    datagenRuntimeOnly.extendsFrom localRuntime
 }
 
 repositories {
@@ -102,21 +118,15 @@ dependencies {
 
     localRuntime "mezz.jei:jei-${jei_minecraft}-neoforge:${jei_version}"
 
-    compileOnly "vazkii.patchouli:Patchouli:${patchouli_version}"
-    localRuntime "vazkii.patchouli:Patchouli:${patchouli_version}"
-    compileOnly "xyz.brassgoggledcoders:PatchouliProvider:${patchouli_provider_version}"
-    localRuntime "xyz.brassgoggledcoders:PatchouliProvider:${patchouli_provider_version}"
+    compileOnly "vazkii.patchouli:patchouli-neoforge:${patchouli_version}"
+    localRuntime "vazkii.patchouli:patchouli-neoforge:${patchouli_version}"
 
-    localRuntime "curse.maven:jade-324717:5803666"
-    localRuntime "curse.maven:mekanism-268560:5680395"
-
-    // Immersive Engineering, mainly for compat datagen
-    localRuntime "curse.maven:ie-231951:5828000"
-    compileOnly "curse.maven:ie-231951:5828000"
-    localRuntime "blusunrize.immersiveengineering:ImmersiveEngineering:1.21.1-${ie_version}:datagen"
-    compileOnly "blusunrize.immersiveengineering:ImmersiveEngineering:1.21.1-${ie_version}:datagen"
-    localRuntime "blusunrize.immersiveengineering:ImmersiveEngineering:1.21.1-${ie_version}:api"
-    compileOnly "blusunrize.immersiveengineering:ImmersiveEngineering:1.21.1-${ie_version}:api"
+    if (includeDatagen) {
+        datagenCompileOnly "xyz.brassgoggledcoders:PatchouliProvider:${patchouli_provider_version}"
+        datagenCompileOnly "curse.maven:ie-231951:5828000"
+        datagenCompileOnly "blusunrize.immersiveengineering:ImmersiveEngineering:1.21.1-${ie_version}:datagen"
+        datagenCompileOnly "blusunrize.immersiveengineering:ImmersiveEngineering:1.21.1-${ie_version}:api"
+    }
 
     implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}"
 }

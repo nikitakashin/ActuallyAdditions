@@ -17,6 +17,11 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.world.level.levelgen.placement.RarityFilter;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
+import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter;
+import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
+import net.minecraft.world.level.material.Fluids;
 import java.util.List;
 
 public class ActuallyPlacedFeatures {
@@ -32,48 +37,23 @@ public class ActuallyPlacedFeatures {
 		PlacementUtils.register(context, PLACED_ORE_BLACK_QUARTZ, holdergetter.getOrThrow(ActuallyConfiguredFeatures.ORE_BLACK_QUARTZ),
 				commonOrePlacement(8, HeightRangePlacement.triangle(VerticalAnchor.absolute(-25), VerticalAnchor.absolute(45))));
 
-		PlacementUtils.register(
-				context,
-				CANOLA_PATCH,
-				holdergetter.getOrThrow(ActuallyConfiguredFeatures.CANOLA_PATCH),
-				RarityFilter.onAverageOnceEvery(8),
-				NoiseThresholdCountPlacement.of(-0.8, 5, 10),
-				InSquarePlacement.spread(),
-				PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
-				BiomeFilter.biome()
-		);
-		PlacementUtils.register(
-				context,
-				FLAX_PATCH,
-				holdergetter.getOrThrow(ActuallyConfiguredFeatures.FLAX_PATCH),
-				RarityFilter.onAverageOnceEvery(8),
-				NoiseThresholdCountPlacement.of(-0.8, 5, 10),
-				InSquarePlacement.spread(),
-				PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
-				BiomeFilter.biome()
-		);
-		PlacementUtils.register(
-				context,
-				COFFEE_PATCH,
-				holdergetter.getOrThrow(ActuallyConfiguredFeatures.COFFEE_PATCH),
-				RarityFilter.onAverageOnceEvery(8),
-				NoiseThresholdCountPlacement.of(-0.8, 5, 10),
-				InSquarePlacement.spread(),
-				PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
-				BiomeFilter.biome()
-		);
+        BlockPredicate air = BlockPredicate.matchesBlocks(net.minecraft.world.level.block.Blocks.AIR);
+        BlockPredicate rice = BlockPredicate.allOf(air, BlockPredicate.anyOf(
+                BlockPredicate.matchesFluids(new BlockPos(1,-1,0), Fluids.WATER, Fluids.FLOWING_WATER),
+                BlockPredicate.matchesFluids(new BlockPos(-1,-1,0), Fluids.WATER, Fluids.FLOWING_WATER),
+                BlockPredicate.matchesFluids(new BlockPos(0,-1,1), Fluids.WATER, Fluids.FLOWING_WATER),
+                BlockPredicate.matchesFluids(new BlockPos(0,-1,-1), Fluids.WATER, Fluids.FLOWING_WATER)));
+        PlacementUtils.register(context, CANOLA_PATCH, holdergetter.getOrThrow(ActuallyConfiguredFeatures.CANOLA_PATCH), cropPlacement(8, 10, 7, 3, air));
+        PlacementUtils.register(context, FLAX_PATCH, holdergetter.getOrThrow(ActuallyConfiguredFeatures.FLAX_PATCH), cropPlacement(8, 8, 7, 3, air));
+        PlacementUtils.register(context, COFFEE_PATCH, holdergetter.getOrThrow(ActuallyConfiguredFeatures.COFFEE_PATCH), cropPlacement(8, 6, 7, 3, air));
+        PlacementUtils.register(context, RICE_PATCH, holdergetter.getOrThrow(ActuallyConfiguredFeatures.RICE_PATCH), cropPlacement(4, 20, 8, 0, rice));
+    }
 
-		PlacementUtils.register(
-				context,
-				RICE_PATCH,
-				holdergetter.getOrThrow(ActuallyConfiguredFeatures.RICE_PATCH),
-				RarityFilter.onAverageOnceEvery(4),
-				NoiseThresholdCountPlacement.of(-0.8, 5, 10),
-				InSquarePlacement.spread(),
-				PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
-				BiomeFilter.biome()
-		);
-	}
+    private static List<PlacementModifier> cropPlacement(int rarity, int tries, int horizontal, int vertical, BlockPredicate predicate) {
+        return List.of(RarityFilter.onAverageOnceEvery(rarity), NoiseThresholdCountPlacement.of(-0.8, 5, 10),
+                InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP_WORLD_SURFACE, BiomeFilter.biome(),
+                CountPlacement.of(tries), RandomOffsetPlacement.ofTriangle(horizontal, vertical), BlockPredicateFilter.forPredicate(predicate));
+    }
 
 	private static List<PlacementModifier> orePlacement(PlacementModifier modifier, PlacementModifier modifier1) {
 		return List.of(modifier, InSquarePlacement.spread(), modifier1, BiomeFilter.biome());

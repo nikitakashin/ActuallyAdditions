@@ -49,7 +49,7 @@ public class ContainerDrill extends AbstractContainerMenu {
                 public boolean mayPlace(ItemStack stack) {
                     if (stack.getItem() instanceof ItemDrillUpgrade upgrade) {
                         if (this.hasItemInOtherSlots(stack)) {
-                            inventory.player.displayClientMessage(Component.translatable("tooltip.actuallyadditions.drill.already_installed").withStyle(ChatFormatting.RED), true);
+                            inventory.player.sendOverlayMessage(Component.translatable("tooltip.actuallyadditions.drill.already_installed").withStyle(ChatFormatting.RED));
                             return false;
                         }
 
@@ -62,7 +62,7 @@ public class ContainerDrill extends AbstractContainerMenu {
                             default -> true;
                         };
                         if (!mayPlace) {
-                            inventory.player.displayClientMessage(Component.translatable("tooltip.actuallyadditions.drill.missing_tier").withStyle(ChatFormatting.RED), true);
+                            inventory.player.sendOverlayMessage(Component.translatable("tooltip.actuallyadditions.drill.missing_tier").withStyle(ChatFormatting.RED));
                         }
                         return mayPlace;
                     }
@@ -86,7 +86,7 @@ public class ContainerDrill extends AbstractContainerMenu {
                             default -> true;
                         };
                         if (!mayPickup) {
-                            player.displayClientMessage(Component.translatable("tooltip.actuallyadditions.drill.remove_highest").withStyle(ChatFormatting.YELLOW), true);
+                            player.sendOverlayMessage(Component.translatable("tooltip.actuallyadditions.drill.remove_highest").withStyle(ChatFormatting.YELLOW));
                         }
 
                         return mayPickup;
@@ -102,16 +102,16 @@ public class ContainerDrill extends AbstractContainerMenu {
             }
         }
         for (int i = 0; i < 9; i++) {
-            if (i == inventory.selected) {
+            if (i == inventory.getSelectedSlot()) {
                 this.addSlot(new SlotImmovable(inventory, i, 8 + i * 18, 116));
             } else {
                 this.addSlot(new Slot(inventory, i, 8 + i * 18, 116));
             }
         }
 
-        ItemStack stack = inventory.getSelected();
+        ItemStack stack = inventory.getSelectedItem();
         if (!stack.isEmpty() && stack.getItem() instanceof DrillItem) {
-            DrillItem.loadSlotsFromNBT(this.drillInventory, inventory.getSelected());
+            DrillItem.loadSlotsFromNBT(this.drillInventory, inventory.getSelectedItem());
         }
     }
 
@@ -168,7 +168,7 @@ public class ContainerDrill extends AbstractContainerMenu {
 
     @Override
     public void clicked(int slotId, int dragType, @NonNull ContainerInput clickTypeIn, @NonNull Player player) {
-        if (clickTypeIn == ContainerInput.SWAP && dragType == this.inventory.selected) {
+        if (clickTypeIn == ContainerInput.SWAP && dragType == this.inventory.getSelectedSlot()) {
             return; //TODO: Check if this is correct, used to return ItemStack.EMPTY
         } else {
             super.clicked(slotId, dragType, clickTypeIn, player);
@@ -177,9 +177,9 @@ public class ContainerDrill extends AbstractContainerMenu {
 
     @Override
     public void removed(@NonNull Player player) {
-        ItemStack stack = this.inventory.getSelected();
+        ItemStack stack = this.inventory.getSelectedItem();
         if (!stack.isEmpty() && stack.getItem() instanceof DrillItem) {
-            DrillItem.writeSlotsToNBT(this.drillInventory, this.inventory.getSelected());
+            DrillItem.writeSlotsToNBT(this.drillInventory, this.inventory.getSelectedItem());
         }
         super.removed(player);
     }

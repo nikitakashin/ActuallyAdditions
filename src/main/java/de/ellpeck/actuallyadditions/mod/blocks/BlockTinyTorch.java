@@ -36,8 +36,8 @@ import org.jetbrains.annotations.Nullable;
 public class BlockTinyTorch extends BlockBase {
     public static final EnumProperty<Direction> FACING = EnumProperty.create("facing", Direction.class, direction -> direction != Direction.DOWN);
 
-    public BlockTinyTorch() {
-        super(Properties.of().pushReaction(PushReaction.DESTROY).sound(SoundType.WOOD).strength(0.0F, 0.8F).noCollission());
+    public BlockTinyTorch(Properties properties) {
+        super(properties.pushReaction(PushReaction.DESTROY).sound(SoundType.WOOD).strength(0.0F, 0.8F).noCollision());
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP));
     }
 
@@ -63,11 +63,10 @@ public class BlockTinyTorch extends BlockBase {
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
-                                  LevelAccessor levelAccessor, BlockPos pos, BlockPos neighborPos) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, net.minecraft.util.RandomSource random) {
         return !this.canSurvive(state, levelAccessor, pos)
                 ? Blocks.AIR.defaultBlockState()
-                : super.updateShape(state, direction, neighborState, levelAccessor, pos, neighborPos);
+                : super.updateShape(state, levelAccessor, ticks, pos, direction, neighborPos, neighborState, random);
     }
 
     @Override

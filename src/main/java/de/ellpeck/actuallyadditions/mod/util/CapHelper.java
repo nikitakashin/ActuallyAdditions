@@ -1,5 +1,6 @@
 package de.ellpeck.actuallyadditions.mod.util;
 
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
@@ -21,7 +22,7 @@ public class CapHelper {
         if (blockState.hasBlockEntity()) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity != null) {
-                return Optional.ofNullable(level.getCapability(Capabilities.ItemHandler.BLOCK, pos, level.getBlockState(pos), blockEntity, side));
+                return Optional.ofNullable(level.getCapability(Capabilities.Item.BLOCK, pos, blockState, blockEntity, side)).map(IItemHandler::of);
             }
         }
         return Optional.empty();
@@ -29,11 +30,11 @@ public class CapHelper {
 
     @NonNull
     public static Optional<IItemHandler> getItemHandler(ItemStack stack) {
-        return Optional.ofNullable(stack.getCapability(Capabilities.ItemHandler.ITEM));
+        return stack.isEmpty() ? Optional.empty() : Optional.ofNullable(ItemAccess.forStack(stack).getCapability(Capabilities.Item.ITEM)).map(IItemHandler::of);
     }
 
     @NonNull
     public static Optional<IEnergyStorage> getEnergyStorage(@NonNull ItemStack stack) {
-        return Optional.ofNullable(stack.getCapability(Capabilities.EnergyStorage.ITEM));
+        return stack.isEmpty() ? Optional.empty() : Optional.ofNullable(ItemAccess.forStack(stack).getCapability(Capabilities.Energy.ITEM)).map(IEnergyStorage::of);
     }
 }

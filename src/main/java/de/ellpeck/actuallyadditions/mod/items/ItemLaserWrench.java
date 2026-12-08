@@ -30,8 +30,8 @@ import java.util.function.Consumer;
 
 public class ItemLaserWrench extends ItemBase {
 
-    public ItemLaserWrench() {
-        super(ActuallyItems.defaultNonStacking());
+    public ItemLaserWrench(Properties properties) {
+        super(properties.stacksTo(1));
     }
 
     @Override
@@ -43,11 +43,11 @@ public class ItemLaserWrench extends ItemBase {
         ItemStack stack = context.getItemInHand();
         BlockEntity tile = world.getBlockEntity(pos);
         if (tile instanceof TileEntityLaserRelay relay) {
-            if (!world.isClientSide) {
+            if (!world.isClientSide()) {
                 if (ItemPhantomConnector.getStoredPosition(stack) == null) {
                     ItemPhantomConnector.storeConnection(stack, pos.getX(), pos.getY(), pos.getZ(), world);
                     if (player != null)
-                        player.displayClientMessage(Component.translatable("tooltip.actuallyadditions.laser.stored.desc"), true);
+                        player.sendOverlayMessage(Component.translatable("tooltip.actuallyadditions.laser.stored.desc"));
                 } else {
                     BlockPos savedPos = ItemPhantomConnector.getStoredPosition(stack);
                     if (savedPos != null) {
@@ -64,14 +64,14 @@ public class ItemLaserWrench extends ItemBase {
                                 relay.sendUpdate();
 
                                 if (player != null)
-                                    player.displayClientMessage(Component.translatable("tooltip.actuallyadditions.laser.connected.desc"), true);
+                                    player.sendOverlayMessage(Component.translatable("tooltip.actuallyadditions.laser.connected.desc"));
 
                                 return InteractionResult.SUCCESS;
                             }
                         }
 
                         if (player != null)
-                            player.displayClientMessage(Component.translatable("tooltip.actuallyadditions.laser.cantConnect.desc"), false);
+                            player.sendSystemMessage(Component.translatable("tooltip.actuallyadditions.laser.cantConnect.desc"));
                         ItemPhantomConnector.clearStorage(stack, ActuallyComponents.POSITION.get(), ActuallyComponents.LEVEL.get());
                     }
                 }

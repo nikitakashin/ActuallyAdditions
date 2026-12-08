@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.ResourceHandler;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.blocks.BlockPhantom;
 import net.minecraft.core.BlockPos;
@@ -45,7 +47,7 @@ public class TileEntityPhantomLiquiface extends TileEntityPhantomface implements
             BlockEntity tile = this.level.getBlockEntity(this.getBoundPosition());
             if (tile != null && !(tile instanceof TileEntityLaserRelayFluids)) {
                 for (Direction facing : Direction.values()) {
-                    if (this.level.getCapability(Capabilities.FluidHandler.BLOCK, this.getBoundPosition(), facing) != null) {
+                    if (this.level.getCapability(Capabilities.Fluid.BLOCK, this.getBoundPosition(), facing) != null) {
                         return true;
                     }
                 }
@@ -55,11 +57,11 @@ public class TileEntityPhantomLiquiface extends TileEntityPhantomface implements
     }
 
     @Override
-    public IFluidHandler getFluidHandler(Direction facing) {
+    public ResourceHandler<FluidResource> getFluidResourceHandler(Direction facing) {
         if (this.isBoundThingInRange()) {
             BlockEntity tile = this.level.getBlockEntity(this.getBoundPosition());
             if (tile != null) {
-                return this.level.getCapability(Capabilities.FluidHandler.BLOCK, this.getBoundPosition(), facing);
+                return this.level.getCapability(Capabilities.Fluid.BLOCK, this.getBoundPosition(), facing);
             }
         }
         return null;

@@ -13,9 +13,11 @@ package de.ellpeck.actuallyadditions.mod.entity;
 import de.ellpeck.actuallyadditions.mod.config.CommonConfig;
 import de.ellpeck.actuallyadditions.mod.misc.apiimpl.farmer.DefaultFarmerBehavior;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
@@ -23,7 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.BushBlock;
-import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.GrassBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -43,7 +45,7 @@ public class EntityWorm extends Entity {
 
     public static boolean canWormify(Level world, BlockPos pos, BlockState state) {
         Block block = state.getBlock();
-        boolean rightBlock = block instanceof FarmBlock || block == Blocks.DIRT || block instanceof GrassBlock;
+        boolean rightBlock = block instanceof FarmlandBlock || block == Blocks.DIRT || block instanceof GrassBlock;
         if (rightBlock) {
             BlockPos posUp = pos.above();
             BlockState stateUp = world.getBlockState(posUp);
@@ -74,7 +76,7 @@ public class EntityWorm extends Entity {
     public void setPos(double pX, double pY, double pZ) {
         super.setPos(pX, pY, pZ);
 
-        if (this.level().isClientSide)
+        if (this.level().isClientSide())
             return;
 
         if (waterTicket != null)
@@ -87,7 +89,7 @@ public class EntityWorm extends Entity {
 
     @Override
     public void tick() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.timer++;
 
             if (this.timer % 50 == 0) {
@@ -99,21 +101,21 @@ public class EntityWorm extends Entity {
                         boolean isMiddlePose = x == 0 && z == 0;
 
                         if (canWormify(this.level(), pos, state)) {
-                            boolean isFarmland = block instanceof FarmBlock;
+                            boolean isFarmland = block instanceof FarmlandBlock;
                             if (!isFarmland) {
-                                if (isMiddlePose || this.level().random.nextFloat() >= 0.45F) {
+                                if (isMiddlePose || this.level().getRandom().nextFloat() >= 0.45F) {
                                     DefaultFarmerBehavior.useHoeAt(this.level(), pos);
                                 }
                             }
 
-                            if (isFarmland && this.level().random.nextFloat() >= 0.95F) {
+                            if (isFarmland && this.level().getRandom().nextFloat() >= 0.95F) {
                                 BlockPos plant = pos.above();
                                 if (!this.level().isEmptyBlock(plant)) {
                                     BlockState plantState = this.level().getBlockState(plant);
                                     Block plantBlock = plantState.getBlock();
 
                                     if ((plantBlock instanceof BonemealableBlock /*|| plantBlock instanceof IPlantable*/) && !(plantBlock instanceof GrassBlock)) {
-                                        plantState.randomTick((ServerLevel) this.level(), plant, this.level().random);
+                                        plantState.randomTick((ServerLevel) this.level(), plant, this.level().getRandom());
 
                                         BlockState newState = this.level().getBlockState(plant);
                                         if (newState != plantState) {
@@ -142,12 +144,17 @@ public class EntityWorm extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-        this.timer = compound.getInt("Timer");
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        return false;
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void readAdditionalSaveData(ValueInput compound) {
+        this.timer = compound.getIntOr("Timer", 0);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput compound) {
         compound.putInt("Timer", this.timer);
     }
 }

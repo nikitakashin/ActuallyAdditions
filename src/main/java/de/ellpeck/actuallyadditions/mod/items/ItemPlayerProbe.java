@@ -10,6 +10,9 @@
 
 package de.ellpeck.actuallyadditions.mod.items;
 
+import org.jspecify.annotations.Nullable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EquipmentSlot;
 import de.ellpeck.actuallyadditions.mod.components.ActuallyComponents;
 import de.ellpeck.actuallyadditions.mod.items.base.ItemBase;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityPlayerInterface;
@@ -32,27 +35,27 @@ import java.util.function.Consumer;
 
 public class ItemPlayerProbe extends ItemBase {
 
-    public ItemPlayerProbe() {
-        super(ActuallyItems.defaultProps().stacksTo(1));
+    public ItemPlayerProbe(Properties properties) {
+        super(properties.stacksTo(1));
     }
 
     // TODO: [port] might be the wrong event
     @Override
-    public void inventoryTick(@NonNull ItemStack stack, Level world, @NonNull Entity entity, int itemSlot, boolean isSelected) {
-        if (!world.isClientSide) {
+    public void inventoryTick(@NonNull ItemStack stack, ServerLevel world, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!world.isClientSide()) {
             UUID uuid = stack.get(ActuallyComponents.UUID);
             if (uuid != null) {
                 Player player = world.getPlayerByUUID(uuid);
                 if (player != null) {
                     if (player.isShiftKeyDown()) {
                         ItemPhantomConnector.clearStorage(stack, ActuallyComponents.UUID.get(), ActuallyComponents.NAME.get());
-                        ((Player) entity).displayClientMessage(Component.translatable("tooltip.actuallyadditions.playerProbe.disconnect.1"), false);
-                        player.displayClientMessage(Component.translatable("tooltip.actuallyadditions.playerProbe.notice"), false);
+                        ((Player) entity).sendSystemMessage(Component.translatable("tooltip.actuallyadditions.playerProbe.disconnect.1"));
+                        player.sendSystemMessage(Component.translatable("tooltip.actuallyadditions.playerProbe.notice"));
                         //TheAchievements.GET_UNPROBED.get(player);
                     }
                 } else {
                     ItemPhantomConnector.clearStorage(stack, ActuallyComponents.UUID.get(), ActuallyComponents.NAME.get());
-                    ((Player) entity).displayClientMessage(Component.translatable("tooltip.actuallyadditions.playerProbe.disconnect.2"), false);
+                    ((Player) entity).sendSystemMessage(Component.translatable("tooltip.actuallyadditions.playerProbe.disconnect.2"));
                 }
             }
         }
@@ -72,7 +75,7 @@ public class ItemPlayerProbe extends ItemBase {
             UUID uuid = stack.get(ActuallyComponents.UUID);
             String name = stack.get(ActuallyComponents.NAME);
             if (uuid != null) {
-                if (!context.getLevel().isClientSide) {
+                if (!context.getLevel().isClientSide()) {
                     face.connectedPlayer = uuid;
                     face.playerName = name;
                     face.setChanged();
@@ -89,7 +92,7 @@ public class ItemPlayerProbe extends ItemBase {
     @NonNull
     @Override
     public InteractionResult interactLivingEntity(@NonNull ItemStack aStack, Player player, @NonNull LivingEntity entity, @NonNull InteractionHand hand) {
-        if (!player.level().isClientSide) {
+        if (!player.level().isClientSide()) {
             ItemStack stack = player.getMainHandItem();
             if (!stack.isEmpty() && stack.getItem() == this) {
                 if (entity instanceof Player playerHit) {

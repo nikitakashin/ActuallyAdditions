@@ -88,8 +88,8 @@ public class TileEntityHeatCollector extends TileEntityBase implements ISharingE
                     if (tile.disappearTime >= 1000) {
                         tile.disappearTime = 0;
 
-                        if (level.random.nextInt(200) == 0) {
-                            int randomSide = blocksAround.get(level.random.nextInt(blocksAround.size()));
+                        if (level.getRandom().nextInt(200) == 0) {
+                            int randomSide = blocksAround.get(level.getRandom().nextInt(blocksAround.size()));
                             level.setBlockAndUpdate(pos.relative(WorldUtil.getDirectionBySidesInOrder(randomSide)), Blocks.AIR.defaultBlockState());
                         }
                     }

@@ -37,8 +37,8 @@ public class BlockPhantom extends BlockContainerBase implements IHudDisplay {
 
     public final Type type;
 
-    public BlockPhantom(Type type) {
-        super(ActuallyBlocks.defaultPickProps(4.5F, 10.0F));
+    public BlockPhantom(Properties properties, Type type) {
+        super(properties);
         this.type = type;
     }
 

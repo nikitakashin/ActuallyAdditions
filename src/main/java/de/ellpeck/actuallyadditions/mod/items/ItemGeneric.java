@@ -14,6 +14,6 @@ import de.ellpeck.actuallyadditions.mod.items.base.ItemBase;
 
 public class ItemGeneric extends ItemBase {
     public ItemGeneric(Properties props) {
-        super(props.durability(0));
+        super(props);
     }
 }

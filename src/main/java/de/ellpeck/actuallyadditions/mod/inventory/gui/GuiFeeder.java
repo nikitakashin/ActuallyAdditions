@@ -10,7 +10,7 @@
 
 package de.ellpeck.actuallyadditions.mod.inventory.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerFeeder;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityFeeder;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
@@ -29,15 +29,13 @@ public class GuiFeeder extends AAScreen<ContainerFeeder> {
     public final TileEntityFeeder tileFeeder;
 
     public GuiFeeder(ContainerFeeder container, Inventory inventory, Component title) {
-        super(container, inventory, title);
+        super(container, inventory, title, 176, 70 + 86);
         this.tileFeeder = container.feeder;
-        this.imageWidth = 176;
-        this.imageHeight = 70 + 86;
     }
 
     @Override
-    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
-        super.render(guiGraphics, x, y, f);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
+        super.extractRenderState(guiGraphics, x, y, f);
         if (x >= this.leftPos + 69 && y >= this.topPos + 30 && x <= this.leftPos + 69 + 10 && y <= this.topPos + 30 + 10) {
             List<Component> array = List.of(
                     Component.literal(this.tileFeeder.currentAnimalAmount + " ").append(Component.translatable("info.actuallyadditions.gui.animals")),
@@ -47,28 +45,27 @@ public class GuiFeeder extends AAScreen<ContainerFeeder> {
                     ? Component.translatable("info.actuallyadditions.gui.tooMany")
                     : Component.translatable("info.actuallyadditions.gui.notEnough")
             );
-            guiGraphics.renderComponentTooltip(this.font, array, x, y);
+            guiGraphics.setComponentTooltipForNextFrame(this.font, array, x, y);
         }
     }
 
     @Override
-    public void renderBg(GuiGraphicsExtractor guiGraphics, float f, int x, int y) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-        guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 70, 0, 0, 176, 86);
-        guiGraphics.blit(RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 70);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
+        super.extractBackground(guiGraphics, x, y, f);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 70, 0, 0, 176, 86, 256, 256);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 70, 256, 256);
 
         if (this.tileFeeder.currentTimer > 0) {
             int i = this.tileFeeder.getCurrentTimerToScale(20);
-            guiGraphics.blit(RES_LOC, this.leftPos + 85, this.topPos + 42 - i, 181, 19 + 19 - i, 6, 20);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RES_LOC, this.leftPos + 85, this.topPos + 42 - i, 181, 19 + 19 - i, 6, 20, 256, 256);
         }
 
         if (this.tileFeeder.currentAnimalAmount >= 2 && this.tileFeeder.currentAnimalAmount < TileEntityFeeder.THRESHOLD) {
-            guiGraphics.blit(RES_LOC, this.leftPos + 70, this.topPos + 31, 192, 16, 8, 8);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RES_LOC, this.leftPos + 70, this.topPos + 31, 192, 16, 8, 8, 256, 256);
         }
 
         if (this.tileFeeder.currentAnimalAmount >= TileEntityFeeder.THRESHOLD) {
-            guiGraphics.blit(RES_LOC, this.leftPos + 70, this.topPos + 31, 192, 24, 8, 8);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RES_LOC, this.leftPos + 70, this.topPos + 31, 192, 24, 8, 8, 256, 256);
         }
     }
 }

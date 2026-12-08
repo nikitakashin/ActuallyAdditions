@@ -11,7 +11,7 @@
 package de.ellpeck.actuallyadditions.mod.items;
 
 import de.ellpeck.actuallyadditions.api.ActuallyTags;
-import de.ellpeck.actuallyadditions.data.LootTableGenerator;
+import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
 import de.ellpeck.actuallyadditions.mod.config.CommonConfig;
 import de.ellpeck.actuallyadditions.mod.entity.EntityWorm;
 import de.ellpeck.actuallyadditions.mod.entity.InitEntities;
@@ -36,8 +36,8 @@ import java.util.List;
 
 public class Worm extends ItemBase {
 
-    public Worm() {
-        super();
+    public Worm(Properties properties) {
+        super(properties);
     }
 
     @Override
@@ -47,7 +47,7 @@ public class Worm extends ItemBase {
         Level level = context.getLevel();
         BlockState state = level.getBlockState(pos);
 
-        if (level.isClientSide || !EntityWorm.canWormify(level, context.getClickedPos(), state))
+        if (level.isClientSide() || !EntityWorm.canWormify(level, context.getClickedPos(), state))
             return super.useOn(context);
 
         List<EntityWorm> worms = level.getEntitiesOfClass(EntityWorm.class, new AABB(pos.getX() - 1, pos.getY(), pos.getZ() - 1, pos.getX() + 2, pos.getY() + 1, pos.getZ() + 2));
@@ -68,7 +68,7 @@ public class Worm extends ItemBase {
         if (event.getItemAbility() == ItemAbilities.HOE_TILL && event.getLevel() instanceof Level level) {
             if (event.getPlayer() instanceof FakePlayer)
                 return;
-            if (level.isClientSide || !CommonConfig.Other.WORMS.get())
+            if (level.isClientSide() || !CommonConfig.Other.WORMS.get())
                 return;
 
             BlockPos pos = event.getContext().getClickedPos();
@@ -77,7 +77,7 @@ public class Worm extends ItemBase {
                 if (state.is(ActuallyTags.Blocks.WORM_CAN_POP)) {
                     float luck = event.getPlayer() != null ? event.getPlayer().getLuck() : 0;
 
-                    List<ItemStack> loot_worm_items = LootTableUtil.getLootFromTable(level, LootTableGenerator.ItemWorm.WORM_DROP.location())
+                    List<ItemStack> loot_worm_items = LootTableUtil.getLootFromTable(level, ActuallyAdditions.modLoc("worm_drop"))
                             .getRandomItems(new LootParams.Builder((ServerLevel) event.getLevel())
                                     .withLuck(luck)
                                     .create(LootContextParamSets.EMPTY));

@@ -28,8 +28,8 @@ import org.jspecify.annotations.Nullable;
 
 public class BlockPlayerInterface extends BlockContainerBase implements IHudDisplay {
     private static final IBlockHud HUD = new PlayerInterfaceHud();
-    public BlockPlayerInterface() {
-        super(ActuallyBlocks.defaultPickProps(4.5F, 10.0F));
+    public BlockPlayerInterface(Properties properties) {
+        super(properties);
     }
 
     @Nullable

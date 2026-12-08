@@ -16,9 +16,7 @@ import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
 import de.ellpeck.actuallyadditions.mod.crafting.EmpowererRecipe;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityEmpowerer;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
-import net.minecraft.Util;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.util.Util;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,12 +28,12 @@ import net.minecraft.world.phys.Vec3;
 
 import org.jspecify.annotations.NonNull;
 
-public class RenderEmpowerer implements BlockEntityRenderer<TileEntityEmpowerer> {
+public class RenderEmpowerer extends MachineRenderer<TileEntityEmpowerer> {
     public RenderEmpowerer(BlockEntityRendererProvider.Context context) {
     }
 
     @Override
-    public void render(TileEntityEmpowerer tile, float partialTicks, @NonNull PoseStack matrices, @NonNull MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
+    protected void extract(TileEntityEmpowerer tile, float partialTicks, @NonNull PoseStack matrices, @NonNull MachineRenderState buffer, int combinedLight, int combinedOverlay) {
         ItemStack stack = tile.inv.getStackInSlot(0);
         if (!stack.isEmpty()) {
             // TODO: [port][refactor] migrate this logic into a single method, most renders use it

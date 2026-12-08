@@ -49,11 +49,11 @@ import de.ellpeck.actuallyadditions.mod.inventory.gui.GuiXPSolidifier;
 import de.ellpeck.actuallyadditions.mod.inventory.gui.ItemTagScreen;
 import de.ellpeck.actuallyadditions.mod.inventory.gui.SackGui;
 import de.ellpeck.actuallyadditions.mod.inventory.gui.VoidSackGui;
-import de.ellpeck.actuallyadditions.mod.items.ActuallyItems;
 import de.ellpeck.actuallyadditions.mod.misc.special.SpecialRenderInit;
 import de.ellpeck.actuallyadditions.mod.network.packet.HotkeyPacket;
 import de.ellpeck.actuallyadditions.mod.particle.ActuallyParticles;
 import de.ellpeck.actuallyadditions.mod.particle.ParticleBeam;
+import de.ellpeck.actuallyadditions.mod.particle.LaserParticleGroup;
 import de.ellpeck.actuallyadditions.mod.particle.ParticleLaserItem;
 import de.ellpeck.actuallyadditions.mod.patchouli.PatchouliPages;
 import net.minecraft.client.KeyMapping;
@@ -61,9 +61,14 @@ import de.ellpeck.actuallyadditions.mod.util.ResourceReloader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.resources.model.sprite.Material;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.world.phys.BlockHitResult;
@@ -73,10 +78,11 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class ActuallyAdditionsClient {
-    private static final KeyMapping OPEN_CRAFTING_KEY = new KeyMapping("key.actualladditions.crafting_stick_open.desc", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, -1, "key.actuallyadditions.category");
+    private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(ActuallyAdditions.modLoc("general"));
+    private static final KeyMapping OPEN_CRAFTING_KEY = new KeyMapping("key.actualladditions.crafting_stick_open.desc", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, -1, CATEGORY);
 
     private static void updateRemoteRecipes(RecipeMap recipes) {
         if (!Minecraft.getInstance().hasSingleplayerServer()) {
@@ -87,8 +93,26 @@ public class ActuallyAdditionsClient {
     public static void init(IEventBus modBus) {
         NeoForge.EVENT_BUS.addListener(ActuallyAdditionsClient::onClientTick);
         NeoForge.EVENT_BUS.addListener((RecipesReceivedEvent event) -> updateRemoteRecipes(event.getRecipeMap()));
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> updateRemoteRecipes(RecipeMap.EMPTY));
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
+            // Starting an integrated server also posts LoggingOut, with no connection.
+            // Its recipes have already loaded by then and are shared with this client.
+            var connection = event.getConnection();
+            if (connection != null && !connection.isMemoryConnection()) {
+                ResourceReloader.update(RecipeMap.EMPTY);
+            }
+        });
         modBus.addListener(ActuallyAdditionsClient::registerKeyBinding);
+        modBus.addListener(SpecialRenderInit::registerModifiers);
+        modBus.addListener(de.ellpeck.actuallyadditions.mod.network.PacketHandler::registerClient);
+        modBus.addListener((RegisterConditionalItemModelPropertyEvent event) -> event.register(ActuallyAdditions.modLoc("snail"), SnailProperty.CODEC));
+        modBus.addListener((RegisterFluidModelsEvent event) -> {
+            for (var fluid : InitFluids.ALL) {
+                var model = new FluidModel.Unbaked(new Material(fluid.getStillTexture(), true),
+                        new Material(fluid.getFlowingTexture(), true), null, null, null);
+                event.register(model, fluid.get(), fluid.getFlowing());
+            }
+        });
+        modBus.addListener((RegisterParticleGroupsEvent event) -> event.register(LaserParticleGroup.TYPE, LaserParticleGroup::new));
     }
 
     public static void setupMenus(RegisterMenuScreensEvent evt) {
@@ -126,29 +150,18 @@ public class ActuallyAdditionsClient {
         NeoForge.EVENT_BUS.register(new ClientEvents());
         NeoForge.EVENT_BUS.register(new SpecialRenderInit());
 
-        event.enqueueWork(() ->
-                ItemProperties.register(ActuallyItems.WORM.get(), ActuallyAdditions.modLoc("snail"),
-                        (stack, level, entity, tintIndex) -> "snail mail".equalsIgnoreCase(stack.getHoverName().getString()) ? 1F : 0F));
-
-        setupRenderLayers();
-
-
         if (ModList.get().isLoaded("patchouli")) {
             PatchouliPages.init();
         }
     }
 
-    private static void setupRenderLayers() {
-        ItemBlockRenderTypes.setRenderLayer(InitFluids.CANOLA_OIL.get(), RenderType.translucent());
-        ItemBlockRenderTypes.setRenderLayer(InitFluids.CANOLA_OIL.getFlowing(), RenderType.translucent());
-        ItemBlockRenderTypes.setRenderLayer(InitFluids.REFINED_CANOLA_OIL.get(), RenderType.translucent());
-        ItemBlockRenderTypes.setRenderLayer(InitFluids.REFINED_CANOLA_OIL.getFlowing(), RenderType.translucent());
-        ItemBlockRenderTypes.setRenderLayer(InitFluids.CRYSTALLIZED_OIL.get(), RenderType.translucent());
-        ItemBlockRenderTypes.setRenderLayer(InitFluids.CRYSTALLIZED_OIL.getFlowing(), RenderType.translucent());
-        ItemBlockRenderTypes.setRenderLayer(InitFluids.EMPOWERED_OIL.get(), RenderType.translucent());
-        ItemBlockRenderTypes.setRenderLayer(InitFluids.EMPOWERED_OIL.getFlowing(), RenderType.translucent());
+    private record SnailProperty() implements ConditionalItemModelProperty {
+        static final MapCodec<SnailProperty> CODEC = MapCodec.unit(new SnailProperty());
 
-        ItemBlockRenderTypes.setRenderLayer(ActuallyBlocks.GREENHOUSE_GLASS.get(), RenderType.cutout());
+        @Override public boolean get(ItemStack stack, ClientLevel level, LivingEntity owner, int seed, ItemDisplayContext context) {
+            return "snail mail".equalsIgnoreCase(stack.getHoverName().getString());
+        }
+        @Override public MapCodec<SnailProperty> type() { return CODEC; }
     }
 
     public static void setupSpecialRenders(EntityRenderersEvent.RegisterRenderers event) {
@@ -182,11 +195,12 @@ public class ActuallyAdditionsClient {
 
     private static void onClientTick(ClientTickEvent.Post event) {
         if (OPEN_CRAFTING_KEY.consumeClick()) {
-            PacketDistributor.sendToServer(new HotkeyPacket(HotkeyPacket.HotKey.OPEN_CRAFTING_STICK));
+            ClientPacketDistributor.sendToServer(new HotkeyPacket(HotkeyPacket.HotKey.OPEN_CRAFTING_STICK));
         }
     }
 
     private static void registerKeyBinding(final RegisterKeyMappingsEvent event) {
+        event.registerCategory(CATEGORY);
         event.register(OPEN_CRAFTING_KEY);
     }
 }

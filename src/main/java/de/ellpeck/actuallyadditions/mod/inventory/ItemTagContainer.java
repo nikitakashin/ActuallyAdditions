@@ -28,12 +28,12 @@ public class ItemTagContainer extends AbstractContainerMenu implements IButtonRe
 
     @Override
     public boolean stillValid(@NonNull Player pPlayer) {
-        return pPlayer.getInventory().getSelected().getItem() instanceof ItemTag;
+        return pPlayer.getInventory().getSelectedItem().getItem() instanceof ItemTag;
     }
 
     @Override
     public void onButtonPressed(int buttonID, Player player) {
-        ItemStack stack = player.getInventory().getSelected();
+        ItemStack stack = player.getInventory().getSelectedItem();
 	    stack.remove(ActuallyComponents.ITEM_TAG);
     }
 }

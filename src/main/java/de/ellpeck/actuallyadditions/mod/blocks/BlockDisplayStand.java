@@ -36,8 +36,8 @@ import org.jspecify.annotations.Nullable;
 
 public class BlockDisplayStand extends BlockContainerBase {
 
-	public BlockDisplayStand(boolean empowerer) {
-		super(ActuallyBlocks.defaultPickProps().sound(SoundType.METAL));
+	public BlockDisplayStand(Properties properties, boolean empowerer) {
+		super(properties.sound(SoundType.METAL));
 		isEmpowerer = empowerer;
 	}
 

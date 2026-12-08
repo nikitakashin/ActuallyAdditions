@@ -45,20 +45,20 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 import java.util.Locale;
 
 public class CommonEvents {
     @SubscribeEvent
     public void onBlockRightClick(PlayerInteractEvent.RightClickBlock event) { //Workaround, cant sneak right click a block with an item normally.
-        if (event.getLevel().isClientSide)
+        if (event.getLevel().isClientSide())
             return;
         if( (event.getLevel().getBlockState(event.getHitVec().getBlockPos()).getBlock() instanceof BlockLaserRelay) && (event.getItemStack().is(CommonConfig.Other.relayConfigureItem))) {
             event.setUseItem(TriState.FALSE);
@@ -69,7 +69,7 @@ public class CommonEvents {
     }
 
     @SubscribeEvent
-    public void onBlockBreaking(BlockEvent.BreakEvent event) { //Workaround, cant sneak right click a block with an item normally.
+    public void onBlockBreaking(BreakBlockEvent event) { //Workaround, cant sneak right click a block with an item normally.
         final Player player = event.getPlayer();
         final LevelAccessor level = event.getLevel();
         final BlockPos pos = event.getPos();
@@ -90,7 +90,7 @@ public class CommonEvents {
             ItemStack stack = item.getItem();
             if (!stack.isEmpty()) {
                 for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-                    if (i != player.getInventory().selected) {
+                    if (i != player.getInventory().getSelectedSlot()) {
 
                         ItemStack invStack = player.getInventory().getItem(i);
                         if (!invStack.isEmpty() && (invStack.getItem() instanceof Sack) && invStack.getOrDefault(ActuallyComponents.AUTO_INSERT, false)) {
@@ -176,11 +176,11 @@ public class CommonEvents {
     //TODO this isnt how this should be done im pretty sure...
     @SubscribeEvent
     public void onEntityDropEvent(LivingDropsEvent event) {
-        if (event.getEntity().level() != null && !event.getEntity().level().isClientSide && event.getSource().getEntity() instanceof Player) {
+        if (event.getEntity().level() != null && !event.getEntity().level().isClientSide() && event.getSource().getEntity() instanceof Player) {
             //Drop Cobwebs from Spiders
             if (ConfigBoolValues.DO_SPIDER_DROPS.isEnabled() && event.getEntity() instanceof Spider) {
-                if (event.getEntity().level().random.nextInt(20) <= /*event.getLootingLevel() * 2*/ 1) {//TODO: Looting Level is gone from LivingDropsEvent
-                    event.getDrops().add(new ItemEntity(event.getEntity().level(), event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(), new ItemStack(Blocks.COBWEB, event.getEntity().level().random.nextInt(2 + 1/*event.getLootingLevel()*/) + 1)));
+                if (event.getEntity().level().getRandom().nextInt(20) <= /*event.getLootingLevel() * 2*/ 1) {//TODO: Looting Level is gone from LivingDropsEvent
+                    event.getDrops().add(new ItemEntity(event.getEntity().level(), event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(), new ItemStack(Blocks.COBWEB, event.getEntity().level().getRandom().nextInt(2 + 1/*event.getLootingLevel()*/) + 1)));
                 }
             }
         }
@@ -188,7 +188,7 @@ public class CommonEvents {
 
     @SubscribeEvent
     public void onLogInEvent(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!event.getEntity().level().isClientSide && event.getEntity() instanceof ServerPlayer player) {
+        if (!event.getEntity().level().isClientSide() && event.getEntity() instanceof ServerPlayer player) {
             PacketHelperServer.syncPlayerData(player, true);
             ActuallyAdditions.LOGGER.info("Sending Player Data to player {} with UUID {}.", player.getName(), player.getUUID());
         }
@@ -200,14 +200,14 @@ public class CommonEvents {
         //checkAchievements(event.crafting, event.player, InitAchievements.Type.CRAFTING);
 
         if (CommonConfig.Other.GIVE_BOOKLET_ON_FIRST_CRAFT.get()) {
-            if (!event.getEntity().level().isClientSide && !event.getCrafting().isEmpty() && event.getCrafting().getItem() != ActuallyItems.ITEM_BOOKLET.get()) {
+            if (!event.getEntity().level().isClientSide() && !event.getCrafting().isEmpty() && event.getCrafting().getItem() != ActuallyItems.ITEM_BOOKLET.get()) {
 
                 String name = BuiltInRegistries.ITEM.getKey(event.getCrafting().getItem()).toString();
                 if (name != null && name.toLowerCase(Locale.ROOT).contains(ActuallyAdditions.MODID)) {
                     PlayerData.PlayerSave save = PlayerData.getDataFromPlayer(event.getEntity());
                     if (save != null && !save.bookGottenAlready) {
                         save.bookGottenAlready = true;
-                        WorldData.get(event.getEntity().getCommandSenderWorld()).setDirty();
+                        WorldData.get(event.getEntity().level()).setDirty();
 
                         ItemEntity entityItem = new ItemEntity(event.getEntity().level(), event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(), new ItemStack(ActuallyItems.ITEM_BOOKLET.get()));
                         entityItem.setPickUpDelay(0);
@@ -232,11 +232,11 @@ public class CommonEvents {
     @SubscribeEvent
     public void onAnvilEvent(AnvilUpdateEvent event) {
         if (!event.getLeft().isEmpty() && event.getLeft().getItem() instanceof ItemTag && event.getName() != null && !event.getName().isEmpty()) {
-            event.setCost(0);
+            event.setXpCost(0);
             Identifier tagLocation = Identifier.tryParse(event.getName());
             if (tagLocation != null) {
                 TagKey<Item> tagKey = TagKey.create(Registries.ITEM, tagLocation);
-                var tag = BuiltInRegistries.ITEM.getTag(tagKey);
+                var tag = BuiltInRegistries.ITEM.get(tagKey);
                 if (tag.isPresent()) {
                     ItemStack stack = event.getLeft().copy();
                     stack.set(ActuallyComponents.ITEM_TAG, tagLocation);

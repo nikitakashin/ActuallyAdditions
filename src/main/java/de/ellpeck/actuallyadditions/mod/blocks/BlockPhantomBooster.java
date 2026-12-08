@@ -19,8 +19,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BlockPhantomBooster extends BlockBase {
 
-    public BlockPhantomBooster() {
-        super(ActuallyBlocks.defaultPickProps());
+    public BlockPhantomBooster(Properties properties) {
+        super(properties);
     }
 
 /*    @Nullable

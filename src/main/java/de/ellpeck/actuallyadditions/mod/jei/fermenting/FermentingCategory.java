@@ -81,7 +81,7 @@ public class FermentingCategory implements IRecipeCategory<FermentingRecipe> {
 			int currentProcessTime = (int) (System.currentTimeMillis() / 50 % recipeTime);
 			if (currentProcessTime > 0) {
 				int i = Mth.ceil((float) (currentProcessTime * 29) / recipeTime);
-				guiGraphics.blit(RES_LOC, 41, 30, 176, 0, 12, i);
+				guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, RES_LOC, 41, 30, 176, 0, 12, i, 256, 256);
 			}
 		}
 	}

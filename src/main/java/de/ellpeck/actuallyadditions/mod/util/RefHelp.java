@@ -83,7 +83,7 @@ public class RefHelp {
         Preconditions.checkNotNull(clazz);
         Preconditions.checkArgument(StringUtils.isNotEmpty(fieldName), "Field name cannot be empty");
 
-        String nameToFind = !FMLLoader.isProduction()
+        String nameToFind = !net.neoforged.fml.loading.FMLEnvironment.isProduction()
             ? fieldName
             : MoreObjects.firstNonNull(fieldObfName, fieldName);
 
@@ -185,7 +185,7 @@ public class RefHelp {
         Preconditions.checkArgument(StringUtils.isNotEmpty(methodName), "Method name cannot be empty");
 
         // TODO: [port][note] this might be wrong.
-        String nameToFind = !FMLLoader.isProduction()
+        String nameToFind = !net.neoforged.fml.loading.FMLEnvironment.isProduction()
             ? methodName
             : MoreObjects.firstNonNull(methodObfName, methodName);
 

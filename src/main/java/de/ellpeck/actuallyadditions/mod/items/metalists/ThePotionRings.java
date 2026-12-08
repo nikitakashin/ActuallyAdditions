@@ -23,7 +23,7 @@ public enum ThePotionRings {
 
     SPEED(
         8171462,
-        MobEffects.MOVEMENT_SPEED,
+        MobEffects.SPEED,
         0,
         1,
         10,
@@ -33,7 +33,7 @@ public enum ThePotionRings {
     ),
     HASTE(
         14270531,
-        MobEffects.DIG_SPEED,
+        MobEffects.HASTE,
         0,
         1,
         10,
@@ -43,7 +43,7 @@ public enum ThePotionRings {
     ),
     STRENGTH(
         9643043,
-        MobEffects.DAMAGE_BOOST,
+        MobEffects.STRENGTH,
         0,
         1,
         10,
@@ -53,7 +53,7 @@ public enum ThePotionRings {
     ),
     JUMP_BOOST(
         7889559,
-        MobEffects.JUMP,
+        MobEffects.JUMP_BOOST,
         0,
         1,
         10,
@@ -73,7 +73,7 @@ public enum ThePotionRings {
     ),
     RESISTANCE(
         10044730,
-        MobEffects.DAMAGE_RESISTANCE,
+        MobEffects.RESISTANCE,
         0,
         1,
         10,

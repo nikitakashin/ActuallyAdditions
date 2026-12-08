@@ -30,8 +30,8 @@ import org.jspecify.annotations.Nullable;
 public class BlockVerticalDigger extends DirectionalBlock.Container implements IHudDisplay {
     private static final IBlockHud HUD = new MinerHud();
 
-    public BlockVerticalDigger() {
-        super(ActuallyBlocks.defaultPickProps(8F, 30F));
+    public BlockVerticalDigger(Properties properties) {
+        super(properties);
     }
 
     @Override

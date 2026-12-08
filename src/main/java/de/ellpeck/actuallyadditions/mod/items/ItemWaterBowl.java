@@ -10,6 +10,9 @@
 
 package de.ellpeck.actuallyadditions.mod.items;
 
+import org.jspecify.annotations.Nullable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EquipmentSlot;
 import de.ellpeck.actuallyadditions.mod.components.ActuallyComponents;
 import de.ellpeck.actuallyadditions.mod.components.LastXY;
 import de.ellpeck.actuallyadditions.mod.config.CommonConfig;
@@ -21,7 +24,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -29,6 +32,7 @@ import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,8 +49,8 @@ import org.jspecify.annotations.NonNull;
 
 public class ItemWaterBowl extends ItemBase {
 
-    public ItemWaterBowl() {
-        super(ActuallyItems.defaultProps().stacksTo(1));
+    public ItemWaterBowl(Properties properties) {
+        super(properties.stacksTo(1));
         NeoForge.EVENT_BUS.register(this);
     }
 
@@ -90,44 +94,44 @@ public class ItemWaterBowl extends ItemBase {
 
     @NonNull
     @Override
-    public InteractionResultHolder<ItemStack> use(@NonNull Level world, Player player, @NonNull InteractionHand hand) {
+    public InteractionResult use(@NonNull Level world, Player player, @NonNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
         HitResult trace = player.pick(player.blockInteractionRange(), 1.0F, false);
 
         if (trace.getType() == HitResult.Type.MISS) {
-            return InteractionResultHolder.pass(stack);
+            return InteractionResult.PASS;
         } else if (trace.getType() != HitResult.Type.BLOCK) {
-            return InteractionResultHolder.pass(stack);
+            return InteractionResult.PASS;
         } else {
             BlockHitResult blockTrace = (BlockHitResult) trace;
             BlockPos pos = blockTrace.getBlockPos();
 
             if (!world.mayInteract(player, pos)) {
-                return InteractionResultHolder.fail(stack);
+                return InteractionResult.FAIL;
             } else {
                 BlockPos pos1 = world.getBlockState(pos).canBeReplaced() && blockTrace.getDirection() == Direction.UP
                     ? pos
                     : pos.relative(blockTrace.getDirection());
 
                 if (!player.mayUseItemAt(pos1, blockTrace.getDirection(), stack)) {
-                    return InteractionResultHolder.fail(stack);
+                    return InteractionResult.FAIL;
                 } else if (this.tryPlaceContainedLiquid(player, world, pos1, false)) {
                     return !player.isCreative()
-                        ? InteractionResultHolder.success(new ItemStack(Items.BOWL))
-                        : InteractionResultHolder.success(stack);
+                        ? InteractionResult.SUCCESS.heldItemTransformedTo(new ItemStack(Items.BOWL))
+                        : InteractionResult.SUCCESS;
                 } else {
-                    return InteractionResultHolder.fail(stack);
+                    return InteractionResult.FAIL;
                 }
             }
         }
     }
 
     @Override
-    public void inventoryTick(@NonNull ItemStack stack, Level world, @NonNull Entity entity, int itemSlot, boolean isSelected) {
-        if (!world.isClientSide) {
+    public void inventoryTick(@NonNull ItemStack stack, ServerLevel world, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!world.isClientSide()) {
             if (CommonConfig.Other.WATER_BOWL_LOSS.get()) {
-                if (world.getGameTime() % 10 == 0 && world.random.nextFloat() >= 0.5F) {
+                if (world.getGameTime() % 10 == 0 && world.getRandom().nextFloat() >= 0.5F) {
                     int lastX = 0;
                     int lastY = 0;
 
@@ -142,7 +146,7 @@ public class ItemWaterBowl extends ItemBase {
                         if (!entity.isShiftKeyDown()) {
                             if (entity instanceof Player player) {
                                 if (this.tryPlaceContainedLiquid(player, world, player.blockPosition(), true)) {
-                                    this.checkReplace(player, stack, new ItemStack(Items.BOWL), itemSlot);
+                                    this.checkReplace(player, stack, new ItemStack(Items.BOWL));
                                 }
                             }
                         }
@@ -157,11 +161,13 @@ public class ItemWaterBowl extends ItemBase {
         }
     }
 
-    private void checkReplace(Player player, ItemStack old, ItemStack stack, int slot) {
-        if (player.getInventory().getItem(slot) == old) {
-            player.getInventory().setItem(slot, stack);
-        } else if (player.getInventory().offhand.get(slot) == old) {
-            player.getInventory().offhand.set(slot, stack);
+    private void checkReplace(Player player, ItemStack old, ItemStack replacement) {
+        var inventory = player.getInventory();
+        for (int index = 0; index < inventory.getContainerSize(); index++) {
+            if (inventory.getItem(index) == old) {
+                inventory.setItem(index, replacement);
+                return;
+            }
         }
     }
 
@@ -178,14 +184,14 @@ public class ItemWaterBowl extends ItemBase {
         if (!world.isEmptyBlock(pos) && !nonSolid && !replaceable) {
             return false;
         } else {
-            if (world.dimensionType().ultraWarm()) {
-                world.playSound(player, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F);
+            if (world.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos)) {
+                world.playSound(player, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (world.getRandom().nextFloat() - world.getRandom().nextFloat()) * 0.8F);
 
                 for (int k = 0; k < 8; k++) {
                     world.addParticle(ParticleTypes.LARGE_SMOKE, pos.getX() + Math.random(), pos.getY() + Math.random(), pos.getZ() + Math.random(), 0.0D, 0.0D, 0.0D);
                 }
             } else {
-                if (!world.isClientSide && (nonSolid || replaceable) && world.getFluidState(pos).isEmpty()) {
+                if (!world.isClientSide() && (nonSolid || replaceable) && world.getFluidState(pos).isEmpty()) {
                     world.destroyBlock(pos, true);
                 }
 

@@ -34,10 +34,10 @@ public class ActuallyVillages {
 		// Grabs the processor list we want to use along with our piece.
 		// This is a requirement as using the ProcessorLists.EMPTY field will cause the game to throw errors.
 		// The reason why is the empty processor list in the world's registry is not the same instance as in that field once the world is started up.
-		Holder<StructureProcessorList> emptyProcessorList = processorListRegistry.getHolderOrThrow(ActuallyProcessorLists.ENGINEER_HOUSE_PROCESSOR_LIST_KEY);
+		Holder<StructureProcessorList> emptyProcessorList = processorListRegistry.getOrThrow(ActuallyProcessorLists.ENGINEER_HOUSE_PROCESSOR_LIST_KEY);
 
 		// Grab the pool we want to add to
-		StructureTemplatePool pool = templatePoolRegistry.get(poolRL);
+		StructureTemplatePool pool = templatePoolRegistry.getValue(poolRL);
 		if (pool == null) return;
 
 		// Grabs the nbt piece and creates a SinglePoolElement of it that we can add to a structure's pool.
@@ -62,8 +62,8 @@ public class ActuallyVillages {
 
 
 	public static void modifyVillageStructures(final ServerAboutToStartEvent event) {
-		Registry<StructureTemplatePool> templatePoolRegistry = event.getServer().registryAccess().registry(Registries.TEMPLATE_POOL).orElseThrow();
-		Registry<StructureProcessorList> processorListRegistry = event.getServer().registryAccess().registry(Registries.PROCESSOR_LIST).orElseThrow();
+		Registry<StructureTemplatePool> templatePoolRegistry = event.getServer().registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
+		Registry<StructureProcessorList> processorListRegistry = event.getServer().registryAccess().lookupOrThrow(Registries.PROCESSOR_LIST);
 
 		//Add Engineer house to villages
 		addBuildingToPool(templatePoolRegistry, processorListRegistry,

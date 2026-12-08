@@ -148,7 +148,8 @@ public final class StackUtil {
         ItemStack sc = s.copy();
         s.shrink(i);
         if (s.isEmpty()) {
-            return sc.getItem().getCraftingRemainingItem(sc);
+            var remainder = sc.getCraftingRemainder();
+            return remainder == null ? ItemStack.EMPTY : remainder.create();
         }
         return s;
     }

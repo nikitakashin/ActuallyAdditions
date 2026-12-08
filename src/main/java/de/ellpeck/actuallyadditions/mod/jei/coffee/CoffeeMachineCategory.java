@@ -56,7 +56,7 @@ public class CoffeeMachineCategory implements IRecipeCategory<CoffeeIngredientRe
 
 	@Override
 	public void setRecipe(IRecipeLayoutBuilder builder, CoffeeIngredientRecipe recipe, IFocusGroup focuses) {
-		builder.addSlot(RecipeIngredientRole.INPUT, 2, 39).addIngredients(Ingredient.of(ActuallyTags.Items.COFFEE_BEANS));
+		builder.addSlot(RecipeIngredientRole.INPUT, 2, 39).addIngredients(Ingredient.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.getOrThrow(ActuallyTags.Items.COFFEE_BEANS)));
 		builder.addSlot(RecipeIngredientRole.INPUT, 90, 21).addIngredients(recipe.getIngredient());
 		builder.addSlot(RecipeIngredientRole.INPUT, 45, 39).addItemStack(new ItemStack(ActuallyItems.EMPTY_CUP.get()));
 
@@ -72,12 +72,12 @@ public class CoffeeMachineCategory implements IRecipeCategory<CoffeeIngredientRe
 
 		Minecraft mc = Minecraft.getInstance();
 		if (!Strings.isNullOrEmpty(recipe.getExtraText())) {
-			guiGraphics.drawString(mc.font, Component.translatable("jei.actuallyadditions.coffee.special").append( ":"), 2, 4, 4210752, false);
-			guiGraphics.drawString(mc.font, Component.translatable(recipe.getExtraText()), 2, 16, 4210752, false);
+			guiGraphics.text(mc.font, Component.translatable("jei.actuallyadditions.coffee.special").append( ":"), 2, 4, 4210752, false);
+			guiGraphics.text(mc.font, Component.translatable(recipe.getExtraText()), 2, 16, 4210752, false);
 		}
 
 		if (recipe.getMaxAmplifier() > 0) {
-			guiGraphics.drawString(mc.font, Component.translatable("jei.actuallyadditions.coffee.maxAmount").append(": " + recipe.getMaxAmplifier()), 2, 28, 4210752, false);
+			guiGraphics.text(mc.font, Component.translatable("jei.actuallyadditions.coffee.maxAmount").append(": " + recipe.getMaxAmplifier()), 2, 28, 4210752, false);
 		}
 	}
 }

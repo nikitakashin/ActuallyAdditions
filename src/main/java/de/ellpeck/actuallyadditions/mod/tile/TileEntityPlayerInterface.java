@@ -10,6 +10,11 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -35,7 +40,7 @@ public class TileEntityPlayerInterface extends TileEntityBase implements IEnergy
     private final CustomEnergyStorage storage = new CustomEnergyStorage(30000, 50, 0);
     public UUID connectedPlayer;
     public String playerName;
-    private IItemHandler playerHandler;
+    private ResourceHandler<ItemResource> playerHandler;
     private Player oldPlayer;
     private int oldEnergy;
     private int range;
@@ -57,7 +62,7 @@ public class TileEntityPlayerInterface extends TileEntityBase implements IEnergy
     }
 
     @Override
-    public IItemHandler getItemHandler(Direction facing) {
+    public ResourceHandler<ItemResource> getItemResourceHandler(Direction facing) {
         Player player = this.getPlayer();
 
         if (this.oldPlayer != player) {
@@ -65,7 +70,7 @@ public class TileEntityPlayerInterface extends TileEntityBase implements IEnergy
 
             this.playerHandler = player == null
                 ? null
-                : new PlayerInvWrapper(player.getInventory());
+                : VanillaContainerWrapper.of(player.getInventory());
 
             this.invalidateCapabilities();
         }
@@ -94,10 +99,11 @@ public class TileEntityPlayerInterface extends TileEntityBase implements IEnergy
                         ItemStack slot = player.getInventory().getItem(i);
                         if (!slot.isEmpty() && slot.getCount() == 1) {
 
-                            int received = Optional.ofNullable(slot.getCapability(Capabilities.EnergyStorage.ITEM))
-                                    .map(cap -> cap.receiveEnergy(tile.storage.getEnergyStored(), false)).orElse(0);
-                            if (received > 0) {
-                                tile.storage.extractEnergyInternal(received, false);
+                            var itemEnergy = ItemAccess.forPlayerSlot(player, i).getCapability(Capabilities.Energy.ITEM);
+                            if (itemEnergy != null) {
+                                try (Transaction transaction = Transaction.openRoot()) {
+                                    if (tile.storage.chargeItem(itemEnergy, transaction)) transaction.commit();
+                                }
                             }
                         }
                     } else {

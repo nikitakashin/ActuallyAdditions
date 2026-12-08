@@ -19,8 +19,8 @@ public class ItemLens extends ItemBase implements ILensItem {
 
     private final Lens type;
 
-    public ItemLens(Lens type) {
-        super(ActuallyItems.defaultProps());
+    public ItemLens(Properties properties, Lens type) {
+        super(properties);
         this.type = type;
     }
 

@@ -26,8 +26,8 @@ import org.jspecify.annotations.Nullable;
 
 public class BlockDropper extends FullyDirectionalBlock.Container {
 
-    public BlockDropper() {
-        super(ActuallyBlocks.defaultPickProps());
+    public BlockDropper(Properties properties) {
+        super(properties);
     }
 
     @Nullable

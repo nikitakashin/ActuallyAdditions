@@ -18,7 +18,7 @@ import net.neoforged.fml.loading.FMLLoader;
 public final class Util {
 
     public static boolean isClient() {
-        return FMLLoader.getDist().isClient();
+        return net.neoforged.fml.loading.FMLEnvironment.getDist().isClient();
     }
 
     public static double getReachDistance(Player player) {

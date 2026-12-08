@@ -64,7 +64,7 @@ public class CrusherCategory implements IRecipeCategory<CrushingRecipe> {
 
 		Minecraft mc = Minecraft.getInstance();
         if (!recipe.getOutputTwo().isEmpty()) {
-	        guiGraphics.drawString(mc.font, (int)(recipe.getSecondChance() * 100) + "%", 60, 60, 4210752, false);
+	        guiGraphics.text(mc.font, (int)(recipe.getSecondChance() * 100) + "%", 60, 60, 4210752, false);
         }
 	}
 }

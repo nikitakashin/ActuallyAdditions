@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -32,17 +32,17 @@ import org.jspecify.annotations.NonNull;
 public class ItemCrafterOnAStick extends ItemBase {
     private static final Component CONTAINER_TITLE = Component.translatable("container.crafting");
 
-    public ItemCrafterOnAStick() {
-        super(ActuallyItems.defaultNonStacking());
+    public ItemCrafterOnAStick(Properties properties) {
+        super(properties.stacksTo(1));
     }
 
     @NonNull
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, @NonNull Player player, @NonNull InteractionHand hand) {
-        if (!world.isClientSide) {
+    public InteractionResult use(Level world, @NonNull Player player, @NonNull InteractionHand hand) {
+        if (!world.isClientSide()) {
             openCraftingMenu(player);
         }
-        return new InteractionResultHolder<>(InteractionResult.SUCCESS, player.getItemInHand(hand));
+        return InteractionResult.SUCCESS;
     }
 
     public static void openCraftingMenu(Player player) {

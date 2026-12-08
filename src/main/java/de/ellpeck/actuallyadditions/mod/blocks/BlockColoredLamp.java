@@ -54,8 +54,8 @@ public class BlockColoredLamp extends BlockBase {
 
     private static final BooleanProperty LIT = BlockStateProperties.LIT;
 
-    public BlockColoredLamp() {
-        super(Properties.of().mapColor(MapColor.NONE).instrument(NoteBlockInstrument.HAT).strength(0.5F, 3.0F));
+    public BlockColoredLamp(Properties properties) {
+        super(properties.mapColor(MapColor.NONE).instrument(NoteBlockInstrument.HAT).strength(0.5F, 3.0F));
         this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false));
     }
 
@@ -83,7 +83,7 @@ public class BlockColoredLamp extends BlockBase {
             if (!world.isClientSide()) {
                 world.setBlock(pos, newColor.defaultBlockState().setValue(LIT, state.getValue(LIT)), 2);
                 if (!player.isCreative()) {
-                    player.getInventory().removeItem(player.getInventory().selected, 1);
+                    player.getInventory().removeItem(player.getInventory().getSelectedSlot(), 1);
                 }
             }
         }

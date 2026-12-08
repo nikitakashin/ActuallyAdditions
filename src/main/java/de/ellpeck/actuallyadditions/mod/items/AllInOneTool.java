@@ -1,16 +1,11 @@
 package de.ellpeck.actuallyadditions.mod.items;
 
 import de.ellpeck.actuallyadditions.api.ActuallyTags;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.DiggerItem;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.Tier;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.context.UseOnContext;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
@@ -18,37 +13,21 @@ import net.neoforged.neoforge.common.ItemAbility;
 import org.jspecify.annotations.NonNull;
 import java.util.List;
 
-public class AllInOneTool extends DiggerItem {
+public class AllInOneTool extends Item {
 
     private static final List<ItemAbility> ACTIONS = List.of(
-        ItemAbilities.AXE_DIG,
-        ItemAbilities.HOE_DIG,
-        ItemAbilities.PICKAXE_DIG,
-        ItemAbilities.SHOVEL_DIG,
         ItemAbilities.HOE_TILL,
         ItemAbilities.SHOVEL_FLATTEN,
         ItemAbilities.AXE_STRIP
     );
 
-    public AllInOneTool(Tier tier) {
-        super(tier,
-            ActuallyTags.Blocks.MINEABLE_WITH_AIO,
-            new Properties()
-                .durability(tier.getUses() * 4)
-                .component(DataComponents.TOOL, tier.createToolProperties(ActuallyTags.Blocks.MINEABLE_WITH_AIO))
-                .attributes(createAttributes(tier))
-        );
-    }
-
-    private static ItemAttributeModifiers createAttributes(Tier tier) {
-        ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
-        builder.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID,4.0f + tier.getAttackDamageBonus(), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
-        builder.add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, -2.0f, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
-        return builder.build();
+    public AllInOneTool(Properties properties, ToolMaterial material) {
+        super(properties.tool(material, ActuallyTags.Blocks.MINEABLE_WITH_AIO, 4.0F, -2.0F, 0.0F)
+                .durability(material.durability() * 4));
     }
 
     @Override
-    public boolean canPerformAction(@NonNull ItemStack stack, @NonNull ItemAbility toolAction) {
+    public boolean canPerformAction(@NonNull ItemInstance stack, @NonNull ItemAbility toolAction) {
         if (ACTIONS.contains(toolAction))
             return true;
         return super.canPerformAction(stack, toolAction);

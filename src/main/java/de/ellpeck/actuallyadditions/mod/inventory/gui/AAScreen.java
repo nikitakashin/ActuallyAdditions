@@ -17,7 +17,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
-import org.jspecify.annotations.NonNull;
 
 public abstract class AAScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
     //TODO standardize this to dunswe?
@@ -32,28 +31,7 @@ public abstract class AAScreen<T extends AbstractContainerMenu> extends Abstract
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
-        renderBg(graphics, partialTicks, mouseX, mouseY);
-    }
-
-    protected abstract void renderBg(GuiGraphicsExtractor graphics, float partialTicks, int mouseX, int mouseY);
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        render(graphics, mouseX, mouseY, partialTicks);
-    }
-
-    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
-    }
-
-    @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        renderLabels(graphics, mouseX, mouseY);
-    }
-
-    protected void renderLabels(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int x, int y) {
         guiGraphics.text(this.font, this.title, titleLabelX, titleLabelY, 0xFFFFFFFF, false);
     }
 

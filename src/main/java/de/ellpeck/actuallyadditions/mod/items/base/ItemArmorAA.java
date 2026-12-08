@@ -11,26 +11,15 @@
 package de.ellpeck.actuallyadditions.mod.items.base;
 
 import de.ellpeck.actuallyadditions.api.misc.IDisableableItem;
-import de.ellpeck.actuallyadditions.mod.items.ActuallyItems;
-import net.minecraft.core.Holder;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.Item;
 
-public class ItemArmorAA extends ArmorItem implements IDisableableItem {
-    private final boolean disabled;
-
-    public ItemArmorAA(Holder<ArmorMaterial> material, Type type) {
-        this(material, type, ActuallyItems.defaultProps());
-    }
-
-    public ItemArmorAA(Holder<ArmorMaterial> material, Type type, Properties properties) {
-        super(material, type, properties);
-        this.disabled = false;
-        //        this.disabled = ConfigurationHandler.config.getBoolean("Disable: " + StringUtil.badTranslate(this.name), "Tool Control", false, "This will disable the " + StringUtil.badTranslate(this.name) + ". It will not be registered.");
+public class ItemArmorAA extends Item implements IDisableableItem {
+    public ItemArmorAA(Properties properties) {
+        super(properties);
     }
 
     @Override
     public boolean isDisabled() {
-        return this.disabled;
+        return false;
     }
 }

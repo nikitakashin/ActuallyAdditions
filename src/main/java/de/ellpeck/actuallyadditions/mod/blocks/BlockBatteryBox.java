@@ -32,8 +32,8 @@ import org.jspecify.annotations.Nullable;
 
 public class BlockBatteryBox extends BlockContainerBase {
 
-    public BlockBatteryBox() {
-        super(ActuallyBlocks.defaultPickProps());
+    public BlockBatteryBox(Properties properties) {
+        super(properties);
     }
 
     //    @Override

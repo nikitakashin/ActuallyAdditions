@@ -64,7 +64,7 @@ public class ContainerCoalGenerator extends AbstractContainerMenu {
             //Other Slots in Inventory excluded
             if (slot >= inventoryStart) {
                 //Shift from Inventory
-                if (newStack.getBurnTime(RecipeType.SMELTING) > 0) {
+                if (newStack.getBurnTime(RecipeType.SMELTING, player.level().fuelValues()) > 0) {
                     if (!this.moveItemStackTo(newStack, 0, 1, false)) {
                         return ItemStack.EMPTY;
                     }

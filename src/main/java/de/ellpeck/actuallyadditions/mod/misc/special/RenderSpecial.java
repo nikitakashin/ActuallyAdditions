@@ -12,36 +12,38 @@ package de.ellpeck.actuallyadditions.mod.misc.special;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.Util;
+import de.ellpeck.actuallyadditions.mod.blocks.render.MachineRenderState;
+import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class RenderSpecial {
 
-    private final ItemStack theThingToRender;
+    private final Identifier itemId;
+    private ItemStack theThingToRender;
 
-    public RenderSpecial(ItemStack stack) {
-        this.theThingToRender = stack;
+    public RenderSpecial(Identifier itemId) {
+        this.itemId = itemId;
     }
 
-    public void render(PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, Player player, float partialTick) {
-        if (this.theThingToRender.isEmpty() || player.isInvisible() || !player.isModelPartShown(PlayerModelPart.CAPE) || player.isFallFlying()) {
-            return;
+    public MachineRenderState extract(AvatarRenderState player) {
+        MachineRenderState draws = new MachineRenderState();
+        if (theThingToRender == null) {
+            var item = BuiltInRegistries.ITEM.getOptional(itemId)
+                    .orElseGet(() -> BuiltInRegistries.BLOCK.getOptional(itemId).map(Block::asItem).orElse(Items.AIR));
+            theThingToRender = item.getDefaultInstance();
         }
-
+        if (theThingToRender.isEmpty()) return draws;
+        PoseStack matrixStack = new PoseStack();
         matrixStack.pushPose();
-
-        Vec3 currentPos = Minecraft.getInstance().player.getEyePosition(partialTick);
-        Vec3 playerPos = player.getEyePosition(partialTick);
-        matrixStack.translate(playerPos.x - currentPos.x, playerPos.y - currentPos.y, playerPos.z - currentPos.z);
-        matrixStack.translate(0D, 2.575D - (player.isCrouching()
+        matrixStack.translate(0D, 2.575D - (player.isCrouching
             ? 0.125D
             : 0D), 0D);
 
@@ -72,7 +74,7 @@ public class RenderSpecial {
             matrixStack.translate(0D, 0.5D, 0D);
         }
         matrixStack.mulPose(Axis.XN.rotationDegrees(180F));
-        Minecraft.getInstance().getItemRenderer().renderStatic(theThingToRender, ItemDisplayContext.FIXED, combinedLight, OverlayTexture.NO_OVERLAY, matrixStack, buffer, null, 0);
+        AssetUtil.renderItemInWorld(theThingToRender, player.lightCoords, OverlayTexture.NO_OVERLAY, matrixStack, draws);
         matrixStack.popPose();
 
 //        GlStateManager._enableLighting();
@@ -81,5 +83,6 @@ public class RenderSpecial {
 
 
         matrixStack.popPose();
+        return draws;
     }
 }

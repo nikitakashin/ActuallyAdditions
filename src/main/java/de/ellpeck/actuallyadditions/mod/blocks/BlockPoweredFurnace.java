@@ -42,8 +42,8 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
 
 public class BlockPoweredFurnace extends DirectionalBlock.Container {
-    public BlockPoweredFurnace() {
-        super(ActuallyBlocks.defaultPickProps().sound(SoundType.METAL).randomTicks().lightLevel(state -> state.getValue(LIT)
+    public BlockPoweredFurnace(Properties properties) {
+        super(properties.sound(SoundType.METAL).randomTicks().lightLevel(state -> state.getValue(LIT)
             ? 12
             : 0));
 
@@ -88,11 +88,6 @@ public class BlockPoweredFurnace extends DirectionalBlock.Container {
         builder.add(LIT).add(HORIZONTAL_FACING);
     }
 
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag advanced) {
-        super.appendHoverText(stack, context, tooltip, advanced);
-        tooltip.add(Component.translatable("tooltip.actuallyadditions.previouslyDoubleFurnace").withStyle(ChatFormatting.ITALIC));
-    }
 
 /*    @Override
     public VoxelShape getShape(BlockState state, BlockGetter worldIn, BlockPos pos, CollisionContext context) {

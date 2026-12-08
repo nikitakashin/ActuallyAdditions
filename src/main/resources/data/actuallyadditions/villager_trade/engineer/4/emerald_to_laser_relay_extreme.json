@@ -1,0 +1,16 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": {
+      "type": "minecraft:uniform",
+      "min": 30,
+      "max": 40
+    }
+  },
+  "gives": {
+    "id": "actuallyadditions:laser_relay_extreme"
+  },
+  "max_uses": 3,
+  "xp": 15,
+  "reputation_discount": 0.05
+}

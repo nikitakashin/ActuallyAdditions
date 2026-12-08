@@ -50,7 +50,7 @@ public class TileEntityShockSuppressor extends TileEntityBase implements IEnergy
 //    public void invalidateCaps() {
 //        super.invalidateCaps();
 //
-//        if (!this.level.isClientSide) {
+//        if (!this.level.isClientSide()) {
 //            SUPPRESSORS.remove(this);
 //        }
 //    }

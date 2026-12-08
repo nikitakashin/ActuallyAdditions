@@ -2,22 +2,18 @@ package de.ellpeck.actuallyadditions.mod.inventory.gui;
 
 import de.ellpeck.actuallyadditions.mod.inventory.ItemTagContainer;
 import de.ellpeck.actuallyadditions.mod.network.packet.ButtonToContainerPacket;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.input.KeyEvent;
 
-import org.jspecify.annotations.NonNull;
-import java.util.Optional;
 
 public class ItemTagScreen extends AAScreen<ItemTagContainer> {
     private EditBox tagBox;
@@ -44,43 +40,23 @@ public class ItemTagScreen extends AAScreen<ItemTagContainer> {
         this.addRenderableWidget(this.tagBox);
     }
 
-    @Override
-    protected void renderBg(@NonNull GuiGraphicsExtractor pGuiGraphics, float pPartialTick, int pMouseX, int pMouseY) {
-
-    }
-
     private void textChanged(String text) {
-        boolean valid = validateTag(text);
-
-        if (valid) {
-            this.tagBox.setTextColor(0x00FF00);
-            TagKey<Item> tagKey = TagKey.create(Registries.ITEM, Identifier.tryParse(text));
-            Optional<HolderSet.Named<Item>> optionalNamed = BuiltInRegistries.ITEM.getTag(tagKey);
-
-            if (optionalNamed.isPresent()) {
-                this.testText.setMessage(Component.literal("Valid Tag"));
-                this.testText.setColor(0x00FF00);
-                validTag = true;
-            } else {
-                this.testText.setMessage(Component.literal("Invalid Tag"));
-                this.testText.setColor(0xFF0000);
-            }
-        }
-        else {
-            tagBox.setTextColor(0xFF0000);
-            validTag = false;
-        }
+        Identifier id = Identifier.tryParse(text);
+        validTag = id != null && BuiltInRegistries.ITEM.get(TagKey.create(Registries.ITEM, id)).isPresent();
+        this.tagBox.setTextColor(validTag ? 0xFF00FF00 : 0xFFFF0000);
+        this.testText.setMessage(Component.literal(validTag ? "Valid Tag" : "Invalid Tag")
+                .withColor(validTag ? 0x00FF00 : 0xFF0000));
     }
 
     @Override
-    public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-        if (pKeyCode == GLFW.GLFW_KEY_ESCAPE) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
             this.minecraft.player.closeContainer();
         }
-        if (pKeyCode == GLFW.GLFW_KEY_ENTER && validTag) {
+        if (event.key() == GLFW.GLFW_KEY_ENTER && validTag) {
 //            data.putString("Tag", tagBox.getValue()); TODO: This value was never used by the old packet (GUI_BUTTON_TO_CONTAINER_HANDLER)
-            PacketDistributor.sendToServer(new ButtonToContainerPacket(
-                    minecraft.level.dimension().location(),
+            ClientPacketDistributor.sendToServer(new ButtonToContainerPacket(
+                    minecraft.level.dimension().identifier(),
                     minecraft.player.getId(),
                     0
             ));
@@ -88,10 +64,6 @@ public class ItemTagScreen extends AAScreen<ItemTagContainer> {
             this.minecraft.player.closeContainer();
         }
 
-        return tagBox.keyPressed(pKeyCode, pScanCode, pModifiers) || tagBox.canConsumeInput() || super.keyPressed(pKeyCode, pScanCode, pModifiers);
-    }
-    private boolean validateTag(String tag) {
-        return Identifier.tryParse(tag) != null;
-        //return !tag.matches("^[a-z0-9_\\-]+:[a-z0-9_\\-]+(/[a-z0-9_\\-]+)*$");
+        return tagBox.keyPressed(event) || tagBox.canConsumeInput() || super.keyPressed(event);
     }
 }

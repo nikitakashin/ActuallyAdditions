@@ -28,8 +28,8 @@ import org.jspecify.annotations.Nullable;
 public class BlockLavaFactoryController extends DirectionalBlock.Container implements IHudDisplay {
     private static final IBlockHud HUD = new LavaFactoryControllerHud();
 
-    public BlockLavaFactoryController() {
-        super(ActuallyBlocks.defaultPickProps(4.5F, 20.0F).sound(SoundType.METAL));
+    public BlockLavaFactoryController(Properties properties) {
+        super(properties.sound(SoundType.METAL));
     }
 
     @Nullable

@@ -10,7 +10,7 @@
 
 package de.ellpeck.actuallyadditions.mod.inventory.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerPhantomPlacer;
 import de.ellpeck.actuallyadditions.mod.network.PacketHelperClient;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityPhantomPlacer;
@@ -34,10 +34,8 @@ public class GuiPhantomPlacer extends AAScreen<ContainerPhantomPlacer> {
     private Button buttonSide;
 
     public GuiPhantomPlacer(ContainerPhantomPlacer container, Inventory inventory, Component title) {
-        super(container, inventory, title);
+        super(container, inventory, title, 176, 93 + 86);
         this.placer = container.placer;
-        this.imageWidth = 176;
-        this.imageHeight = 93 + 86;
     }
 
     @Override
@@ -61,8 +59,8 @@ public class GuiPhantomPlacer extends AAScreen<ContainerPhantomPlacer> {
     }
 
     @Override
-    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.render(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
 
         if (!this.placer.isBreaker && buttonSide.isMouseOver(mouseX, mouseY)) {
             String loc = "info.actuallyadditions.placer.sides";
@@ -70,7 +68,7 @@ public class GuiPhantomPlacer extends AAScreen<ContainerPhantomPlacer> {
             List<Component> textList = new ArrayList<>();
             textList.add(Component.translatable(loc + ".1").withStyle(ChatFormatting.GOLD));
             textList.add(Component.translatable(loc + ".2"));
-            guiGraphics.renderComponentTooltip(font, textList, mouseX, mouseY);
+            guiGraphics.setComponentTooltipForNextFrame(font, textList, mouseX, mouseY);
         }
     }
 
@@ -79,11 +77,10 @@ public class GuiPhantomPlacer extends AAScreen<ContainerPhantomPlacer> {
         return SIDES[this.placer.side + 1];
     }
     @Override
-    public void renderBg(GuiGraphicsExtractor guiGraphics, float f, int x, int y) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
+        super.extractBackground(guiGraphics, x, y, f);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86, 256, 256);
 
-        guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86);
-
-        guiGraphics.blit(RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 93);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 93, 256, 256);
     }
 }

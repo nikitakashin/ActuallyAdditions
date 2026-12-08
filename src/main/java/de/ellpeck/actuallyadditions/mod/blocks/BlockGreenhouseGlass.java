@@ -26,8 +26,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.apache.commons.lang3.tuple.Triple;
 
 public class BlockGreenhouseGlass extends BlockBase {
-    public BlockGreenhouseGlass() {
-        super(ActuallyBlocks.defaultPickProps(0.5F, 10.0F).sound(SoundType.GLASS).randomTicks());
+    public BlockGreenhouseGlass(Properties properties) {
+        super(properties.sound(SoundType.GLASS).randomTicks());
     }
 
     @Override
@@ -45,7 +45,7 @@ public class BlockGreenhouseGlass extends BlockBase {
         if (world.isClientSide()) {
             return;
         }
-        if (world.canSeeSkyFromBelowWater(pos) && world.isDay()) {
+        if (world.canSeeSkyFromBelowWater(pos) && world.isBrightOutside()) {
             Triple<BlockPos, BlockState, BonemealableBlock> trip = this.firstBlock(world, pos);
             boolean once = false;
             if (trip != null) {
@@ -60,7 +60,7 @@ public class BlockGreenhouseGlass extends BlockBase {
                 }
             }
             if (once) {
-                world.levelEvent(2005, trip.getMiddle().isSolidRender(world, trip.getLeft())
+                world.levelEvent(2005, trip.getMiddle().isSolidRender()
                     ? trip.getLeft().above()
                     : trip.getLeft(), 0);
             }
@@ -75,7 +75,7 @@ public class BlockGreenhouseGlass extends BlockBase {
                 return null;
             }
             BlockState state = world.getBlockState(mut);
-            if (state.isSolidRender(world, mut) || state.getBlock() instanceof BonemealableBlock || state.getBlock() == this) {
+            if (state.isSolidRender() || state.getBlock() instanceof BonemealableBlock || state.getBlock() == this) {
                 if (state.getBlock() instanceof BonemealableBlock) {
                     return Triple.of(mut.immutable(), state, (BonemealableBlock) state.getBlock());
                 } else {

@@ -53,7 +53,7 @@ public class TileEntityCoalGenerator extends TileEntityInventoryBase implements 
     }
 
     private int getBurnTime(@NonNull ItemStack stack) {
-        return stack.getBurnTime(RecipeType.SMELTING);
+        return stack.getBurnTime(RecipeType.SMELTING, level.fuelValues());
     }
     
     public int getEnergyScaled(int i) {
@@ -136,7 +136,7 @@ public class TileEntityCoalGenerator extends TileEntityInventoryBase implements 
     @Override
     public IAcceptor getAcceptor() {
         return (slot, stack, automation) -> {
-            return stack.getBurnTime(RecipeType.SMELTING) > 0;
+            return stack.getBurnTime(RecipeType.SMELTING, level.fuelValues()) > 0;
         };
     }
 
@@ -146,7 +146,7 @@ public class TileEntityCoalGenerator extends TileEntityInventoryBase implements 
             if (!automation) {
                 return true;
             }
-            return this.inv.getStackInSlot(0).getBurnTime(RecipeType.SMELTING) <= 0;
+            return this.inv.getStackInSlot(0).getBurnTime(RecipeType.SMELTING, level.fuelValues()) <= 0;
         };
     }
 

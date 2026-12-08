@@ -23,7 +23,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -37,8 +37,8 @@ import java.util.UUID;
 public class Sack extends ItemBase {
     public final boolean isVoid;
 
-    public Sack(boolean isVoid) {
-        super(ActuallyItems.defaultProps().stacksTo(1));
+    public Sack(Properties properties, boolean isVoid) {
+        super(properties.stacksTo(1));
         this.isVoid = isVoid;
     }
 
@@ -51,7 +51,7 @@ public class Sack extends ItemBase {
             BlockPos clickedPos = context.getClickedPos();
             BlockEntity tile = level.getBlockEntity(clickedPos);
             if (tile != null) {
-                if (!context.getLevel().isClientSide) {
+                if (!context.getLevel().isClientSide()) {
                     ItemStackHandlerAA inv = new ItemStackHandlerAA(28);
 
                     boolean changed = Optional.ofNullable(level.getCapability(Capabilities.ItemHandler.BLOCK, clickedPos, context.getClickedFace()))
@@ -91,14 +91,14 @@ public class Sack extends ItemBase {
 
     @NonNull
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player player, @NonNull InteractionHand hand) {
+    public InteractionResult use(Level world, Player player, @NonNull InteractionHand hand) {
         ItemStack sackStack = player.getItemInHand(hand);
-        if (!world.isClientSide && hand == InteractionHand.MAIN_HAND && sackStack.getItem() instanceof Sack && player instanceof ServerPlayer) {
+        if (!world.isClientSide() && hand == InteractionHand.MAIN_HAND && sackStack.getItem() instanceof Sack && player instanceof ServerPlayer) {
             boolean autoInsert = sackStack.getOrDefault(ActuallyComponents.AUTO_INSERT, false);
             if (!isVoid) {
                 SackData data = getData(sackStack);
                 if (data == null)
-                    return InteractionResultHolder.fail(sackStack);
+                    return InteractionResult.FAIL;
                 UUID uuid = data.getUuid();
                 data.updateAccessRecords(player.getName().getString(), System.currentTimeMillis());
                 player.openMenu(new SimpleMenuProvider((id, inv, entity) ->
@@ -110,7 +110,7 @@ public class Sack extends ItemBase {
                 }));
             }
         }
-        return InteractionResultHolder.pass(player.getItemInHand(hand));
+        return InteractionResult.PASS;
     }
 
     public static SackData getData(ItemStack stack) {
@@ -124,7 +124,7 @@ public class Sack extends ItemBase {
         else if(stack.has(DataComponents.CUSTOM_DATA)) {
             CompoundTag tag = stack.get(DataComponents.CUSTOM_DATA).copyTag();
             if (tag.contains("UUID")) {
-                uuid = tag.getUUID("UUID");
+                uuid = tag.read("UUID", net.minecraft.core.UUIDUtil.CODEC).orElseGet(UUID::randomUUID);
                 stack.set(ActuallyComponents.UUID, uuid);
                 stack.update(DataComponents.CUSTOM_DATA, CustomData.EMPTY, $ -> $.update(compoundTag -> compoundTag.remove("UUID")));
             } else {

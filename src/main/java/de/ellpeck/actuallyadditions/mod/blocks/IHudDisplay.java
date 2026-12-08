@@ -11,11 +11,8 @@
 package de.ellpeck.actuallyadditions.mod.blocks;
 
 import de.ellpeck.actuallyadditions.mod.blocks.blockhuds.IBlockHud;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public interface IHudDisplay {
 
-    @OnlyIn(Dist.CLIENT)
     IBlockHud getHud();
 }

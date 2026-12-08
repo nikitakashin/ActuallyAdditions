@@ -10,6 +10,10 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import de.ellpeck.actuallyadditions.mod.fluids.TankResourceHandler;
+import net.neoforged.neoforge.transfer.CombinedResourceHandler;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.api.ActuallyAdditionsAPI;
@@ -162,6 +166,15 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
     }
 
     @Override
+    public ResourceHandler<FluidResource> getFluidResourceHandler(Direction facing) {
+        return fluidHandler;
+    }
+
+    private final ResourceHandler<FluidResource> fluidHandler = new CombinedResourceHandler<>(
+            new TankResourceHandler(tanks.inputTank, true, false, this::setChanged),
+            new TankResourceHandler(tanks.outputTank, false, true, this::setChanged));
+
+    @Override
     public IFluidHandler getFluidHandler(Direction facing) {
         return tanks;
     }
@@ -205,7 +218,7 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
     public static class FermentingBarrelMultiTank implements IFluidHandler {
 
         private final int capacity = FluidType.BUCKET_VOLUME * 2;
-        public FluidTank inputTank = new FluidTank(capacity);
+        public FluidTank inputTank = new FluidTank(capacity, TileEntityFermentingBarrel::validInput);
         public FluidTank outputTank = new FluidTank(capacity);
 
         @Override
@@ -231,37 +244,7 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
 
         @Override
         public int fill(FluidStack resource, FluidAction action) {
-            if (resource.isEmpty() || !validInput(resource))
-                return 0;
-
-            if(action.simulate())
-            {
-                if (inputTank.isEmpty())
-                    return Math.min(capacity, resource.getAmount());
-                else
-                    return Math.min(capacity - inputTank.getFluid().getAmount(), resource.getAmount());
-            }
-            else {
-                if (inputTank.isEmpty()) {
-                    inputTank.fill(new FluidStack(resource.getFluidHolder(), Math.min(capacity, resource.getAmount())), FluidAction.EXECUTE);
-                    //TODO need to set the BE dirty.
-                    return inputTank.getFluid().getAmount();
-                }
-                else {
-                    int filledAmt = capacity - inputTank.getFluid().getAmount();
-                    if (resource.getAmount() < filledAmt) {
-                        inputTank.getFluid().grow(resource.getAmount());
-                        filledAmt = resource.getAmount();
-                    }
-                    else
-                        inputTank.getFluid().setAmount(capacity);
-
-                    if (filledAmt > 0){
-                        //TODO set BE dirty
-                    }
-                    return filledAmt;
-                }
-            }
+            return inputTank.fill(resource, action);
         }
 
         public void writeNBT(ValueOutput output) {
@@ -291,7 +274,7 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
             {
                 drained = outputTank.getFluid().getAmount();
             }
-            FluidStack stack = new FluidStack(outputTank.getFluid().getFluidHolder(), drained);
+            FluidStack stack = new FluidStack(outputTank.getFluid().getFluid(), drained);
             if (action.execute() && drained > 0)
             {
                 outputTank.getFluid().shrink(drained);

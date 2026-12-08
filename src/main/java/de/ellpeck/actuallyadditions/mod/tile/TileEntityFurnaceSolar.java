@@ -47,7 +47,7 @@
 //    @Override
 //    public void updateEntity() {
 //        super.updateEntity();
-//        if (!this.level.isClientSide) {
+//        if (!this.level.isClientSide()) {
 //            int power = this.getPowerToGenerate(PRODUCE);
 //            if (this.level.isDay() && power > 0) {
 //                if (power <= this.storage.getMaxEnergyStored() - this.storage.getEnergyStored()) {

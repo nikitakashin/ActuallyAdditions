@@ -22,7 +22,7 @@ import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -35,8 +35,8 @@ public class ItemWingsOfTheBats extends ItemBase {
     public static final String THE_BAT_BAT = "the bat bat";
     public static final int MAX_FLY_TIME = 800;
 
-    public ItemWingsOfTheBats() {
-        super(ActuallyItems.defaultProps().stacksTo(1));
+    public ItemWingsOfTheBats(Properties properties) {
+        super(properties.stacksTo(1));
 
         // TODO: Lets move this somewhere global. Don't like event logic in a single place.
         //MinecraftForge.EVENT_BUS.register(this);
@@ -89,23 +89,23 @@ public class ItemWingsOfTheBats extends ItemBase {
     public void onEntityDropEvent(LivingDropsEvent event) {
         Entity source = event.getSource().getEntity();
 
-        if (event.getEntity().level() != null && !event.getEntity().level().isClientSide && source instanceof Player player) {
+        if (event.getEntity().level() != null && !event.getEntity().level().isClientSide() && source instanceof Player player) {
             //Drop Wings from Bats
             if (ConfigBoolValues.DO_BAT_DROPS.isEnabled() && event.getEntity() instanceof Bat) { //TODO: Change to CommonConfig
                 int looting = 1; //event.getLootingLevel(); TODO: Looting is gone from LivingDropsEvent
 
-                Iterable<ItemStack> equip = player.getHandSlots();
+                Iterable<ItemStack> equip = java.util.List.of(player.getMainHandItem(), player.getOffhandItem());
                 for (ItemStack stack : equip) {
                     // Todo: [port] this might not work anymore due to the way things are checked
-                    if (!stack.isEmpty() && ItemWingsOfTheBats.THE_BAT_BAT.equalsIgnoreCase(stack.getHoverName().getString()) && stack.getItem() instanceof SwordItem) {
+                    if (!stack.isEmpty() && ItemWingsOfTheBats.THE_BAT_BAT.equalsIgnoreCase(stack.getHoverName().getString()) && stack.is(ItemTags.SWORDS)) {
                         looting += 3;
                         break;
                     }
                 }
 
-                if (event.getEntity().level().random.nextInt(15) <= looting * 2) {
+                if (event.getEntity().level().getRandom().nextInt(15) <= looting * 2) {
                     LivingEntity entityLiving = event.getEntity();
-                    event.getDrops().add(new ItemEntity(event.getEntity().level(), entityLiving.getX(), entityLiving.getY(), entityLiving.getZ(), new ItemStack(ActuallyItems.BATS_WING.get(), event.getEntity().level().random.nextInt(2 + looting) + 1)));
+                    event.getDrops().add(new ItemEntity(event.getEntity().level(), entityLiving.getX(), entityLiving.getY(), entityLiving.getZ(), new ItemStack(ActuallyItems.BATS_WING.get(), event.getEntity().level().getRandom().nextInt(2 + looting) + 1)));
                 }
             }
         }
@@ -118,7 +118,7 @@ public class ItemWingsOfTheBats extends ItemBase {
             if (false &&!player.isCreative() && !player.isSpectator()) { //TODO disabled for now.
                 PlayerData.PlayerSave data = PlayerData.getDataFromPlayer(player);
 
-                if (!player.level().isClientSide) {
+                if (!player.level().isClientSide()) {
                     boolean tryDeduct = false;
                     boolean shouldSend = false;
 

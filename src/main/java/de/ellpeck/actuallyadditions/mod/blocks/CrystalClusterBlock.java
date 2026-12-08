@@ -45,8 +45,8 @@ public class CrystalClusterBlock extends FullyDirectionalBlock {
 //        Block.box(10, 0, 9, 13, 1, 11), Block.box(11, 0, 7, 12, 3, 9)
 //    ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR) ).get();
 
-    public CrystalClusterBlock(Crystals crystal) {
-        super(Block.Properties.of()
+    public CrystalClusterBlock(Properties properties, Crystals crystal) {
+        super(properties
             .instrument(NoteBlockInstrument.HAT)
             .lightLevel((e) -> 7)
             .sound(SoundType.AMETHYST_CLUSTER)
@@ -92,7 +92,7 @@ public class CrystalClusterBlock extends FullyDirectionalBlock {
         }
     }
 
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        return state.getValue(FACING).getOpposite() == facing && !state.canSurvive(level, currentPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    protected BlockState updateShape(BlockState state, LevelReader level, net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, net.minecraft.util.RandomSource random) {
+        return state.getValue(FACING).getOpposite() == facing && !state.canSurvive(level, currentPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
     }
 }

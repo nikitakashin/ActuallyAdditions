@@ -33,8 +33,8 @@ import org.jspecify.annotations.Nullable;
 
 public class BlockItemInterfaceHopping extends BlockItemInterface {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING_HOPPER;
-    public BlockItemInterfaceHopping() {
-        super();
+    public BlockItemInterfaceHopping(Properties properties) {
+        super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.DOWN));
     }
 

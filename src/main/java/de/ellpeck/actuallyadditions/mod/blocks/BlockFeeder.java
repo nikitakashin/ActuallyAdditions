@@ -26,8 +26,8 @@ import org.jspecify.annotations.Nullable;
 
 public class BlockFeeder extends BlockContainerBase {
 
-    public BlockFeeder() {
-        super(ActuallyBlocks.defaultPickProps(0.5F, 6.0F));
+    public BlockFeeder(Properties properties) {
+        super(properties);
     }
 
     @Nullable

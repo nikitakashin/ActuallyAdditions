@@ -15,7 +15,8 @@ import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
 import de.ellpeck.actuallyadditions.mod.data.PlayerData.PlayerSave;
 import de.ellpeck.actuallyadditions.mod.misc.apiimpl.LaserRelayConnectionHandler;
 import io.netty.util.internal.ConcurrentSet;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
@@ -30,7 +31,10 @@ public class WorldData extends SavedData {
 
     public static final String DATA_TAG = ActuallyAdditions.MODID + "data";
     public static final String SAVE_NAME = ActuallyAdditions.MODID + "_worldsave";
-    private static WorldData data;
+    private static final SavedDataType<WorldData> TYPE = new SavedDataType<>(
+            ActuallyAdditions.modLoc("worldsave"),
+            level -> LegacySavedData.read(level, SAVE_NAME).map(WorldData::load).orElseGet(WorldData::new),
+            level -> CompoundTag.CODEC.xmap(WorldData::load, WorldData::save));
     public final ConcurrentSet<Network> laserRelayNetworks = new ConcurrentSet<>();
     public final ConcurrentHashMap<UUID, PlayerSave> playerSaveData = new ConcurrentHashMap<>();
 
@@ -39,33 +43,26 @@ public class WorldData extends SavedData {
     }
 
     public static WorldData get(Level level) {
-        return ((ServerLevel) level).getDataStorage().computeIfAbsent(new Factory<>(WorldData::new, WorldData::load), SAVE_NAME);
+        return ((ServerLevel) level).getDataStorage().computeIfAbsent(TYPE);
     }
 
-    //TODO what in the world is this?
-    public static void clear() {
-        if (data != null) {
-            data = null;
-            ActuallyAdditions.LOGGER.info("Unloaded WorldData!");
-        }
-    }
-
-    public static WorldData load(CompoundTag compound, HolderLookup.Provider provider) {
+    private static WorldData load(CompoundTag compound) {
         WorldData worldData = new WorldData();
         worldData.laserRelayNetworks.clear();
-        ListTag networkList = compound.getList("Networks", 10);
+        ListTag networkList = compound.getListOrEmpty("Networks");
         for (int i = 0; i < networkList.size(); i++) {
-            Network network = LaserRelayConnectionHandler.readNetworkFromNBT(networkList.getCompound(i));
+            Network network = LaserRelayConnectionHandler.readNetworkFromNBT(networkList.getCompoundOrEmpty(i));
             worldData.laserRelayNetworks.add(network);
         }
 
         worldData.playerSaveData.clear();
-        ListTag playerList = compound.getList("PlayerData", 10);
+        ListTag playerList = compound.getListOrEmpty("PlayerData");
         for (int i = 0; i < playerList.size(); i++) {
-            CompoundTag player = playerList.getCompound(i);
+            CompoundTag player = playerList.getCompoundOrEmpty(i);
 
-            UUID id = player.getUUID("UUID");
-            CompoundTag data = player.getCompound("Data");
+            UUID id = player.read("UUID", UUIDUtil.CODEC).orElse(null);
+            if (id == null) continue;
+            CompoundTag data = player.getCompoundOrEmpty("Data");
 
             PlayerSave save = new PlayerSave(id);
             save.readFromNBT(data, true);
@@ -74,8 +71,8 @@ public class WorldData extends SavedData {
         return worldData;
     }
 
-    @Override
-    public CompoundTag save(CompoundTag compound, HolderLookup.Provider provider) {
+    private CompoundTag save() {
+        CompoundTag compound = new CompoundTag();
         //Laser World Data
         ListTag networkList = new ListTag();
         for (Network network : this.laserRelayNetworks) {
@@ -87,7 +84,7 @@ public class WorldData extends SavedData {
         ListTag playerList = new ListTag();
         for (PlayerSave save : this.playerSaveData.values()) {
             CompoundTag player = new CompoundTag();
-            player.putUUID("UUID", save.id);
+            player.store("UUID", UUIDUtil.CODEC, save.id);
 
             CompoundTag data = new CompoundTag();
             save.writeToNBT(data, true);

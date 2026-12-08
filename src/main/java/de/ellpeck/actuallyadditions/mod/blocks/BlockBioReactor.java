@@ -27,8 +27,8 @@ import org.jspecify.annotations.Nullable;
 
 public class BlockBioReactor extends DirectionalBlock.Container {
 
-    public BlockBioReactor() {
-        super(ActuallyBlocks.defaultPickProps(2.0F, 10.0F).sound(SoundType.METAL));
+    public BlockBioReactor(Properties properties) {
+        super(properties.sound(SoundType.METAL));
     }
 
     @Nullable

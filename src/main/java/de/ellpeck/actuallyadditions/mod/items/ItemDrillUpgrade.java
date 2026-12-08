@@ -16,7 +16,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -30,8 +30,8 @@ public class ItemDrillUpgrade extends ItemBase {
 
     public final UpgradeType type;
 
-    public ItemDrillUpgrade(UpgradeType type) {
-        super(ActuallyItems.defaultProps().stacksTo(1));
+    public ItemDrillUpgrade(Properties properties, UpgradeType type) {
+        super(properties.stacksTo(1));
         this.type = type;
     }
 
@@ -41,14 +41,14 @@ public class ItemDrillUpgrade extends ItemBase {
 
     @NonNull
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player player, @NonNull InteractionHand hand) {
+    public InteractionResult use(Level world, Player player, @NonNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!world.isClientSide && this.type == UpgradeType.PLACER) {
-            this.setSlotToPlaceFrom(stack, player.getInventory().selected);
-            player.sendSystemMessage(Component.literal("Set the slot to place from to " + (player.getInventory().selected + 1)));
-            return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+        if (!world.isClientSide() && this.type == UpgradeType.PLACER) {
+            this.setSlotToPlaceFrom(stack, player.getInventory().getSelectedSlot());
+            player.sendSystemMessage(Component.literal("Set the slot to place from to " + (player.getInventory().getSelectedSlot() + 1)));
+            return InteractionResult.SUCCESS;
         }
-        return new InteractionResultHolder<>(InteractionResult.FAIL, stack);
+        return InteractionResult.FAIL;
     }
 
     public void setSlotToPlaceFrom(ItemStack stack, int slot) {

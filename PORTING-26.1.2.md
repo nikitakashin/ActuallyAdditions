@@ -2,6 +2,16 @@
 
 This branch ports Ellpeck/ActuallyAdditions 1.3.26 (upstream commit `cd9d9c63254f471f966ee51b078afdf47af5f852`) to Minecraft 26.1.2, NeoForge 26.1.2.130 and Java 25. The upstream MIT license and credits are retained.
 
+## Build and install
+
+Run `./gradlew build` with Java 25. The runtime artifact is `build/libs/actuallyadditions-1.3.26-port.1+mc26.1.2.jar`. The build includes the checked-in recipes, models and other generated resources. The legacy data generators now live in a separate source set and still need migration before `./gradlew -PincludeDatagen runData` can regenerate those resources.
+
+## Checks against the packaged mod
+
+The dedicated server loaded the built JAR with Ex Deorum, Mekanism Version Locked, Curios and Patchouli. It resolved 110 named items and 515 recipes, loaded the bat and dungeon loot additions, and ran placed machines. A redstone pulse converted an iron ingot to an Enori Crystal. Four powered Display Stands then supplied ingredients to the Empowerer. A second check processed 80 mB of canola into refined oil and crushed cobblestone into sand for 4,000 FE.
+
+An isolated copy of ATM11 To the Sky 0.16.0-beta opened an existing world in the 26.1.2 client. The Crusher screen opened and displayed two Black Quartz after the machine processed one ore for 4,000 FE. The integrated server and the mod's recipe lookup both had 68 Crusher recipes, including the pack's clay recipe. The Ex Deorum drop tables contained Black Quartz in sand for iron, gold, diamond and netherite meshes in both sieve types. The four Farming for Blockheads market entries loaded with the pack's recipe corrections.
+
 ## Verified in an isolated dedicated server
 
 The test server loaded the recipe classes, recipe reload listener and battery classes from this branch alongside Ex Deorum 4.0 and Mekanism Version Locked 2.11. The fixture supplied stand-ins for other unfinished item, block and fluid registrations. It used the pack's eight Black Quartz recipes in a separate data pack.
@@ -22,9 +32,3 @@ The dedicated server fixtures used the actual ported machine, inventory, energy 
 - The Atomic Reconstructor converted a placed iron block using a test recipe and two dropped diamonds using the bundled Diamatine Crystal recipe. The charge fell from 3,000 to 1,750 FE, including the 1,000 FE shot cost. The fixture invoked pulse activation directly and did not verify a redstone circuit, custom lenses or rendering.
 - The Energizer finished charging a battery to 200,000 FE and the Enervator emptied a battery with 1,500 FE. Both moved their results into the output slot and accounted for the exact energy transferred. A four-item stack passed charge and discharge tests with the count conserved. Both server menus opened in the fixture. The client screens still need an in-game check.
 - Common block entity save and sync methods now use Value IO. A legacy NBT test loaded an inventory containing 17 diamonds with a repair-cost component and 12,345 FE, then produced the same tag on save. The migration preserves the existing field names. Each machine's old-world behavior still needs testing with the complete mod.
-
-## Remaining work
-
-The full mod still fails `./gradlew compileJava`. The same Gradle diagnostic dropped from 1,731 to 1,284 compiler errors during this pass. Remaining areas include block and item registration, fluid transfer, specialized inventory proxies, other machine screens and rendering, data generation, and optional integrations.
-
-The next gameplay checkpoint is to fire a complete conversion chain inside the full mod, from powering the Atomic Reconstructor to processing its crystals in the Empowerer. Before installing in ATM11, run the jar in an isolated client and dedicated server, check the machine screens and effects, retest the Black Quartz sieve drop and restart the world to confirm persistence.

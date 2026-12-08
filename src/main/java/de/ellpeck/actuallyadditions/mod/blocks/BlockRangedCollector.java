@@ -26,8 +26,8 @@ import org.jspecify.annotations.Nullable;
 
 public class BlockRangedCollector extends BlockContainerBase {
 
-    public BlockRangedCollector() {
-        super(ActuallyBlocks.defaultPickProps());
+    public BlockRangedCollector(Properties properties) {
+        super(properties);
     }
 
     @Nullable

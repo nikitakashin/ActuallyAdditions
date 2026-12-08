@@ -24,19 +24,19 @@ public class BatLootModifier extends LootModifier {
 	public static final Supplier<MapCodec<BatLootModifier>> CODEC = Suppliers.memoize(() ->
 			RecordCodecBuilder.mapCodec(inst -> codecStart(inst).apply(inst, BatLootModifier::new)));
 
-	public BatLootModifier(LootItemCondition[] conditionsIn) {
-		super(conditionsIn);
+	public BatLootModifier(LootItemCondition[] conditionsIn, int priority) {
+		super(conditionsIn, priority);
 	}
 
 	@Override
 	protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
 		RandomSource random = context.getRandom();
 		if (CommonConfig.Other.DO_BAT_DROPS.get() &&
-				context.hasParam(LootContextParams.ATTACKING_ENTITY) &&
-				context.hasParam(LootContextParams.DAMAGE_SOURCE) &&
-				context.hasParam(LootContextParams.THIS_ENTITY) &&
-				context.getParam(LootContextParams.THIS_ENTITY) instanceof Bat) {
-			Entity entity = context.getParamOrNull(LootContextParams.ATTACKING_ENTITY);
+				context.hasParameter(LootContextParams.ATTACKING_ENTITY) &&
+				context.hasParameter(LootContextParams.DAMAGE_SOURCE) &&
+				context.hasParameter(LootContextParams.THIS_ENTITY) &&
+				context.getParameter(LootContextParams.THIS_ENTITY) instanceof Bat) {
+			Entity entity = context.getOptionalParameter(LootContextParams.ATTACKING_ENTITY);
 			int looting = 1;
 			if (entity instanceof LivingEntity livingentity) {
 				looting = EnchantmentHelper.getEnchantmentLevel(livingentity.level().holderOrThrow(Enchantments.LOOTING), livingentity);

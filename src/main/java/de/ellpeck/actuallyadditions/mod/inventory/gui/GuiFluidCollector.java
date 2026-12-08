@@ -10,7 +10,7 @@
 
 package de.ellpeck.actuallyadditions.mod.inventory.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerFluidCollector;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityFluidCollector;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
@@ -30,15 +30,13 @@ public class GuiFluidCollector extends AAScreen<ContainerFluidCollector> {
     private FluidDisplay fluid;
 
     public GuiFluidCollector(ContainerFluidCollector container, Inventory inventory, Component title) {
-        super(container, inventory, title);
+        super(container, inventory, title, 176, 93 + 86);
         this.collector = container.collector;
-        this.imageWidth = 176;
-        this.imageHeight = 93 + 86;
     }
 
     @Override
-    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
-        super.render(guiGraphics, x, y, f);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
+        super.extractRenderState(guiGraphics, x, y, f);
 
         this.fluid.render(guiGraphics, x, y);
     }
@@ -50,12 +48,11 @@ public class GuiFluidCollector extends AAScreen<ContainerFluidCollector> {
     }
 
     @Override
-    public void renderBg(GuiGraphicsExtractor guiGraphics, float f, int x, int y) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
+        super.extractBackground(guiGraphics, x, y, f);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86, 256, 256);
 
-        guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86);
-
-        guiGraphics.blit(RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 93);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 93, 256, 256);
 
         this.fluid.draw(guiGraphics);
     }

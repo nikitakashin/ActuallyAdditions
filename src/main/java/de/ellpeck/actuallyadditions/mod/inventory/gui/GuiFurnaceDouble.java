@@ -10,7 +10,7 @@
 
 package de.ellpeck.actuallyadditions.mod.inventory.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerFurnaceDouble;
 import de.ellpeck.actuallyadditions.mod.network.PacketHelperClient;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityPoweredFurnace;
@@ -34,19 +34,17 @@ public class GuiFurnaceDouble extends AAScreen<ContainerFurnaceDouble> {
     private Button buttonAutoSplit;
 
     public GuiFurnaceDouble(ContainerFurnaceDouble container, Inventory inventory, Component title) {
-        super(container, inventory, title);
+        super(container, inventory, title, 176, 93 + 86);
         this.tileFurnace = container.furnace;
-        this.imageWidth = 176;
-        this.imageHeight = 93 + 86;
     }
 
     @Override
-    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
-        super.render(guiGraphics, x, y, f);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
+        super.extractRenderState(guiGraphics, x, y, f);
         this.energy.render(guiGraphics, x, y);
 
         if (this.buttonAutoSplit.isMouseOver(x, y)) {
-            guiGraphics.renderTooltip(font, Component.translatable("info.actuallyadditions.gui.autosplititems." + (tileFurnace.isAutoSplit?"on":"off")), x, y);
+            guiGraphics.setTooltipForNextFrame(font, Component.translatable("info.actuallyadditions.gui.autosplititems." + (tileFurnace.isAutoSplit?"on":"off")), x, y);
         }
     }
 
@@ -68,20 +66,19 @@ public class GuiFurnaceDouble extends AAScreen<ContainerFurnaceDouble> {
     }
 
     @Override
-    public void renderBg(@NonNull GuiGraphicsExtractor guiGraphics, float f, int x, int y) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    public void extractBackground(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y, float f) {
+        super.extractBackground(guiGraphics, x, y, f);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86, 256, 256);
 
-        guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 93, 0, 0, 176, 86);
-
-        guiGraphics.blit(RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 93);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RES_LOC, this.leftPos, this.topPos, 0, 0, 176, 93, 256, 256);
 
         if (this.tileFurnace.firstSmeltTime > 0) {
             int i = this.tileFurnace.getFirstTimeToScale(23);
-            guiGraphics.blit(RES_LOC, this.leftPos + 51, this.topPos + 40, 176, 0, 24, i);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RES_LOC, this.leftPos + 51, this.topPos + 40, 176, 0, 24, i, 256, 256);
         }
         if (this.tileFurnace.secondSmeltTime > 0) {
             int i = this.tileFurnace.getSecondTimeToScale(23);
-            guiGraphics.blit(RES_LOC, this.leftPos + 101, this.topPos + 40, 176, 22, 24, i);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RES_LOC, this.leftPos + 101, this.topPos + 40, 176, 22, 24, i, 256, 256);
         }
 
         this.energy.draw(guiGraphics);

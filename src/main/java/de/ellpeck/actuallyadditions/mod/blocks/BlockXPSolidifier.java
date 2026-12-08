@@ -25,8 +25,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 public class BlockXPSolidifier extends DirectionalBlock.Container {
-    public BlockXPSolidifier() {
-        super(ActuallyBlocks.defaultPickProps(2.5F, 10.0F));
+    public BlockXPSolidifier(Properties properties) {
+        super(properties);
     }
 
     @Nullable

@@ -112,7 +112,7 @@ public class TileEntityBreaker extends TileEntityInventoryBase implements MenuPr
             List<ItemStack> drops = Block.getDrops(stateToBreak, (ServerLevel) this.level, breakCoords, this.level.getBlockEntity(breakCoords));
             float chance = WorldUtil.fireFakeHarvestEventsForDropChance(this, this.level, breakCoords);
 
-            if (chance > 0 && this.level.random.nextFloat() <= chance) {
+            if (chance > 0 && this.level.getRandom().nextFloat() <= chance) {
                 if (StackUtil.canAddAll(this.inv, drops, false)) {
                     this.level.levelEvent(2001, breakCoords, Block.getId(this.level.getBlockState(breakCoords)));
                     this.level.setBlockAndUpdate(breakCoords, Blocks.AIR.defaultBlockState());

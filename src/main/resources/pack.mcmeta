@@ -1,8 +1,7 @@
 {
   "pack": {
-    "description": {
-      "text": "actuallyadditions resources"
-    },
-    "pack_format": 34
+    "description": {"text": "Actually Additions resources"},
+    "min_format": [84, 0],
+    "max_format": [101, 1]
   }
 }

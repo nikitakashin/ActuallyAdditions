@@ -49,16 +49,16 @@ public class ContainerFilter extends AbstractContainerMenu {
             }
         }
         for (int i = 0; i < 9; i++) {
-            if (i == inventory.selected) {
+            if (i == inventory.getSelectedSlot()) {
                 this.addSlot(new SlotImmovable(inventory, i, 8 + i * 18, 152));
             } else {
                 this.addSlot(new Slot(inventory, i, 8 + i * 18, 152));
             }
         }
 
-        ItemStack stack = inventory.getSelected();
+        ItemStack stack = inventory.getSelectedItem();
         if (SlotFilter.isFilter(stack)) {
-            DrillItem.loadSlotsFromNBT(this.filterInventory, inventory.getSelected());
+            DrillItem.loadSlotsFromNBT(this.filterInventory, inventory.getSelectedItem());
         }
     }
 
@@ -110,7 +110,7 @@ public class ContainerFilter extends AbstractContainerMenu {
     public void clicked(int slotId, int dragType, ContainerInput clickTypeIn, Player player) {
         if (SlotFilter.checkFilter(this, slotId, player)) {
             return; //TODO: Check if this is correct, used to return ItemStack.EMPTY
-        } else if (clickTypeIn == ContainerInput.SWAP && dragType == this.inventory.selected) {
+        } else if (clickTypeIn == ContainerInput.SWAP && dragType == this.inventory.getSelectedSlot()) {
             return; //TODO: Check if this is correct, used to return ItemStack.EMPTY
         } else {
             super.clicked(slotId, dragType, clickTypeIn, player);
@@ -119,9 +119,9 @@ public class ContainerFilter extends AbstractContainerMenu {
 
     @Override
     public void removed(Player player) {
-        ItemStack stack = this.inventory.getSelected();
+        ItemStack stack = this.inventory.getSelectedItem();
         if (SlotFilter.isFilter(stack)) {
-            DrillItem.writeSlotsToNBT(this.filterInventory, this.inventory.getSelected());
+            DrillItem.writeSlotsToNBT(this.filterInventory, this.inventory.getSelectedItem());
         }
         super.removed(player);
     }

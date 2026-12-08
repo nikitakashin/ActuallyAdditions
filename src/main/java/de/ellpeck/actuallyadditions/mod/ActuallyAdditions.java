@@ -18,7 +18,6 @@ import de.ellpeck.actuallyadditions.mod.components.ActuallyComponents;
 import de.ellpeck.actuallyadditions.mod.config.ClientConfig;
 import de.ellpeck.actuallyadditions.mod.config.CommonConfig;
 import de.ellpeck.actuallyadditions.mod.crafting.ActuallyRecipes;
-import de.ellpeck.actuallyadditions.mod.data.WorldData;
 import de.ellpeck.actuallyadditions.mod.entity.InitEntities;
 import de.ellpeck.actuallyadditions.mod.event.CommonEvents;
 import de.ellpeck.actuallyadditions.mod.fluids.InitFluids;
@@ -26,12 +25,10 @@ import de.ellpeck.actuallyadditions.mod.gen.ActuallyBiomeModifiers;
 import de.ellpeck.actuallyadditions.mod.gen.ActuallyVillages;
 import de.ellpeck.actuallyadditions.mod.gen.village.ActuallyPOITypes;
 import de.ellpeck.actuallyadditions.mod.gen.village.ActuallyVillagers;
-import de.ellpeck.actuallyadditions.mod.gen.village.InitVillager;
 import de.ellpeck.actuallyadditions.mod.inventory.ActuallyContainers;
 import de.ellpeck.actuallyadditions.mod.items.ActuallyItems;
 import de.ellpeck.actuallyadditions.mod.items.Worm;
 import de.ellpeck.actuallyadditions.mod.lootmodifier.ActuallyLootModifiers;
-import de.ellpeck.actuallyadditions.mod.material.ArmorMaterials;
 import de.ellpeck.actuallyadditions.mod.misc.apiimpl.LaserRelayConnectionHandler;
 import de.ellpeck.actuallyadditions.mod.misc.apiimpl.MethodHandler;
 import de.ellpeck.actuallyadditions.mod.network.PacketHandler;
@@ -86,7 +83,6 @@ public class ActuallyAdditions {
         ActuallyComponents.init(eventBus);
         ActuallyLootModifiers.init(eventBus);
         ActuallyContainers.init(eventBus);
-        ArmorMaterials.init(eventBus);
         InitEntities.init(eventBus);
         InitFluids.init(eventBus);
         ActuallyBiomeModifiers.init(eventBus);
@@ -96,7 +92,6 @@ public class ActuallyAdditions {
 
         NeoForge.EVENT_BUS.addListener(this::serverStarted);
         NeoForge.EVENT_BUS.addListener(this::serverStopped);
-        NeoForge.EVENT_BUS.addListener(InitVillager::setupTrades);
         NeoForge.EVENT_BUS.register(new CommonEvents());
 //        NeoForge.EVENT_BUS.register(new DungeonLoot());
         NeoForge.EVENT_BUS.addListener(ActuallyAdditions::reloadEvent);
@@ -160,7 +155,6 @@ public class ActuallyAdditions {
     public void serverStopped(ServerStoppedEvent event) {
         // TODO: [port] check if this is needed
         ResourceReloader.update(RecipeMap.EMPTY);
-        WorldData.clear();
     }
 
     public static Identifier modLoc(String path) {

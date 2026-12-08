@@ -75,7 +75,7 @@ public class MiningLensRecipeCategory implements IRecipeCategory<MiningLensRecip
 
         builder.addSlot(RecipeIngredientRole.INPUT, 5, 19).addIngredients(recipe.getInput());
         builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 26, 19).addItemStack(RECONSTRUCTOR);
-        builder.addSlot(RecipeIngredientRole.CATALYST, 42, 19).addItemStack(new ItemStack(ActuallyItems.LENS_OF_THE_MINER.get()));
+        builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 42, 19).addItemStack(new ItemStack(ActuallyItems.LENS_OF_THE_MINER.get()));
 
         builder.addSlot(RecipeIngredientRole.OUTPUT, 67, 19).addItemStack(recipe.getResultItem(registries));
     }
@@ -87,9 +87,9 @@ public class MiningLensRecipeCategory implements IRecipeCategory<MiningLensRecip
         Minecraft mc = Minecraft.getInstance();
 
         Component component = Component.translatable("jei.actuallyadditions.mining_lens.weight");
-        guiGraphics.drawString(mc.font, component, 2, 42, 0, false);
+        guiGraphics.text(mc.font, component, 2, 42, 0, false);
 
         String weight = String.valueOf(recipe.getWeight());
-        guiGraphics.drawString(mc.font, weight, 16 - mc.font.width(weight) / 2, 52, 0, false);
+        guiGraphics.text(mc.font, weight, 16 - mc.font.width(weight) / 2, 52, 0, false);
     }
 }

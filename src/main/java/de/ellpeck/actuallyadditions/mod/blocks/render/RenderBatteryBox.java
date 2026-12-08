@@ -17,30 +17,25 @@ import de.ellpeck.actuallyadditions.mod.items.ItemBattery;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityBatteryBox;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
 import de.ellpeck.actuallyadditions.mod.util.Lang;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import org.joml.Matrix4f;
-
-import java.util.Optional;
 
 
-public class RenderBatteryBox implements BlockEntityRenderer<TileEntityBatteryBox> {
+
+public class RenderBatteryBox extends MachineRenderer<TileEntityBatteryBox> {
     public RenderBatteryBox(BlockEntityRendererProvider.Context context) {
     }
 
     @Override
-    public void render(TileEntityBatteryBox tile, float partialTicks, PoseStack matrices, MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
+    protected void extract(TileEntityBatteryBox tile, float partialTicks, PoseStack matrices, MachineRenderState buffer, int combinedLight, int combinedOverlay) {
         ItemStack stack = tile.inv.getStackInSlot(0);
-        if (stack.isEmpty() || !(stack.getItem() instanceof ItemBattery)) {
+        if (stack.isEmpty() || !(stack.getItem() instanceof ItemBattery battery)) {
             return;
         }
 
@@ -52,23 +47,26 @@ public class RenderBatteryBox implements BlockEntityRenderer<TileEntityBatteryBo
         matrices.scale(0.0075F, 0.0075F, 0.0075F);
         matrices.translate(0F, 0F, -60F);
 
-        Optional.ofNullable(stack.getCapability(Capabilities.EnergyStorage.ITEM)).ifPresent(cap -> {
+        {
             Font font = Minecraft.getInstance().font;
 
-            String energyTotal = Lang.cleanEnergyValues(cap, false);
+            String energyTotal = Lang.cleanEnergyValues(battery.getEnergyStored(stack), battery.getMaxEnergyStored(stack), false);
             Component energyName = Component.translatable("misc.actuallyadditions.power_name_long");
             float backgroundOpacity = Minecraft.getInstance().options.getBackgroundOpacity(0.25F);
             int j = (int) (backgroundOpacity * 255.0F) << 24;
 
+            float totalX = -font.width(energyTotal) / 2F;
+            float nameX = -font.width(energyName) / 2F;
             for (int i = 0; i < 4; i++) {
-                Matrix4f pose = matrices.last().pose();
-                font.drawInBatch(energyTotal, -font.width(energyTotal) / 2F, 10F, 0xFFFFFF, false, pose, buffer, Font.DisplayMode.NORMAL, j, combinedLight);
-                font.drawInBatch(energyName, -font.width(energyName) / 2F, 20F, 0xFFFFFF, false, pose, buffer, Font.DisplayMode.NORMAL, j, combinedLight);
+                buffer.add(matrices, (pose, collector) -> {
+                    collector.submitText(pose, totalX, 10F, Component.literal(energyTotal).getVisualOrderText(), false, Font.DisplayMode.NORMAL, combinedLight, -1, j, 0);
+                    collector.submitText(pose, nameX, 20F, energyName.getVisualOrderText(), false, Font.DisplayMode.NORMAL, combinedLight, -1, j, 0);
+                });
 
                 matrices.translate(-60F, 0F, 60F);
                 matrices.mulPose(Axis.YP.rotationDegrees(90));
             }
-        });
+        }
 
         matrices.popPose(); // text rotation
         matrices.popPose(); // rotation + centering

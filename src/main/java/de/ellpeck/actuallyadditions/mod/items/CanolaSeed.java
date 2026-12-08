@@ -12,7 +12,8 @@ import net.minecraft.world.level.material.Fluid;
 
 public class CanolaSeed extends ItemBase {
     public boolean empowered;
-    public CanolaSeed(boolean empowered) {
+    public CanolaSeed(Properties properties, boolean empowered) {
+        super(properties);
         this.empowered = empowered;
     }
 
@@ -23,7 +24,7 @@ public class CanolaSeed extends ItemBase {
 
     @Override
     public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
-        if (!entity.level().isClientSide) {
+        if (!entity.level().isClientSide()) {
             if (stack != null) {
                 BlockPos pos = entity.blockPosition();
                 BlockState state = entity.level().getBlockState(pos);
@@ -34,7 +35,7 @@ public class CanolaSeed extends ItemBase {
                     if (fluid != null && fluid == (empowered
                         ? InitFluids.CRYSTALLIZED_OIL.get()
                         : InitFluids.REFINED_CANOLA_OIL.get())) {
-                        entity.kill();
+                        entity.discard();
                         entity.level().setBlockAndUpdate(pos, (empowered
                             ? InitFluids.EMPOWERED_OIL.getBlock()
                             : InitFluids.CRYSTALLIZED_OIL.getBlock()).defaultBlockState());

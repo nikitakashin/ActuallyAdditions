@@ -32,8 +32,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class BlockCoalGenerator extends DirectionalBlock.Container {
-    public BlockCoalGenerator() {
-        super(ActuallyBlocks.defaultPickProps().sound(SoundType.METAL).randomTicks());
+    public BlockCoalGenerator(Properties properties) {
+        super(properties.sound(SoundType.METAL).randomTicks());
     }
 
     @Nullable

@@ -27,7 +27,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
@@ -36,11 +36,13 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.TooltipDisplay;
-import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.component.Tool;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemContainerContents;
-import net.minecraft.world.item.component.Unbreakable;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
@@ -60,16 +62,15 @@ import java.util.function.Consumer;
 public class DrillItem extends ItemEnergy {
     public static final int HARVEST_LEVEL = 4;
     private static final int ENERGY_USE = 100;
-    private static final List<ItemAbility> ACTIONS = List.of(ItemAbilities.SHOVEL_DIG, ItemAbilities.PICKAXE_DIG);
 
     private final ItemAttributeModifiers attributes_unpowered;
     private final ItemAttributeModifiers attributes_powered;
 
-    public DrillItem() {
-        super(ActuallyItems.defaultProps()
+    public DrillItem(Properties properties) {
+        super(properties
                 .stacksTo(1)
-                .component(DataComponents.UNBREAKABLE, new Unbreakable(false))
-                .component(DataComponents.TOOL, Tiers.NETHERITE.createToolProperties(ActuallyTags.Blocks.MINEABLE_WITH_DRILL))
+                .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                .component(DataComponents.TOOL, drillTool())
                 , 250000, 1000);
 
         attributes_unpowered = ItemAttributeModifiers.builder()
@@ -83,10 +84,12 @@ public class DrillItem extends ItemEnergy {
                 .build();
     }
 
-    @Override
-    public boolean canPerformAction(@NonNull ItemStack stack, @NonNull ItemAbility toolAction) {
-        return ACTIONS.contains(toolAction);
+    private static Tool drillTool() {
+        var blocks = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
+        return new Tool(List.of(Tool.Rule.deniesDrops(blocks.getOrThrow(ToolMaterial.NETHERITE.incorrectBlocksForDrops())),
+                Tool.Rule.minesAndDrops(blocks.getOrThrow(ActuallyTags.Blocks.MINEABLE_WITH_DRILL), ToolMaterial.NETHERITE.speed())), 1, 1, true);
     }
+
 
     /**
      * Gets all of the Slots from NBT
@@ -216,11 +219,11 @@ public class DrillItem extends ItemEnergy {
 
     @NonNull
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, @NonNull Player player, @NonNull InteractionHand hand) {
-        if (!world.isClientSide && player.isShiftKeyDown() && hand == InteractionHand.MAIN_HAND) {
+    public InteractionResult use(Level world, @NonNull Player player, @NonNull InteractionHand hand) {
+        if (!world.isClientSide() && player.isShiftKeyDown() && hand == InteractionHand.MAIN_HAND) {
             player.openMenu(new SimpleMenuProvider((id, inv, p) -> new ContainerDrill(id, inv), Component.translatable("container.actuallyadditions.drill")));
         }
-        return new InteractionResultHolder<>(InteractionResult.PASS, player.getItemInHand(hand));
+        return InteractionResult.PASS;
     }
 
     @NonNull

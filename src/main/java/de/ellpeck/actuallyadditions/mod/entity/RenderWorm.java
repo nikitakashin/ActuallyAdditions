@@ -13,52 +13,58 @@ package de.ellpeck.actuallyadditions.mod.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import de.ellpeck.actuallyadditions.mod.items.ActuallyItems;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 
 
-public class RenderWorm extends EntityRenderer<EntityWorm> {
+public class RenderWorm extends EntityRenderer<EntityWorm, RenderWorm.State> {
 
     private ItemStack stack;
     private ItemStack snailStack;
 
     public RenderWorm(EntityRendererProvider.Context context) {
         super(context);
-
-        stack = new ItemStack(ActuallyItems.WORM.get());
-        snailStack = new ItemStack(ActuallyItems.WORM.get());
-        snailStack.set(DataComponents.CUSTOM_NAME, Component.literal("Snail Mail"));
     }
 
-    @Override
-    public void render(EntityWorm worm, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-        Component customName = worm.getCustomName();
-        boolean isSnail = customName != null && customName.getString().equalsIgnoreCase("snail mail");
+    public static class State extends EntityRenderState {
+        final ItemStackRenderState item = new ItemStackRenderState();
+        float angle;
+    }
+
+    @Override public State createRenderState() { return new State(); }
+
+    @Override public void extractRenderState(EntityWorm worm, State state, float partialTick) {
+        super.extractRenderState(worm, state, partialTick);
+        if (stack == null) {
+            stack = ActuallyItems.WORM.get().getDefaultInstance();
+            snailStack = stack.copy();
+            snailStack.set(DataComponents.CUSTOM_NAME, Component.literal("Snail Mail"));
+        }
+        Component name = worm.getCustomName();
+        boolean snail = name != null && "snail mail".equalsIgnoreCase(name.getString());
+        Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.item, snail ? snailStack : stack,
+                ItemDisplayContext.FIXED, worm.level(), null, worm.getId());
+        state.angle = -(float)(Util.getMillis() / 70D % 360);
+    }
+
+    @Override public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         poseStack.pushPose();
         poseStack.translate(0, 0.75F, 0);
-        double boop = Util.getMillis() / 70D;
-        poseStack.mulPose(Axis.YP.rotationDegrees(-(float) (boop % 360)));
-        poseStack.translate(0,0,0.4);
-        Minecraft.getInstance().getItemRenderer().renderStatic(
-                isSnail? snailStack:stack, ItemDisplayContext.FIXED, packedLight, OverlayTexture.NO_OVERLAY, poseStack, bufferSource, null, 0
-        );
-
+        poseStack.mulPose(Axis.YP.rotationDegrees(state.angle));
+        poseStack.translate(0, 0, 0.4);
+        state.item.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         poseStack.popPose();
-    }
-
-    @Override
-    public Identifier getTextureLocation(EntityWorm worm) {
-        return InventoryMenu.BLOCK_ATLAS;
     }
 }

@@ -30,7 +30,7 @@ public class ItemFertilizer extends ItemBase {
     public InteractionResult useOn(UseOnContext context) {
         ItemStack stack = context.getItemInHand();
         if (BoneMealItem.applyBonemeal(stack, context.getLevel(), context.getClickedPos(), context.getPlayer())) {
-            if (!context.getLevel().isClientSide) {
+            if (!context.getLevel().isClientSide()) {
                 context.getLevel().levelEvent(2005, context.getClickedPos(), 0);
             }
             return InteractionResult.SUCCESS;

@@ -31,8 +31,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class BlockCoffeeMachine extends DirectionalBlock.Container {
-    public BlockCoffeeMachine() {
-        super(ActuallyBlocks.defaultPickProps().sound(SoundType.METAL));
+    public BlockCoffeeMachine(Properties properties) {
+        super(properties.sound(SoundType.METAL));
     }
 
     @Override

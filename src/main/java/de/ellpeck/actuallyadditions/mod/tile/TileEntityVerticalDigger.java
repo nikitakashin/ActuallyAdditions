@@ -100,7 +100,7 @@ public class TileEntityVerticalDigger extends TileEntityInventoryBase implements
             tile.serverTick();
 
             if (!tile.isRedstonePowered && tile.ticksElapsed % 5 == 0) {
-                int minHeight = level.getMinBuildHeight();
+                int minHeight = level.getMinY();
                 if (tile.checkY != minHeight) {
                     int range = TileEntityPhantomface.upgradeRange(DEFAULT_RANGE, level, pos);
                     if (tile.checkY < minHeight) {
@@ -144,13 +144,13 @@ public class TileEntityVerticalDigger extends TileEntityInventoryBase implements
 
             BlockState state = this.level.getBlockState(pos);
             Block block = state.getBlock();
-            ItemStack stack = block.getCloneItemStack(state, new BlockHitResult(new Vec3(0, 0, 0), Direction.DOWN, pos, false), this.level, pos, FakePlayerFactory.getMinecraft((ServerLevel) this.level));
+            ItemStack stack = block.getCloneItemStack(this.level, pos, state, false, FakePlayerFactory.getMinecraft((ServerLevel) this.level));
             if (!state.isAir()) {
                 if (fakePickaxe.isCorrectToolForDrops(state) && state.getDestroySpeed(this.level, pos) >= 0F && this.isMinable(state, stack)) {
                     List<ItemStack> drops = Block.getDrops(state, (ServerLevel) this.level, pos, this.level.getBlockEntity(pos));
                     float chance = WorldUtil.fireFakeHarvestEventsForDropChance(this, this.level, pos);
 
-                    if (chance > 0 && this.level.random.nextFloat() <= chance) {
+                    if (chance > 0 && this.level.getRandom().nextFloat() <= chance) {
                         if (StackUtil.canAddAll(this.inv, drops, false)) {
                             this.level.levelEvent(2001, pos, Block.getId(state));
                             this.level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
@@ -226,7 +226,7 @@ public class TileEntityVerticalDigger extends TileEntityInventoryBase implements
             this.sendUpdate();
         } else if (buttonID == 1) {
             this.checkX = 0;
-            this.checkY = player.level().getMinBuildHeight() - 1;
+            this.checkY = player.level().getMinY() - 1;
             this.checkZ = 0;
         }
     }
@@ -235,7 +235,7 @@ public class TileEntityVerticalDigger extends TileEntityInventoryBase implements
     public void onLoad() {
         super.onLoad();
         if (this.level != null)
-            this.checkY = level.getMinBuildHeight() - 1;
+            this.checkY = level.getMinY() - 1;
     }
 
     @Override

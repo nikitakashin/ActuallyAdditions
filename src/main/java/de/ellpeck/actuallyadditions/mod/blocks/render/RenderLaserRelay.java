@@ -21,10 +21,8 @@ import de.ellpeck.actuallyadditions.mod.items.ItemLaserWrench;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityLaserRelay;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
 import io.netty.util.internal.ConcurrentSet;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,7 +35,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public class RenderLaserRelay implements BlockEntityRenderer<TileEntityLaserRelay> {
+public class RenderLaserRelay extends MachineRenderer<TileEntityLaserRelay> {
 
     private static final int COLOR = 16711680;
     private static final int COLOR_ITEM = 31760;
@@ -48,7 +46,7 @@ public class RenderLaserRelay implements BlockEntityRenderer<TileEntityLaserRela
     }
 
     @Override
-    public void render(TileEntityLaserRelay tile, float partialTicks, PoseStack matrices, MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
+    protected void extract(TileEntityLaserRelay tile, float partialTicks, PoseStack matrices, MachineRenderState buffer, int combinedLight, int combinedOverlay) {
         TileEntityLaserRelay relay = tile;
         BlockState state = tile.getBlockState();
         boolean hasInvis = false;
@@ -122,7 +120,7 @@ public class RenderLaserRelay implements BlockEntityRenderer<TileEntityLaserRela
     }
 
     @Override
-    public boolean shouldRenderOffScreen(TileEntityLaserRelay tile) {
+    public boolean shouldRenderOffScreen() {
         return true;
     }
 

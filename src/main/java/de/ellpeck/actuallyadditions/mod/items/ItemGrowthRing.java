@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.items;
 
+import org.jspecify.annotations.Nullable;
+import net.minecraft.world.entity.EquipmentSlot;
 import de.ellpeck.actuallyadditions.mod.items.base.ItemEnergy;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -28,13 +30,13 @@ import java.util.List;
 
 public class ItemGrowthRing extends ItemEnergy {
 
-    public ItemGrowthRing() {
-        super(1000000, 2000);
+    public ItemGrowthRing(Properties properties) {
+        super(properties.stacksTo(1), 1000000, 2000);
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level world, Entity entity, int itemSlot, boolean isSelected) {
-        if (!(entity instanceof Player player) || world.isClientSide || entity.isShiftKeyDown()) {
+    public void inventoryTick(ItemStack stack, ServerLevel world, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!(entity instanceof Player player) || world.isClientSide() || entity.isShiftKeyDown()) {
             return;
         }
 
@@ -66,10 +68,10 @@ public class ItemGrowthRing extends ItemEnergy {
                 if (!blocks.isEmpty()) {
                     for (int i = 0; i < 45; i++) {
                         if (this.getEnergyStored(stack) >= energyUse) {
-                            BlockPos pos = blocks.get(world.random.nextInt(blocks.size()));
+                            BlockPos pos = blocks.get(world.getRandom().nextInt(blocks.size()));
 
                             BlockState state = world.getBlockState(pos);
-                            state.randomTick((ServerLevel) world, pos, world.random);
+                            state.randomTick(world, pos, world.getRandom());
 
                             //Show Particles if Metadata changed
                             BlockState newState = world.getBlockState(pos);

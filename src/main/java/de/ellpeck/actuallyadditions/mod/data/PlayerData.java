@@ -20,13 +20,13 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class PlayerData {
     private static PlayerSave clientData = null;
     public static PlayerSave getDataFromPlayer(Player player) {
-        if (!(player.getCommandSenderWorld() instanceof ServerLevel)) {
+        if (!(player.level() instanceof ServerLevel)) {
             if (clientData == null) {
                 clientData = new PlayerSave(player.getUUID());
             }
             return clientData;
         }
-        WorldData worldData = WorldData.get(player.getCommandSenderWorld());
+        WorldData worldData = WorldData.get(player.level());
         ConcurrentHashMap<UUID, PlayerSave> data = worldData.playerSaveData;
         UUID id = player.getUUID();
 
@@ -65,11 +65,11 @@ public final class PlayerData {
         }
 
         public void readFromNBT(CompoundTag compound, boolean savingToFile) {
-            this.bookGottenAlready = compound.getBoolean("BookGotten");
+            this.bookGottenAlready = compound.getBooleanOr("BookGotten", false);
 //            this.didBookTutorial = compound.getBoolean("DidTutorial");
 
-            this.hasBatWings = compound.getBoolean("HasBatWings");
-            this.batWingsFlyTime = compound.getInt("BatWingsFlyTime");
+            this.hasBatWings = compound.getBooleanOr("HasBatWings", false);
+            this.batWingsFlyTime = compound.getIntOr("BatWingsFlyTime", 0);
 
 //            ListTag bookmarks = compound.getList("Bookmarks", 8);
 //            this.loadBookmarks(bookmarks);
@@ -78,7 +78,7 @@ public final class PlayerData {
 //            this.loadTrials(trials);
 
             if (!savingToFile) {
-                this.shouldDisableBatWings = compound.getBoolean("ShouldDisableWings");
+                this.shouldDisableBatWings = compound.getBooleanOr("ShouldDisableWings", false);
             }
         }
 

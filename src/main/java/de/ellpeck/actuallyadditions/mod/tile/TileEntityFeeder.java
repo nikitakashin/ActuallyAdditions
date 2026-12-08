@@ -114,10 +114,10 @@ public class TileEntityFeeder extends TileEntityInventoryBase implements MenuPro
     private void feedAnimal(Animal animal) {
         animal.setInLove(null);
         for (int i = 0; i < 7; i++) {
-            double d = animal.level().random.nextGaussian() * 0.02D;
-            double d1 = animal.level().random.nextGaussian() * 0.02D;
-            double d2 = animal.level().random.nextGaussian() * 0.02D;
-            animal.level().addParticle(ParticleTypes.HEART, animal.getX() + animal.level().random.nextFloat() * animal.getBbWidth() * 2.0F - animal.getBbWidth(), animal.getY() + 0.5D + animal.level().random.nextFloat() * animal.getBbHeight(), animal.getZ() + animal.level().random.nextFloat() * animal.getBbWidth() * 2.0F - animal.getBbWidth(), d, d1, d2);
+            double d = animal.level().getRandom().nextGaussian() * 0.02D;
+            double d1 = animal.level().getRandom().nextGaussian() * 0.02D;
+            double d2 = animal.level().getRandom().nextGaussian() * 0.02D;
+            animal.level().addParticle(ParticleTypes.HEART, animal.getX() + animal.level().getRandom().nextFloat() * animal.getBbWidth() * 2.0F - animal.getBbWidth(), animal.getY() + 0.5D + animal.level().getRandom().nextFloat() * animal.getBbHeight(), animal.getZ() + animal.level().getRandom().nextFloat() * animal.getBbWidth() * 2.0F - animal.getBbWidth(), d, d1, d2);
         }
     }
 

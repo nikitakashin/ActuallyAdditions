@@ -29,6 +29,8 @@ public final class InitFluids {
     public static final FluidAA EMPOWERED_OIL = new FluidAA("empowered_oil", "fluid/empowered_oil");
 
 
+    public static final java.util.List<FluidAA> ALL = java.util.List.of(CANOLA_OIL, REFINED_CANOLA_OIL, CRYSTALLIZED_OIL, EMPOWERED_OIL);
+
     public static void init(IEventBus bus) {
         FLUIDS.register(bus);
         FLUID_TYPES.register(bus);

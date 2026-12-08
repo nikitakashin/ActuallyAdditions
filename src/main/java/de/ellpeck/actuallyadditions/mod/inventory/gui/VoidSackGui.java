@@ -10,7 +10,7 @@
 
 package de.ellpeck.actuallyadditions.mod.inventory.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
 import de.ellpeck.actuallyadditions.mod.inventory.VoidSackContainer;
 import de.ellpeck.actuallyadditions.mod.network.packet.ButtonToContainerPacket;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
@@ -20,7 +20,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import org.jspecify.annotations.NonNull;
 import java.util.ArrayList;
@@ -35,9 +35,7 @@ public class VoidSackGui extends AAScreen<VoidSackContainer> {
     private Button buttonAutoInsert;
 
     public VoidSackGui(VoidSackContainer container, Inventory inventory, Component title) {
-        super(container, inventory, title);
-        this.imageWidth = 176;
-        this.imageHeight = 90 + 43;
+        super(container, inventory, title, 176, 90 + 43);
         this.container = container;
     }
 
@@ -62,8 +60,8 @@ public class VoidSackGui extends AAScreen<VoidSackContainer> {
     }
 
     public void buttonClicked(int id) {
-        PacketDistributor.sendToServer(new ButtonToContainerPacket(
-                minecraft.level.dimension().location(),
+        ClientPacketDistributor.sendToServer(new ButtonToContainerPacket(
+                minecraft.level.dimension().identifier(),
                 minecraft.player.getId(),
                 id
         ));
@@ -76,8 +74,8 @@ public class VoidSackGui extends AAScreen<VoidSackContainer> {
     }
 
     @Override
-    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.render(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
         this.filter.drawHover(guiGraphics, mouseX, mouseY);
 
         if (this.buttonAutoInsert.isMouseOver(mouseX, mouseY)) {
@@ -87,16 +85,15 @@ public class VoidSackGui extends AAScreen<VoidSackContainer> {
                 : "Off")).withStyle(ChatFormatting.BOLD));
             text.add(Component.literal("Turn this on to make items that get picked up automatically go into the bag.")); //TODO how to word wrap these to 200?
             text.add(Component.literal("Note that this WON'T work when you are holding the bag in your hand.").withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.ITALIC)); //TODO this too
-            guiGraphics.renderTooltip(font, text, Optional.empty(), mouseX, mouseY); //TODO i have no idea what im doing here...
+            guiGraphics.setTooltipForNextFrame(font, text, Optional.empty(), mouseX, mouseY); //TODO i have no idea what im doing here...
         }
     }
 
     @Override
-    protected void renderBg(GuiGraphicsExtractor guiGraphics, float partialTicks, int x, int y) {
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
+        super.extractBackground(guiGraphics, x, y, partialTicks);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 43, 0, 0, 176, 86, 256, 256);
 
-        guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.leftPos, this.topPos + 43, 0, 0, 176, 86);
-
-        guiGraphics.blit( RES_LOC_VOID, this.leftPos, this.topPos, 0, 0, 176, 43);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RES_LOC_VOID, this.leftPos, this.topPos, 0, 0, 176, 43, 256, 256);
     }
 }
