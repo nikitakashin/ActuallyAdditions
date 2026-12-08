@@ -21,7 +21,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -41,8 +40,8 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 public class BlockCrusher extends BlockContainerBase {
     private final boolean isDouble;
 
-    public BlockCrusher(boolean isDouble) {
-        super(ActuallyBlocks.defaultPickProps().sound(SoundType.METAL).randomTicks());
+    public BlockCrusher(Properties properties, boolean isDouble) {
+        super(properties.sound(SoundType.METAL).randomTicks().lightLevel(state -> state.getValue(LIT) ? 12 : 0));
         this.isDouble = isDouble;
         this.registerDefaultState(getStateDefinition().any().setValue(HORIZONTAL_FACING, Direction.NORTH).setValue(LIT, false));
     }
@@ -59,8 +58,8 @@ public class BlockCrusher extends BlockContainerBase {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> entityType) {
         return this.isDouble
-            ? level.isClientSide? TileEntityCrusherDouble::clientTick : TileEntityCrusherDouble::serverTick
-            : level.isClientSide? TileEntityCrusher::clientTick : TileEntityCrusher::serverTick;
+            ? level.isClientSide() ? TileEntityCrusherDouble::clientTick : TileEntityCrusherDouble::serverTick
+            : level.isClientSide() ? TileEntityCrusher::clientTick : TileEntityCrusher::serverTick;
     }
 
     @Override
@@ -94,10 +93,4 @@ public class BlockCrusher extends BlockContainerBase {
         builder.add(LIT).add(HORIZONTAL_FACING);
     }
 
-    @Override
-    public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
-        return state.getValue(LIT)
-                ? 12
-                : 0;
-    }
 }

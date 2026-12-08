@@ -38,7 +38,8 @@ import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.level.BlockEvent.BreakEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -119,15 +120,9 @@ public final class WorldUtil {
             Direction opp = sideTo == null
                 ? null
                 : sideTo.getOpposite();
-            IEnergyStorage handlerFrom = level.getCapability(Capabilities.EnergyStorage.BLOCK, posFrom, sideTo);
-            IEnergyStorage handlerTo = level.getCapability(Capabilities.EnergyStorage.BLOCK, posTo, opp);
-            if (handlerFrom != null && handlerTo != null) {
-                int drain = handlerFrom.extractEnergy(maxTransfer, true);
-                if (drain > 0) {
-                    int filled = handlerTo.receiveEnergy(drain, false);
-                    handlerFrom.extractEnergy(filled, false);
-                }
-            }
+            EnergyHandler from = level.getCapability(Capabilities.Energy.BLOCK, posFrom, sideTo);
+            EnergyHandler to = level.getCapability(Capabilities.Energy.BLOCK, posTo, opp);
+            EnergyHandlerUtil.move(from, to, maxTransfer, null);
         }
     }
 

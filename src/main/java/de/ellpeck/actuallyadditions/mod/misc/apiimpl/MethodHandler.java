@@ -141,7 +141,7 @@ public class MethodHandler implements IMethodHandler {
     public void addEffectToStack(ItemStack stack, MobEffectInstance effect) {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag(); //TODO move effects to a component
 
-        int prevCounter = tag.getInt("Counter");
+        int prevCounter = tag.getIntOr("Counter", 0);
         CompoundTag compound = new CompoundTag();
         compound.putString("ID", BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect().value()).toString());
         compound.putInt("Duration", effect.getDuration());
@@ -158,17 +158,17 @@ public class MethodHandler implements IMethodHandler {
     public MobEffectInstance[] getEffectsFromStack(ItemStack stack) {
         ArrayList<MobEffectInstance> effects = new ArrayList<>();
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag(); //TODO move effects to a component
-        int counter = tag.getInt("Counter");
+        int counter = tag.getIntOr("Counter", 0);
         while (counter > 0) {
-            CompoundTag compound = tag.getCompound(counter + "");
-            String id =  compound.getString("ID");
+            CompoundTag compound = tag.getCompoundOrEmpty(counter + "");
+            String id =  compound.getStringOr("ID", "");
             Identifier effectID = id.isEmpty() ? Identifier.tryParse("speed") : Identifier.tryParse(id);
-            Holder<MobEffect> effect = BuiltInRegistries.MOB_EFFECT.getHolder(effectID).orElse(null);
+            Holder<MobEffect> effect = effectID == null ? null : BuiltInRegistries.MOB_EFFECT.get(effectID).orElse(null);
             if (effect == null) {
                 ActuallyAdditions.LOGGER.error("Unable to find effect with ID: {}, defaulting to speed", effectID);
-                effect = MobEffects.MOVEMENT_SPEED;
+                effect = MobEffects.SPEED;
             }
-            MobEffectInstance effectInstance = new MobEffectInstance(effect, compound.getInt("Duration"), compound.getByte("Amplifier"));
+            MobEffectInstance effectInstance = new MobEffectInstance(effect, compound.getIntOr("Duration", 0), compound.getByteOr("Amplifier", (byte) 0));
             effects.add(effectInstance);
             counter--;
         }
@@ -236,12 +236,12 @@ public class MethodHandler implements IMethodHandler {
 
             //Converting the Items
             AABB aabb = new AABB(tile.getPosition().getX(), tile.getPosition().getY(), tile.getPosition().getZ(), hitBlock.getX() + 1, hitBlock.getY() + 1, hitBlock.getZ() + 1);
-            Vec3i dir = tile.getOrientation().getNormal();
+            Vec3i dir = tile.getOrientation().getUnitVec3i();
             aabb = aabb.inflate(0.02, 0.02, 0.02).expandTowards(dir.getX(), dir.getY(), dir.getZ());
             List<ItemEntity> items = tile.getWorldObject().getEntitiesOfClass(ItemEntity.class, aabb);
             for (ItemEntity item : items) {
                 ItemStack stack = item.getItem();
-                if (item.isAlive() && !stack.isEmpty() && !item.getPersistentData().getBoolean("aa_cnv")) {
+                if (item.isAlive() && !stack.isEmpty() && !item.getPersistentData().getBooleanOr("aa_cnv", false)) {
                     Optional<RecipeHolder<LaserRecipe>> holder = LaserRecipe.getRecipeForStack(stack);
                     if (holder.isPresent()) {
                         LaserRecipe recipe = holder.get().value();

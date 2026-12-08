@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.api.ActuallyTags;
 import de.ellpeck.actuallyadditions.mod.AASounds;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
@@ -25,9 +27,8 @@ import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IRemover;
 import de.ellpeck.actuallyadditions.mod.util.StackUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
@@ -112,24 +113,24 @@ public class TileEntityCoffeeMachine extends TileEntityInventoryBase implements 
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.writeSyncableNBT(compound, lookupProvider, type);
-        this.storage.writeToNBT(compound);
-        this.tank.writeToNBT(lookupProvider, compound);
-        compound.putInt("Cache", this.coffeeCacheAmount);
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
+        super.writeSyncableNBT(output, type);
+        this.storage.writeToNBT(output);
+        this.tank.serialize(output);
+        output.putInt("Cache", this.coffeeCacheAmount);
         if (type != NBTType.SAVE_BLOCK) {
-            compound.putInt("Time", this.brewTime);
+            output.putInt("Time", this.brewTime);
         }
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.readSyncableNBT(compound, lookupProvider, type);
-        this.storage.readFromNBT(compound);
-        this.tank.readFromNBT(lookupProvider, compound);
-        this.coffeeCacheAmount = compound.getInt("Cache");
+    public void readSyncableNBT(ValueInput input, NBTType type) {
+        super.readSyncableNBT(input, type);
+        this.storage.readFromNBT(input);
+        this.tank.deserialize(input);
+        this.coffeeCacheAmount = input.getIntOr("Cache", 0);
         if (type != NBTType.SAVE_BLOCK) {
-            this.brewTime = compound.getInt("Time");
+            this.brewTime = input.getIntOr("Time", 0);
         }
     }
 
@@ -179,7 +180,7 @@ public class TileEntityCoffeeMachine extends TileEntityInventoryBase implements 
     }
 
     public void brew() {
-        if (this.level.isClientSide) {
+        if (this.level.isClientSide()) {
             return;
         }
 
@@ -260,7 +261,7 @@ public class TileEntityCoffeeMachine extends TileEntityInventoryBase implements 
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentInput componentInput) {
+    protected void applyImplicitComponents(DataComponentGetter componentInput) {
         super.applyImplicitComponents(componentInput);
 
         storage.setEnergyStored(componentInput.getOrDefault(ActuallyComponents.ENERGY_STORAGE, 0));
@@ -269,7 +270,7 @@ public class TileEntityCoffeeMachine extends TileEntityInventoryBase implements 
     }
 
     @Override
-    protected void collectImplicitComponents(@NonNull DataComponentMap.Builder builder) {
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
 
         builder.set(ActuallyComponents.ENERGY_STORAGE, storage.getEnergyStored());

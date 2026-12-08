@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.components.ActuallyComponents;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerCoalGenerator;
@@ -18,9 +20,8 @@ import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IRemover;
 import de.ellpeck.actuallyadditions.mod.util.StackUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -65,23 +66,23 @@ public class TileEntityCoalGenerator extends TileEntityInventoryBase implements 
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
         if (type != NBTType.SAVE_BLOCK) {
-            compound.putInt("BurnTime", this.currentBurnTime);
-            compound.putInt("MaxBurnTime", this.maxBurnTime);
+            output.putInt("BurnTime", this.currentBurnTime);
+            output.putInt("MaxBurnTime", this.maxBurnTime);
         }
-        this.storage.writeToNBT(compound);
-        super.writeSyncableNBT(compound, lookupProvider, type);
+        this.storage.writeToNBT(output);
+        super.writeSyncableNBT(output, type);
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
+    public void readSyncableNBT(ValueInput input, NBTType type) {
         if (type != NBTType.SAVE_BLOCK) {
-            this.currentBurnTime = compound.getInt("BurnTime");
-            this.maxBurnTime = compound.getInt("MaxBurnTime");
+            this.currentBurnTime = input.getIntOr("BurnTime", 0);
+            this.maxBurnTime = input.getIntOr("MaxBurnTime", 0);
         }
-        this.storage.readFromNBT(compound);
-        super.readSyncableNBT(compound, lookupProvider, type);
+        this.storage.readFromNBT(input);
+        super.readSyncableNBT(input, type);
     }
 
     public static <T extends BlockEntity> void clientTick(Level level, BlockPos pos, BlockState state, T t) {
@@ -196,14 +197,14 @@ public class TileEntityCoalGenerator extends TileEntityInventoryBase implements 
     }
 
     @Override
-    protected void applyImplicitComponents(@NonNull DataComponentInput input) {
+    protected void applyImplicitComponents(@NonNull DataComponentGetter input) {
         super.applyImplicitComponents(input);
 
         storage.setEnergyStored(input.getOrDefault(ActuallyComponents.ENERGY_STORAGE, 0));
     }
 
     @Override
-    protected void collectImplicitComponents(@NonNull DataComponentMap.Builder builder) {
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
 
     builder.set(ActuallyComponents.ENERGY_STORAGE, storage.getEnergyStored());

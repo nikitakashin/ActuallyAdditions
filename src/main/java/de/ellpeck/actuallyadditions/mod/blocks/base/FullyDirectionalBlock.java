@@ -8,13 +8,13 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /**
  * Wrapper for Fully Direction block states extending from our base blocks. It's not super nice but it'll do.
  */
 public abstract class FullyDirectionalBlock extends BlockBase {
-    public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
     public FullyDirectionalBlock(Properties properties) {
         super(properties);
@@ -47,7 +47,7 @@ public abstract class FullyDirectionalBlock extends BlockBase {
     }
 
     public abstract static class Container extends BlockContainerBase {
-        public static final DirectionProperty FACING = BlockStateProperties.FACING;
+        public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
         public Container(Properties properties) {
             super(properties);

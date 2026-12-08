@@ -10,11 +10,12 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -117,24 +118,26 @@ public class TileEntityPlayerInterface extends TileEntityBase implements IEnergy
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.writeSyncableNBT(compound, lookupProvider, type);
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
+        super.writeSyncableNBT(output, type);
 
-        this.storage.writeToNBT(compound);
+        this.storage.writeToNBT(output);
         if (this.connectedPlayer != null && type != NBTType.SAVE_BLOCK) {
-            compound.putUUID("Player", this.connectedPlayer);
-            compound.putString("PlayerName", this.playerName);
+            output.store("Player", UUIDUtil.CODEC, this.connectedPlayer);
+            output.putString("PlayerName", this.playerName);
         }
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.readSyncableNBT(compound, lookupProvider, type);
+    public void readSyncableNBT(ValueInput input, NBTType type) {
+        super.readSyncableNBT(input, type);
 
-        this.storage.readFromNBT(compound);
-        if (compound.contains("Player") && type != NBTType.SAVE_BLOCK) {
-            this.connectedPlayer = compound.getUUID("Player");
-            this.playerName = compound.getString("PlayerName");
+        this.storage.readFromNBT(input);
+        if (type != NBTType.SAVE_BLOCK) {
+            input.read("Player", UUIDUtil.CODEC).ifPresent(player -> {
+                this.connectedPlayer = player;
+                this.playerName = input.getStringOr("PlayerName", "");
+            });
         }
     }
 

@@ -42,7 +42,7 @@ public class BlockGreenhouseGlass extends BlockBase {
 
     @Override
     public void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource rand) {
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             return;
         }
         if (world.canSeeSkyFromBelowWater(pos) && world.isDay()) {

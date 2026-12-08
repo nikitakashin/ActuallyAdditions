@@ -1,55 +1,53 @@
 package de.ellpeck.actuallyadditions.mod.inventory.slot;
 
-import com.mojang.datafixers.util.Pair;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
-/**
- * A copy of vanilla's ArmorSlot without the owner entity
- * Vanilla's ArmorSlot class is not public, so we have to copy it
- */
 public class ArmorSlot extends Slot {
-	private final EquipmentSlot slot;
-	@Nullable
-	private final Identifier emptyIcon;
+    private final EquipmentSlot slot;
+    private final Player owner;
 
-	public ArmorSlot(
-			Container container, EquipmentSlot slot, int slotIndex, int x, int y, @Nullable Identifier emptyIcon
-	) {
-		super(container, slotIndex, x, y);
-		this.slot = slot;
-		this.emptyIcon = emptyIcon;
-	}
+    public ArmorSlot(Inventory inventory, EquipmentSlot slot, int index, int x, int y) {
+        super(inventory, index, x, y);
+        this.slot = slot;
+        this.owner = inventory.player;
+    }
 
-	@Override
-	public int getMaxStackSize() {
-		return 1;
-	}
+    @Override
+    public int getMaxStackSize() {
+        return 1;
+    }
 
-	@Override
-	public boolean mayPlace(ItemStack stack) {
-		return !stack.isEmpty() && stack.getItem() instanceof ArmorItem;
-	}
+    @Override
+    public boolean mayPlace(ItemStack stack) {
+        return owner.isEquippableInSlot(stack, slot);
+    }
 
-	@Override
-	public boolean mayPickup(Player player) {
-		ItemStack itemstack = this.getItem();
-		return !itemstack.isEmpty() && !player.isCreative() && EnchantmentHelper.has(itemstack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)
-				? false
-				: super.mayPickup(player);
-	}
+    @Override
+    public boolean mayPickup(Player player) {
+        ItemStack stack = getItem();
+        if (!stack.isEmpty() && !player.isCreative() && EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) {
+            return false;
+        }
+        return super.mayPickup(player);
+    }
 
-	@Override
-	public Pair<Identifier, Identifier> getNoItemIcon() {
-		return this.emptyIcon != null ? Pair.of(InventoryMenu.BLOCK_ATLAS, this.emptyIcon) : super.getNoItemIcon();
-	}
+    @Override
+    public @Nullable Identifier getNoItemIcon() {
+        return switch (slot) {
+            case HEAD -> InventoryMenu.EMPTY_ARMOR_SLOT_HELMET;
+            case CHEST -> InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE;
+            case LEGS -> InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS;
+            case FEET -> InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS;
+            default -> super.getNoItemIcon();
+        };
+    }
 }

@@ -41,7 +41,7 @@ public class LensDeath extends Lens {
     }
 
     protected void onAttacked(LivingEntity entity, IAtomicReconstructor tile) {
-        Holder<DamageType> type = entity.damageSources().damageTypes.getHolderOrThrow(ActuallyDamageTypes.ATOMIC_RECONSTRUCTOR);
+        Holder<DamageType> type = entity.damageSources().damageTypes.getOrThrow(ActuallyDamageTypes.ATOMIC_RECONSTRUCTOR);
         entity.hurt(new MultiMessageDamageSource(type, 5), 20F);
     }
 

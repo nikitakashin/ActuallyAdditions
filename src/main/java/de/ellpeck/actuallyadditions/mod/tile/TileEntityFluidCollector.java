@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.components.ActuallyComponents;
 import de.ellpeck.actuallyadditions.mod.fluids.AATank;
@@ -17,10 +19,9 @@ import de.ellpeck.actuallyadditions.mod.inventory.ContainerFluidCollector;
 import de.ellpeck.actuallyadditions.mod.util.WorldUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -172,21 +173,21 @@ public class TileEntityFluidCollector extends TileEntityBase implements ISharing
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.writeSyncableNBT(compound, lookupProvider, type);
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
+        super.writeSyncableNBT(output, type);
         if (type != NBTType.SAVE_BLOCK) {
-            compound.putInt("CurrentTime", this.currentTime);
+            output.putInt("CurrentTime", this.currentTime);
         }
-        this.tank.writeToNBT(lookupProvider, compound);
+        this.tank.serialize(output);
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.readSyncableNBT(compound, lookupProvider, type);
+    public void readSyncableNBT(ValueInput input, NBTType type) {
+        super.readSyncableNBT(input, type);
         if (type != NBTType.SAVE_BLOCK) {
-            this.currentTime = compound.getInt("CurrentTime");
+            this.currentTime = input.getIntOr("CurrentTime", 0);
         }
-        this.tank.readFromNBT(lookupProvider, compound);
+        this.tank.deserialize(input);
     }
 
     public static <T extends BlockEntity> void clientTick(Level level, BlockPos pos, BlockState state, T t) {
@@ -253,7 +254,7 @@ public class TileEntityFluidCollector extends TileEntityBase implements ISharing
     }
 
     @Override
-    protected void applyImplicitComponents(@NonNull DataComponentInput input) {
+    protected void applyImplicitComponents(@NonNull DataComponentGetter input) {
         super.applyImplicitComponents(input);
 
         tank.setFluid(input.getOrDefault(ActuallyComponents.FLUID_A, ActuallyComponents.FluidContents.EMPTY).get());
@@ -261,7 +262,7 @@ public class TileEntityFluidCollector extends TileEntityBase implements ISharing
     }
 
     @Override
-    protected void collectImplicitComponents(@NonNull DataComponentMap.Builder builder) {
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
 
         builder.set(ActuallyComponents.FLUID_A, ActuallyComponents.FluidContents.of(tank.getFluid()));

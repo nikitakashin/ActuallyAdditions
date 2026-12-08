@@ -5,7 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -64,12 +64,12 @@ public class AACrops extends CropBlock {
 
     @NonNull
     @Override
-    protected ItemInteractionResult useItemOn(@NonNull ItemStack pStack, @NonNull BlockState state, @NonNull Level world, @NonNull BlockPos pos, @NonNull Player player, @NonNull InteractionHand hand, @NonNull BlockHitResult pHitResult) {
+    protected InteractionResult useItemOn(@NonNull ItemStack pStack, @NonNull BlockState state, @NonNull Level world, @NonNull BlockPos pos, @NonNull Player player, @NonNull InteractionHand hand, @NonNull BlockHitResult pHitResult) {
         if (this.getAge(state) < 7) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
 
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             List<ItemStack> drops = Block.getDrops(state, (ServerLevel) world, pos, null, player, pStack);
             boolean deductedSeedSize = false;
             for (ItemStack drop : drops) {

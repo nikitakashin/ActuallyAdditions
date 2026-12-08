@@ -10,15 +10,15 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerRangedCollector;
 import de.ellpeck.actuallyadditions.mod.network.gui.IButtonReactor;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IAcceptor;
 import de.ellpeck.actuallyadditions.mod.util.StackUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
@@ -47,17 +47,17 @@ public class TileEntityRangedCollector extends TileEntityInventoryBase implement
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.writeSyncableNBT(compound, lookupProvider, type);
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
+        super.writeSyncableNBT(output, type);
 
-        this.filter.writeToNBT(lookupProvider, compound, "Filter");
+        this.filter.writeToNBT(output.child("Filter"));
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.readSyncableNBT(compound, lookupProvider, type);
+    public void readSyncableNBT(ValueInput input, NBTType type) {
+        super.readSyncableNBT(input, type);
 
-        this.filter.readFromNBT(lookupProvider, compound, "Filter");
+        this.filter.readFromNBT(input.childOrEmpty("Filter"));
     }
 
     @Override

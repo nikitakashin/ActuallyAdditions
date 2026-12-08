@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.api.ActuallyAdditionsAPI;
 import de.ellpeck.actuallyadditions.mod.AASounds;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
@@ -22,9 +24,8 @@ import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IRemover;
 import de.ellpeck.actuallyadditions.mod.util.StackUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
@@ -74,25 +75,25 @@ public class TileEntityCrusher extends TileEntityInventoryBase implements IButto
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
         if (type != NBTType.SAVE_BLOCK) {
-            compound.putInt("FirstCrushTime", this.firstCrushTime);
-            compound.putInt("SecondCrushTime", this.secondCrushTime);
-            compound.putBoolean("IsAutoSplit", this.isAutoSplit);
+            output.putInt("FirstCrushTime", this.firstCrushTime);
+            output.putInt("SecondCrushTime", this.secondCrushTime);
+            output.putBoolean("IsAutoSplit", this.isAutoSplit);
         }
-        this.storage.writeToNBT(compound);
-        super.writeSyncableNBT(compound, lookupProvider, type);
+        this.storage.writeToNBT(output);
+        super.writeSyncableNBT(output, type);
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
+    public void readSyncableNBT(ValueInput input, NBTType type) {
         if (type != NBTType.SAVE_BLOCK) {
-            this.firstCrushTime = compound.getInt("FirstCrushTime");
-            this.secondCrushTime = compound.getInt("SecondCrushTime");
-            this.isAutoSplit = compound.getBoolean("IsAutoSplit");
+            this.firstCrushTime = input.getIntOr("FirstCrushTime", 0);
+            this.secondCrushTime = input.getIntOr("SecondCrushTime", 0);
+            this.isAutoSplit = input.getBooleanOr("IsAutoSplit", false);
         }
-        this.storage.readFromNBT(compound);
-        super.readSyncableNBT(compound, lookupProvider, type);
+        this.storage.readFromNBT(input);
+        super.readSyncableNBT(input, type);
     }
 
     public static <T extends BlockEntity> void clientTick(Level level, BlockPos pos, BlockState state, T t) {
@@ -110,8 +111,11 @@ public class TileEntityCrusher extends TileEntityInventoryBase implements IButto
     @Override
     protected void serverTick() {
         super.serverTick();
+        int previousFirstCrush = firstCrushTime;
+        int previousSecondCrush = secondCrushTime;
+        int previousEnergy = storage.getEnergyStored();
         if (isDouble && isAutoSplit) {
-            TileEntityPoweredFurnace.autoSplit(inv, SLOT_INPUT_1, SLOT_INPUT_2);
+            autoSplit(inv, SLOT_INPUT_1, SLOT_INPUT_2);
         }
 
         boolean crushed = false;
@@ -177,6 +181,10 @@ public class TileEntityCrusher extends TileEntityInventoryBase implements IButto
         }
 
         lastCrushed = crushed;
+
+        if (previousFirstCrush != firstCrushTime || previousSecondCrush != secondCrushTime || previousEnergy != storage.getEnergyStored()) {
+            level.blockEntityChanged(getBlockPos());
+        }
 
         if ((lastEnergy != storage.getEnergyStored() || lastFirstCrush != firstCrushTime || lastSecondCrush != secondCrushTime || isAutoSplit != lastAutoSplit) && sendUpdateWithInterval()) {
             lastEnergy = storage.getEnergyStored();
@@ -244,7 +252,7 @@ public class TileEntityCrusher extends TileEntityInventoryBase implements IButto
 
         ItemStack outputTwo = recipe.getOutputTwo();
         if (!outputTwo.isEmpty()) {
-            float rand = this.level.random.nextFloat();
+            float rand = this.level.getRandom().nextFloat();
             if (rand <= recipe.getSecondChance()) {
                 if (this.inv.getStackInSlot(theSecondOutput).isEmpty()) {
                     this.inv.setStackInSlot(theSecondOutput, outputTwo.copy());
@@ -294,14 +302,14 @@ public class TileEntityCrusher extends TileEntityInventoryBase implements IButto
     }
 
     @Override
-    protected void applyImplicitComponents(@NonNull DataComponentInput input) {
+    protected void applyImplicitComponents(DataComponentGetter input) {
         super.applyImplicitComponents(input);
 
         storage.setEnergyStored(input.getOrDefault(ActuallyComponents.ENERGY_STORAGE, 0));
     }
 
     @Override
-    protected void collectImplicitComponents(@NonNull DataComponentMap.Builder builder) {
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
 
         builder.set(ActuallyComponents.ENERGY_STORAGE, storage.getEnergyStored());

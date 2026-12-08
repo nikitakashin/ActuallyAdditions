@@ -40,12 +40,10 @@ public final class PacketHelperServer {
     }
 
     public static void spawnLaserWithTimeServer(ServerLevel world, double startX, double startY, double startZ, double endX, double endY, double endZ, int color, int maxAge, double rotationTime, float size, float alpha) {
-        if (!world.isClientSide) {
-            PacketDistributor.sendToPlayersNear(world, null, startX, startY, startZ, 96, new SpawnLaserPacket(
-                    startX, startY, startZ,
-                    endX, endY, endZ,
-                    color, maxAge, rotationTime, size, alpha
-            ));
-        }
+        PacketDistributor.sendToPlayersNear(world, null, startX, startY, startZ, 96, new SpawnLaserPacket(
+                startX, startY, startZ,
+                endX, endY, endZ,
+                color, maxAge, rotationTime, size, alpha
+        ));
     }
 }

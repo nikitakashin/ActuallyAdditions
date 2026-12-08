@@ -15,7 +15,7 @@ import de.ellpeck.actuallyadditions.mod.tile.TileEntityFluidCollector;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityFluidPlacer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -50,21 +50,21 @@ public class BlockFluidCollector extends FullyDirectionalBlock.Container {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> entityType) {
         return this.isPlacer
-                ? level.isClientSide? TileEntityFluidPlacer::clientTick : TileEntityFluidPlacer::serverTick
-                : level.isClientSide? TileEntityFluidCollector::clientTick : TileEntityFluidCollector::serverTick;
+                ? level.isClientSide()? TileEntityFluidPlacer::clientTick : TileEntityFluidPlacer::serverTick
+                : level.isClientSide()? TileEntityFluidCollector::clientTick : TileEntityFluidCollector::serverTick;
     }
 
     @NonNull
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack pStack, BlockState pState, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult pHitResult) {
-        if (world.isClientSide)
-            return ItemInteractionResult.SUCCESS;
+    protected InteractionResult useItemOn(ItemStack pStack, BlockState pState, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult pHitResult) {
+        if (world.isClientSide())
+            return InteractionResult.SUCCESS;
 
         if (this.tryToggleRedstone(world, pos, player)) {
-            return ItemInteractionResult.CONSUME;
+            return InteractionResult.CONSUME;
         }
         if (FluidUtil.interactWithFluidHandler(player, hand, world, pos, pHitResult.getDirection())) {
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         return this.openGui2(world, player, pos, TileEntityFluidCollector.class);

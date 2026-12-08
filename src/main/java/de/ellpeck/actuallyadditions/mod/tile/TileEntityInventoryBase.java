@@ -10,13 +10,17 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import de.ellpeck.actuallyadditions.mod.blocks.base.BlockContainerBase;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA;
+import de.ellpeck.actuallyadditions.mod.util.ItemUtil;
+import net.minecraft.world.item.ItemStack;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IAcceptor;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IRemover;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -31,17 +35,54 @@ public abstract class TileEntityInventoryBase extends TileEntityBase {
         this.inv = new TileStackHandler(slots);
     }
 
+    public static void autoSplit(ItemStackHandlerAA inv, int slot1, int slot2) {
+        ItemStack first = inv.getStackInSlot(slot1);
+        ItemStack second = inv.getStackInSlot(slot2);
+
+        if (!first.isEmpty() || !second.isEmpty()) {
+            ItemStack toSplit = ItemStack.EMPTY;
+            if (first.isEmpty() && !second.isEmpty() && second.getCount() > 1) {
+                toSplit = second;
+            } else if (second.isEmpty() && !first.isEmpty() && first.getCount() > 1) {
+                toSplit = first;
+            } else if (ItemUtil.canBeStacked(first, second)) {
+                if (first.getCount() < first.getMaxStackSize() || second.getCount() < second.getMaxStackSize()) {
+                    if (!(first.getCount() <= second.getCount() + 1 && first.getCount() >= second.getCount() - 1 || second.getCount() <= first.getCount() + 1 && second.getCount() >= first.getCount() - 1)) {
+                        toSplit = first;
+                        toSplit.grow(second.getCount());
+                    }
+                }
+            }
+
+            if (!toSplit.isEmpty()) {
+                ItemStack splitFirst = toSplit.copy();
+                ItemStack secondSplit = splitFirst.split(splitFirst.getCount() / 2);
+                inv.setStackInSlot(slot1, splitFirst);
+                inv.setStackInSlot(slot2, secondSplit);
+            }
+        }
+    }
+
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.writeSyncableNBT(compound, lookupProvider, type);
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
+        super.writeSyncableNBT(output, type);
         if (type == NBTType.SAVE_TILE || type == NBTType.SYNC && this.shouldSyncSlots()) {
-            compound.put("Items", this.inv.serializeNBT(lookupProvider));
+            this.inv.writeInventory(output.child("Items"));
         }
     }
 
     @Override
     public IItemHandler getItemHandler(Direction facing) {
         return this.inv;
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (this.level instanceof ServerLevel server && state.getBlock() instanceof BlockContainerBase block
+                && block.shouldDropInventory(server, pos)) {
+            block.dropInventory(this, server, pos);
+        }
     }
 
     public IAcceptor getAcceptor() {
@@ -75,10 +116,10 @@ public abstract class TileEntityInventoryBase extends TileEntityBase {
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.readSyncableNBT(compound, lookupProvider, type);
+    public void readSyncableNBT(ValueInput input, NBTType type) {
+        super.readSyncableNBT(input, type);
         if (type == NBTType.SAVE_TILE || type == NBTType.SYNC && this.shouldSyncSlots()) {
-            this.inv.deserializeNBT(lookupProvider, compound.getCompound("Items"));
+            this.inv.readInventory(input.childOrEmpty("Items"));
         }
     }
 

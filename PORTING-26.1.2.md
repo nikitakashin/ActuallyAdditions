@@ -13,8 +13,18 @@ The test server loaded the recipe classes, recipe reload listener and battery cl
 - A data pack reload changed the Enori conversion threshold from 80 to 91 FE in the mod's live recipe list and retained exactly 49 Crusher entries.
 - Ex Deorum's own drop lookup found Black Quartz once per mesh for iron, golden, diamond and netherite meshes with both sand and compressed sand.
 
+## Placed machines and save compatibility
+
+The dedicated server fixtures used the actual ported machine, inventory, energy and recipe classes with minimal registry bootstraps. Other unfinished content was represented by stand-ins where required. The tests used Minecraft 26.1.2 and NeoForge 26.1.2.130.
+
+- The Crusher and Crusher Double ran as placed blocks. A server shutdown at tick 23 and restart preserved both progress values, their input stacks and item components, 14,080 and 13,160 FE respectively, and auto-split mode. Both machines resumed. The single crusher produced two Black Quartz from its ore at 100 ticks. The double produced sand on both sides at 150 ticks. Both consumed 40 FE per active side per tick. An idle third crusher retained 15,000 FE supplied by automation before its first tick.
+- The Crusher's automation capability accepted input, blocked insertion into output and extraction from input, and rolled back an uncommitted insertion. The server menu accepted the auto-split button only on the double crusher. Breaking the single crusher dropped its contents once and copied the remaining 11,000 FE to the block item. Placing that item restored the charge.
+- The Atomic Reconstructor converted a placed iron block using a test recipe and two dropped diamonds using the bundled Diamatine Crystal recipe. The charge fell from 3,000 to 1,750 FE, including the 1,000 FE shot cost. The fixture invoked pulse activation directly and did not verify a redstone circuit, custom lenses or rendering.
+- The Energizer finished charging a battery to 200,000 FE and the Enervator emptied a battery with 1,500 FE. Both moved their results into the output slot and accounted for the exact energy transferred. A four-item stack passed charge and discharge tests with the count conserved. Both server menus opened in the fixture. The client screens still need an in-game check.
+- Common block entity save and sync methods now use Value IO. A legacy NBT test loaded an inventory containing 17 diamonds with a repair-cost component and 12,345 FE, then produced the same tag on save. The migration preserves the existing field names. Each machine's old-world behavior still needs testing with the complete mod.
+
 ## Remaining work
 
-The full mod still fails `./gradlew compileJava`. Block and item registration, machine persistence, block energy and inventory capabilities, screens, rendering, data generation and optional integrations still need migration. The server checks exercised recipe logic and battery items. Placed machines, the full client and existing worlds still need testing with the complete jar.
+The full mod still fails `./gradlew compileJava`. The same Gradle diagnostic dropped from 1,731 to 1,284 compiler errors during this pass. Remaining areas include block and item registration, fluid transfer, specialized inventory proxies, other machine screens and rendering, data generation, and optional integrations.
 
-Before installing in ATM11, start the full mod in an isolated client and dedicated server. Power a placed Crusher, Atomic Reconstructor and Empowerer, craft a battery upgrade, sieve both forms of sand and reopen the world to verify machine contents, energy and progress survive.
+The next gameplay checkpoint is to fire a complete conversion chain inside the full mod, from powering the Atomic Reconstructor to processing its crystals in the Empowerer. Before installing in ATM11, run the jar in an isolated client and dedicated server, check the machine screens and effects, retest the Black Quartz sieve drop and restart the world to confirm persistence.

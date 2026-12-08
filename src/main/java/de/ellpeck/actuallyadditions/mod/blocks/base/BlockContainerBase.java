@@ -15,12 +15,12 @@ import de.ellpeck.actuallyadditions.mod.tile.TileEntityBase;
 import de.ellpeck.actuallyadditions.mod.tile.TileEntityInventoryBase;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -33,10 +33,12 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.redstone.Orientation;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public abstract class BlockContainerBase extends Block implements EntityBlock {
     public BlockContainerBase(Properties properties) {
@@ -44,7 +46,7 @@ public abstract class BlockContainerBase extends Block implements EntityBlock {
     }
 
     public InteractionResult openGui(Level world, Player player, BlockPos pos, Class<? extends MenuProvider> expectedInstance) {
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             BlockEntity tile = world.getBlockEntity(pos);
             if (expectedInstance.isInstance(tile)) {
                 player.openMenu((MenuProvider) tile, pos);
@@ -55,28 +57,13 @@ public abstract class BlockContainerBase extends Block implements EntityBlock {
         return InteractionResult.SUCCESS;
     }
 
-    public ItemInteractionResult openGui2(Level world, Player player, BlockPos pos, Class<? extends MenuProvider> expectedInstance) {
-        if (!world.isClientSide) {
-            BlockEntity tile = world.getBlockEntity(pos);
-            if (expectedInstance.isInstance(tile)) {
-                player.openMenu((MenuProvider) tile, pos);
-            }
-            return ItemInteractionResult.SUCCESS;
-        }
-
-        return ItemInteractionResult.SUCCESS;
+    public InteractionResult openGui2(Level world, Player player, BlockPos pos, Class<? extends MenuProvider> expectedInstance) {
+        return openGui(world, player, pos, expectedInstance);
     }
 
-    private void dropInventory(Level world, BlockPos position) {
-        if (!world.isClientSide) {
-            BlockEntity aTile = world.getBlockEntity(position);
-            if (aTile instanceof TileEntityInventoryBase tile) {
-                if (tile.inv.getSlots() > 0) {
-                    for (int i = 0; i < tile.inv.getSlots(); i++) {
-                        this.dropSlotFromInventory(i, tile, world, position);
-                    }
-                }
-            }
+    public final void dropInventory(TileEntityInventoryBase tile, ServerLevel world, BlockPos pos) {
+        for (int i = 0; i < tile.inv.getSlots(); i++) {
+            this.dropSlotFromInventory(i, tile, world, pos);
         }
     }
 
@@ -86,12 +73,12 @@ public abstract class BlockContainerBase extends Block implements EntityBlock {
             return;
         }
 
-        float dX = world.random.nextFloat() * 0.8F + 0.1F;
-        float dY = world.random.nextFloat() * 0.8F + 0.1F;
-        float dZ = world.random.nextFloat() * 0.8F + 0.1F;
+        float dX = world.getRandom().nextFloat() * 0.8F + 0.1F;
+        float dY = world.getRandom().nextFloat() * 0.8F + 0.1F;
+        float dZ = world.getRandom().nextFloat() * 0.8F + 0.1F;
         ItemEntity entityItem = new ItemEntity(world, pos.getX() + dX, pos.getY() + dY, pos.getZ() + dZ, stack.copy());
         float factor = 0.05F;
-        entityItem.push(world.random.nextGaussian() * factor, world.random.nextGaussian() * factor + 0.2F, world.random.nextGaussian() * factor);
+        entityItem.push(world.getRandom().nextGaussian() * factor, world.getRandom().nextGaussian() * factor + 0.2F, world.getRandom().nextGaussian() * factor);
         world.addFreshEntity(entityItem);
     }
 
@@ -100,7 +87,7 @@ public abstract class BlockContainerBase extends Block implements EntityBlock {
         if (stack.getItem() == CommonConfig.Other.redstoneConfigureItem) {
             BlockEntity tile = world.getBlockEntity(pos);
             if (tile instanceof TileEntityBase base) {
-                if (!world.isClientSide && base.isRedstoneToggle()) {
+                if (!world.isClientSide() && base.isRedstoneToggle()) {
                     base.isPulseMode = !base.isPulseMode;
                     base.setChanged();
                     base.sendUpdate();
@@ -113,7 +100,7 @@ public abstract class BlockContainerBase extends Block implements EntityBlock {
 
     @Override
     public void tick(@NonNull BlockState state, ServerLevel world, @NonNull BlockPos pos, @NonNull RandomSource rand) {
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             BlockEntity tile = world.getBlockEntity(pos);
             if (tile instanceof TileEntityBase base) {
                 if (base.respondsToPulses()) {
@@ -135,7 +122,7 @@ public abstract class BlockContainerBase extends Block implements EntityBlock {
     }
 
     @Override //TODO do we need this?
-    public void neighborChanged(@NonNull BlockState state, @NonNull Level worldIn, @NonNull BlockPos pos, @NonNull Block blockIn, @NonNull BlockPos fromPos, boolean isMoving) {
+    public void neighborChanged(@NonNull BlockState state, @NonNull Level worldIn, @NonNull BlockPos pos, @NonNull Block blockIn, @Nullable Orientation orientation, boolean isMoving) {
         this.neighborsChangedCustom(worldIn, pos);
     }
 
@@ -148,7 +135,7 @@ public abstract class BlockContainerBase extends Block implements EntityBlock {
     }
 
     public void updateRedstoneState(Level world, BlockPos pos) {
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             BlockEntity tile = world.getBlockEntity(pos);
             if (tile instanceof TileEntityBase base) {
                 boolean powered = world.getBestNeighborSignal(pos) > 0;
@@ -181,8 +168,8 @@ public abstract class BlockContainerBase extends Block implements EntityBlock {
     public BlockState playerWillDestroy(@NonNull Level world, @NonNull BlockPos pos, @NonNull BlockState state, @NonNull Player player) {
         BlockState theState = super.playerWillDestroy(world, pos, state, player);
         if (!player.isCreative() && world.getBlockEntity(pos) instanceof TileEntityBase tileBase && tileBase.stopFromDropping) {
-            if (!world.isClientSide)
-                player.displayClientMessage(Component.translatable("info.actuallyadditions.machineBroke").withStyle(ChatFormatting.RED), false);
+            if (!world.isClientSide())
+                player.sendSystemMessage(Component.translatable("info.actuallyadditions.machineBroke").withStyle(ChatFormatting.RED));
             return Blocks.AIR.defaultBlockState();
         }
         return theState;
@@ -194,6 +181,10 @@ public abstract class BlockContainerBase extends Block implements EntityBlock {
     }
 
     @Override
+    public int getAnalogOutputSignal(BlockState state, Level world, BlockPos pos, Direction direction) {
+        return getAnalogOutputSignal(state, world, pos);
+    }
+
     public int getAnalogOutputSignal(@NonNull BlockState state, Level world, @NonNull BlockPos pos) {
         BlockEntity tile = world.getBlockEntity(pos);
         if (tile instanceof TileEntityBase) {
@@ -206,16 +197,6 @@ public abstract class BlockContainerBase extends Block implements EntityBlock {
     @Override
     public RenderShape getRenderShape(@NonNull BlockState pState) {
         return RenderShape.MODEL;
-    }
-
-    @Override
-    public void onRemove(BlockState state, @NonNull Level world, @NonNull BlockPos pos, BlockState newState, boolean isMoving) {
-        if (state.getBlock() != newState.getBlock()) {
-            if (this.shouldDropInventory(world, pos)) {
-                this.dropInventory(world, pos);
-            }
-        }
-        super.onRemove(state, world, pos, newState, isMoving);
     }
 
     public boolean shouldDropInventory(Level world, BlockPos pos) {

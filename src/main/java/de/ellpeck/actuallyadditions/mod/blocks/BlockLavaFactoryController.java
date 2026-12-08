@@ -41,7 +41,7 @@ public class BlockLavaFactoryController extends DirectionalBlock.Container imple
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> entityType) {
-        return level.isClientSide? TileEntityLavaFactoryController::clientTick : TileEntityLavaFactoryController::serverTick;
+        return level.isClientSide()? TileEntityLavaFactoryController::clientTick : TileEntityLavaFactoryController::serverTick;
     }
 
     @Override

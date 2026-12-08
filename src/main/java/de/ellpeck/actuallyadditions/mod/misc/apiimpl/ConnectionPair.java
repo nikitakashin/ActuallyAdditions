@@ -36,14 +36,14 @@ public class ConnectionPair implements IConnectionPair {
     public void readFromNBT(CompoundTag compound) {
         if (compound != null) {
             for (int i = 0; i < this.positions.length; i++) {
-                int anX = compound.getInt("x" + i);
-                int aY = compound.getInt("y" + i);
-                int aZ = compound.getInt("z" + i);
+                int anX = compound.getIntOr("x" + i, 0);
+                int aY = compound.getIntOr("y" + i, 0);
+                int aZ = compound.getIntOr("z" + i, 0);
                 this.positions[i] = new BlockPos(anX, aY, aZ);
             }
-            this.suppressConnectionRender = compound.getBoolean("SuppressRender");
+            this.suppressConnectionRender = compound.getBooleanOr("SuppressRender", false);
 
-            String typeStrg = compound.getString("Type");
+            String typeStrg = compound.getStringOr("Type", "");
             if (typeStrg != null && !typeStrg.isEmpty()) {
                 this.type = LaserType.valueOf(typeStrg);
             }

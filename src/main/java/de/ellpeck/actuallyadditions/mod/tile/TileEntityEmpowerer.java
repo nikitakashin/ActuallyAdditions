@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.api.ActuallyAdditionsAPI;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.crafting.EmpowererRecipe;
@@ -17,9 +19,7 @@ import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IAcceptor;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IRemover;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -147,27 +147,27 @@ public class TileEntityEmpowerer extends TileEntityInventoryBase {
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.writeSyncableNBT(compound, lookupProvider, type);
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
+        super.writeSyncableNBT(output, type);
         if (type == NBTType.SAVE_TILE) {
-            compound.putInt("ProcessTime", this.processTime);
+            output.putInt("ProcessTime", this.processTime);
         }
         if (type == NBTType.SYNC) {
             if (this.currentRecipe != null)
-                compound.putString("CurrentRecipe", this.currentRecipe.id().identifier().toString());
+                output.putString("CurrentRecipe", this.currentRecipe.id().identifier().toString());
             else
-                compound.putString("CurrentRecipe", "");
+                output.putString("CurrentRecipe", "");
         }
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.readSyncableNBT(compound, lookupProvider, type);
+    public void readSyncableNBT(ValueInput input, NBTType type) {
+        super.readSyncableNBT(input, type);
         if (type == NBTType.SAVE_TILE) {
-            this.processTime = compound.getIntOr("ProcessTime", 0);
+            this.processTime = input.getIntOr("ProcessTime", 0);
         }
-        if (type == NBTType.SYNC && compound.contains("CurrentRecipe")) {
-            Identifier id = Identifier.tryParse(compound.getStringOr("CurrentRecipe", ""));
+        if (type == NBTType.SYNC && input.getString("CurrentRecipe").isPresent()) {
+            Identifier id = Identifier.tryParse(input.getStringOr("CurrentRecipe", ""));
             this.currentRecipe = ActuallyAdditionsAPI.EMPOWERER_RECIPES.stream()
                     .filter(recipe -> recipe.id().identifier().equals(id))
                     .findFirst().orElse(null);

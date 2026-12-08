@@ -38,11 +38,12 @@ public final class LaserRelayConnectionHandler implements ILaserRelayConnectionH
     }
 
     public static Network readNetworkFromNBT(CompoundTag tag) {
-        ListTag list = tag.getList("Network", 10);
+        ListTag list = tag.getListOrEmpty("Network");
         Network network = new Network();
-        for (int i = 0; i < list.size(); i++) {
+        for (var entry : list) {
+            if (!(entry instanceof CompoundTag pairTag)) continue;
             ConnectionPair pair = new ConnectionPair();
-            pair.readFromNBT(list.getCompound(i));
+            pair.readFromNBT(pairTag);
             network.connections.add(pair);
         }
         return network;

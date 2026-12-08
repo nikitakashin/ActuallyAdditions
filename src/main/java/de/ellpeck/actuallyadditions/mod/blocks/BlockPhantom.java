@@ -17,7 +17,7 @@ import de.ellpeck.actuallyadditions.mod.tile.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -98,30 +98,30 @@ public class BlockPhantom extends BlockContainerBase implements IHudDisplay {
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> entityType) {
         return switch (this.type) {
             case PLACER, BREAKER ->
-                    level.isClientSide ? TileEntityPhantomPlacer::clientTick : TileEntityPhantomPlacer::serverTick;
+                    level.isClientSide() ? TileEntityPhantomPlacer::clientTick : TileEntityPhantomPlacer::serverTick;
             case LIQUIFACE ->
-                    level.isClientSide ? TileEntityPhantomLiquiface::clientTick : TileEntityPhantomLiquiface::serverTick;
+                    level.isClientSide() ? TileEntityPhantomLiquiface::clientTick : TileEntityPhantomLiquiface::serverTick;
             case ENERGYFACE ->
-                    level.isClientSide ? TileEntityPhantomEnergyface::clientTick : TileEntityPhantomEnergyface::serverTick;
+                    level.isClientSide() ? TileEntityPhantomEnergyface::clientTick : TileEntityPhantomEnergyface::serverTick;
             case REDSTONEFACE ->
-                    level.isClientSide ? TileEntityPhantomRedstoneface::clientTick : TileEntityPhantomRedstoneface::serverTick;
+                    level.isClientSide() ? TileEntityPhantomRedstoneface::clientTick : TileEntityPhantomRedstoneface::serverTick;
             default ->
-                    level.isClientSide ? TileEntityPhantomItemface::clientTick : TileEntityPhantomItemface::serverTick;
+                    level.isClientSide() ? TileEntityPhantomItemface::clientTick : TileEntityPhantomItemface::serverTick;
         };
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack pStack, BlockState pState, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult pHitResult) {
+    protected InteractionResult useItemOn(ItemStack pStack, BlockState pState, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult pHitResult) {
         if (this.tryToggleRedstone(world, pos, player)) {
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             BlockEntity tile = world.getBlockEntity(pos);
             if (tile instanceof MenuProvider menuProvider) {
                 player.openMenu(menuProvider, pos);
             }
         }
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override

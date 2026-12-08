@@ -12,6 +12,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 
 import org.jspecify.annotations.NonNull;
 import java.util.Objects;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -25,8 +26,22 @@ public class AABlockReg<B extends Block, I extends Item, T extends BlockEntity> 
         this.name = name;
         this.block = ActuallyBlocks.BLOCKS.register(name, blockSupplier);
         this.item = ActuallyItems.ITEMS.register(name, () -> itemSupplier.apply(block.get()));
-        this.tileEntityType = ActuallyBlocks.TILES.register(name, () -> BlockEntityType.Builder.of(tileSupplier, block.get()).build(null));
+        this.tileEntityType = ActuallyBlocks.TILES.register(name, () -> new BlockEntityType<>(tileSupplier, block.get()));
     }
+    public AABlockReg(String name, Function<Block.Properties, B> blockFactory,
+            Supplier<Block.Properties> blockProperties, BiFunction<B, Item.Properties, I> itemFactory,
+            BlockEntityType.BlockEntitySupplier<T> tileFactory) {
+        this(name, blockFactory, blockProperties, itemFactory);
+        this.tileEntityType = ActuallyBlocks.TILES.register(name, () -> new BlockEntityType<>(tileFactory, block.get()));
+    }
+
+    public AABlockReg(String name, Function<Block.Properties, B> blockFactory,
+            Supplier<Block.Properties> blockProperties, BiFunction<B, Item.Properties, I> itemFactory) {
+        this.name = name;
+        this.block = ActuallyBlocks.BLOCKS.registerBlock(name, blockFactory, blockProperties);
+        this.item = ActuallyItems.ITEMS.registerItem(name, properties -> itemFactory.apply(block.get(), properties.useBlockDescriptionPrefix()));
+    }
+
     public AABlockReg(String name, Supplier<B> blockSupplier, Function<B, I> itemSupplier) {
         this.name = name;
         this.block = ActuallyBlocks.BLOCKS.register(name, blockSupplier);

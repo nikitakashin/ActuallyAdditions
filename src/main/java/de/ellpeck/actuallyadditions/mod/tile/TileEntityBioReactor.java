@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerBioReactor;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IAcceptor;
@@ -17,9 +19,7 @@ import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IRemover;
 import de.ellpeck.actuallyadditions.mod.util.StackUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -127,23 +127,23 @@ public class TileEntityBioReactor extends TileEntityInventoryBase implements Men
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.writeSyncableNBT(compound, lookupProvider, type);
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
+        super.writeSyncableNBT(output, type);
 
-        this.storage.writeToNBT(compound);
-        compound.putInt("BurnTime", this.burnTime);
-        compound.putInt("MaxBurnTime", this.maxBurnTime);
-        compound.putInt("ProducePerTick", this.producePerTick);
+        this.storage.writeToNBT(output);
+        output.putInt("BurnTime", this.burnTime);
+        output.putInt("MaxBurnTime", this.maxBurnTime);
+        output.putInt("ProducePerTick", this.producePerTick);
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.readSyncableNBT(compound, lookupProvider, type);
+    public void readSyncableNBT(ValueInput input, NBTType type) {
+        super.readSyncableNBT(input, type);
 
-        this.storage.readFromNBT(compound);
-        this.burnTime = compound.getInt("BurnTime");
-        this.maxBurnTime = compound.getInt("MaxBurnTime");
-        this.producePerTick = compound.getInt("ProducePerTick");
+        this.storage.readFromNBT(input);
+        this.burnTime = input.getIntOr("BurnTime", 0);
+        this.maxBurnTime = input.getIntOr("MaxBurnTime", 0);
+        this.producePerTick = input.getIntOr("ProducePerTick", 0);
     }
 
     @Override

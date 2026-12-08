@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.config.CommonConfig;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerMiner;
@@ -21,9 +23,7 @@ import de.ellpeck.actuallyadditions.mod.util.StackUtil;
 import de.ellpeck.actuallyadditions.mod.util.WorldUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
@@ -64,29 +64,29 @@ public class TileEntityVerticalDigger extends TileEntityInventoryBase implements
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.writeSyncableNBT(compound, lookupProvider, type);
-        this.storage.writeToNBT(compound);
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
+        super.writeSyncableNBT(output, type);
+        this.storage.writeToNBT(output);
         if (type != NBTType.SAVE_BLOCK) {
-            compound.putInt("CheckX", this.checkX);
-            compound.putInt("CheckY", this.checkY);
-            compound.putInt("CheckZ", this.checkZ);
+            output.putInt("CheckX", this.checkX);
+            output.putInt("CheckY", this.checkY);
+            output.putInt("CheckZ", this.checkZ);
         }
         if (type != NBTType.SAVE_BLOCK || this.onlyMineOres) {
-            compound.putBoolean("OnlyOres", this.onlyMineOres);
+            output.putBoolean("OnlyOres", this.onlyMineOres);
         }
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.readSyncableNBT(compound, lookupProvider, type);
-        this.storage.readFromNBT(compound);
+    public void readSyncableNBT(ValueInput input, NBTType type) {
+        super.readSyncableNBT(input, type);
+        this.storage.readFromNBT(input);
         if (type != NBTType.SAVE_BLOCK) {
-            this.checkX = compound.getInt("CheckX");
-            this.checkY = compound.getInt("CheckY");
-            this.checkZ = compound.getInt("CheckZ");
+            this.checkX = input.getIntOr("CheckX", 0);
+            this.checkY = input.getIntOr("CheckY", 0);
+            this.checkZ = input.getIntOr("CheckZ", 0);
         }
-        this.onlyMineOres = compound.getBoolean("OnlyOres");
+        this.onlyMineOres = input.getBooleanOr("OnlyOres", false);
     }
 
     public static <T extends BlockEntity> void clientTick(Level level, BlockPos pos, BlockState state, T t) {

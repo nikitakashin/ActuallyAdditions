@@ -40,7 +40,7 @@ public class BlockBioReactor extends DirectionalBlock.Container {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> entityType) {
-        return level.isClientSide? TileEntityBioReactor::clientTick : TileEntityBioReactor::serverTick;
+        return level.isClientSide()? TileEntityBioReactor::clientTick : TileEntityBioReactor::serverTick;
     }
 
     @Override

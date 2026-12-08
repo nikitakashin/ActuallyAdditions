@@ -161,7 +161,7 @@ public class TileEntityItemInterface extends TileEntityBase {
     }
 
     public void doItemParticle(ItemStack stack, BlockPos input, BlockPos output) {
-        if (!this.level.isClientSide) {
+        if (!this.level.isClientSide()) {
             int rangeSq = 16 * 16;
             for (Player player : this.level.players()) {
                 if (player instanceof ServerPlayer serverPlayer) {

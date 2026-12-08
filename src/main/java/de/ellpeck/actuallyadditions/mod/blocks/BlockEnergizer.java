@@ -29,8 +29,8 @@ import org.jspecify.annotations.Nullable;
 public class BlockEnergizer extends BlockContainerBase {
     private final boolean isEnergizer;
 
-    public BlockEnergizer(boolean isEnergizer) {
-        super(ActuallyBlocks.defaultPickProps(2.0F, 10.0F).sound(SoundType.METAL));
+    public BlockEnergizer(Properties properties, boolean isEnergizer) {
+        super(properties.sound(SoundType.METAL));
         this.isEnergizer = isEnergizer;
     }
 
@@ -46,8 +46,8 @@ public class BlockEnergizer extends BlockContainerBase {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> entityType) {
         return this.isEnergizer
-                ? level.isClientSide? TileEntityEnergizer::clientTick : TileEntityEnergizer::serverTick
-                : level.isClientSide? TileEntityEnervator::clientTick : TileEntityEnervator::serverTick;
+                ? level.isClientSide()? TileEntityEnergizer::clientTick : TileEntityEnergizer::serverTick
+                : level.isClientSide()? TileEntityEnervator::clientTick : TileEntityEnervator::serverTick;
     }
 
     @Override

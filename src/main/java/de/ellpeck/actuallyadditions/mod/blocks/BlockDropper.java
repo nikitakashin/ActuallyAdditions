@@ -39,7 +39,7 @@ public class BlockDropper extends FullyDirectionalBlock.Container {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> entityType) {
-        return level.isClientSide? TileEntityDropper::clientTick : TileEntityDropper::serverTick;
+        return level.isClientSide()? TileEntityDropper::clientTick : TileEntityDropper::serverTick;
     }
 
     @Override

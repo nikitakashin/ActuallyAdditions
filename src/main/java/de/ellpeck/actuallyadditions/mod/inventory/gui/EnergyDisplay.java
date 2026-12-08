@@ -10,7 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.inventory.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.util.ARGB;
 import de.ellpeck.actuallyadditions.mod.tile.CustomEnergyStorage;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
 import net.minecraft.client.Minecraft;
@@ -18,8 +19,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 import java.text.NumberFormat;
-import java.util.ArrayList;
-import java.util.List;
 
 
 public class EnergyDisplay {
@@ -52,34 +51,29 @@ public class EnergyDisplay {
         int barY = this.y;
 
         if (this.outline) {
-            guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, this.x, this.y, 52, 163, 26, 93);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, AssetUtil.GUI_INVENTORY_LOCATION, this.x, this.y, 52, 163, 26, 93, 256, 256);
 
             barX += 4;
             barY += 4;
         }
-        guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, barX, barY, 18, 171, 18, 85);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, AssetUtil.GUI_INVENTORY_LOCATION, barX, barY, 18, 171, 18, 85, 256, 256);
 
         if (this.rfReference.getEnergyStored() > 0) {
-            int i = this.rfReference.getEnergyStored() * 83 / this.rfReference.getMaxEnergyStored();
+            int i = (int) (this.rfReference.getEnergyStored() * 83L / this.rfReference.getMaxEnergyStored());
 
             float[] color = AssetUtil.getWheelColor(mc.level.getGameTime() % 256);
-            RenderSystem.setShaderColor(color[0] / 255F, color[1] / 255F, color[2] / 255F, 1F); //color3f
-            guiGraphics.blit(AssetUtil.GUI_INVENTORY_LOCATION, barX + 1, barY + 84 - i, 36, 172, 16, i);
-            RenderSystem.setShaderColor(1F, 1F, 1F, 1F); //color3f
+            int tint = ARGB.color(255, (int) color[0], (int) color[1], (int) color[2]);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, AssetUtil.GUI_INVENTORY_LOCATION, barX + 1, barY + 84 - i, 36, 172, 16, i, 256, 256, tint);
         }
 
         if (this.drawTextNextTo) {
-            guiGraphics.drawString(mc.font, this.getOverlayText(), barX + 25, barY + 78, 0xFFFFFF);
+            guiGraphics.text(mc.font, this.getOverlayText(), barX + 25, barY + 78, 0xFFFFFFFF);
         }
     }
 
     public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         if (this.isMouseOver(mouseX, mouseY)) {
-            Minecraft mc = Minecraft.getInstance();
-
-            List<Component> text = new ArrayList<>();
-            text.add(this.getOverlayText());
-            guiGraphics.renderComponentTooltip(mc.font, text, mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(this.getOverlayText(), mouseX, mouseY);
         }
     }
 

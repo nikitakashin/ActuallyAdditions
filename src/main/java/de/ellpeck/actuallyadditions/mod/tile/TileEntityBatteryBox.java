@@ -21,7 +21,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +31,7 @@ import java.util.Optional;
 
 public class TileEntityBatteryBox extends TileEntityInventoryBase implements ISharingEnergyProvider {
 
+    private net.minecraft.world.item.Item lastBatteryType;
     private int lastEnergyStored;
     private int lastCompare;
 
@@ -37,10 +40,22 @@ public class TileEntityBatteryBox extends TileEntityInventoryBase implements ISh
     }
 
     @Override
-    public IEnergyStorage getEnergyStorage(Direction facing) {
+    public void setChanged() {
+        super.setChanged();
+        if (inv != null && level != null && !level.isClientSide()) {
+            var item = inv.getStackInSlot(0).getItem();
+            if (item != lastBatteryType) {
+                lastBatteryType = item;
+                invalidateCapabilities();
+            }
+        }
+    }
+
+    @Override
+    public EnergyHandler getEnergyHandler(Direction facing) {
         ItemStack stack = this.inv.getStackInSlot(0);
         if (stack.getItem() instanceof ItemBattery) {
-            return stack.getCapability(Capabilities.EnergyStorage.ITEM, null);
+            return ItemAccess.forHandlerIndexStrict(inv, 0).getCapability(Capabilities.Energy.ITEM);
         }
         return null;
     }
@@ -55,30 +70,29 @@ public class TileEntityBatteryBox extends TileEntityInventoryBase implements ISh
         if (t instanceof TileEntityBatteryBox tile) {
             tile.serverTick();
 
-            Optional<IEnergyStorage> cap = Optional.ofNullable(tile.getEnergyStorage(null));
+            Optional<EnergyHandler> cap = Optional.ofNullable(tile.getEnergyHandler(null));
             int currStorage = cap.map(storage -> {
                 ItemStack stack = tile.inv.getStackInSlot(0);
                 if (!stack.isEmpty() && ItemUtil.isEnabled(stack)) {
-                    if (storage.getEnergyStored() > 0) {
+                    if (storage.getAmountAsInt() > 0) {
                         List<TileEntityBatteryBox> tiles = new ArrayList<>();
                         tile.energyPushOffLoop(tile, tiles);
 
                         if (!tiles.isEmpty()) {
                             int amount = tiles.size();
 
-                            int energyPer = storage.getEnergyStored() / amount;
+                            int energyPer = storage.getAmountAsInt() / amount;
                             if (energyPer <= 0) {
-                                energyPer = storage.getEnergyStored();
+                                energyPer = storage.getAmountAsInt();
                             }
-                            int maxPer = storage.extractEnergy(energyPer, true);
 
                             for (TileEntityBatteryBox te : tiles) {
                                 ItemStack battery = te.inv.getStackInSlot(0);
                                 if (!battery.isEmpty() && !ItemUtil.isEnabled(battery)) {
-                                    int received = Optional.ofNullable(level.getCapability(Capabilities.EnergyStorage.BLOCK, te.getBlockPos(), null)).map(e -> e.receiveEnergy(maxPer, false)).orElse(0);
-                                    storage.extractEnergy(received, false);
+                                    EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, te.getBlockPos(), null);
+                                    EnergyHandlerUtil.move(storage, target, energyPer, null);
 
-                                    if (storage.getEnergyStored() <= 0) {
+                                    if (storage.getAmountAsInt() <= 0) {
                                         break;
                                     }
                                 }
@@ -86,7 +100,7 @@ public class TileEntityBatteryBox extends TileEntityInventoryBase implements ISh
                         }
                     }
                 }
-                return storage.getEnergyStored();
+                return storage.getAmountAsInt();
             }).orElse(0);
 
             if (tile.lastCompare != tile.getComparatorStrength()) {
@@ -101,16 +115,9 @@ public class TileEntityBatteryBox extends TileEntityInventoryBase implements ISh
     }
 
     @Override
-    public void serverTick() {
-        super.serverTick();
-
-
-    }
-
-    @Override
     public int getComparatorStrength() {
-        return Optional.ofNullable(this.getEnergyStorage(null))
-            .map(cap -> (int) ((float) cap.getEnergyStored() / (float) cap.getMaxEnergyStored() * 15F))
+        return Optional.ofNullable(this.getEnergyHandler(null))
+            .map(cap -> (int) ((float) cap.getAmountAsInt() / (float) cap.getCapacityAsInt() * 15F))
             .orElse(0);
     }
 
@@ -156,8 +163,8 @@ public class TileEntityBatteryBox extends TileEntityInventoryBase implements ISh
 
     @Override
     public int getEnergyToSplitShare() {
-        return Optional.ofNullable(this.getEnergyStorage(null))
-            .map(IEnergyStorage::getEnergyStored)
+        return Optional.ofNullable(this.getEnergyHandler(null))
+            .map(EnergyHandler::getAmountAsInt)
             .orElse(0);
     }
 

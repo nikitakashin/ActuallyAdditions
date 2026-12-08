@@ -128,6 +128,15 @@ public class CrusherContainer extends AbstractContainerMenu {
     }
 
     @Override
+    public boolean clickMenuButton(Player player, int buttonId) {
+        if (buttonId != 0 || !this.isDouble || !stillValid(player)) {
+            return false;
+        }
+        this.tileGrinder.onButtonPressed(buttonId, player);
+        return true;
+    }
+
+    @Override
     public boolean stillValid(Player player) {
         return this.tileGrinder.canPlayerUse(player);
     }

@@ -25,14 +25,14 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import org.jspecify.annotations.Nullable;
 
 public class BlockItemInterfaceHopping extends BlockItemInterface {
-    public static final DirectionProperty FACING = BlockStateProperties.FACING_HOPPER;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING_HOPPER;
     public BlockItemInterfaceHopping() {
         super();
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.DOWN));
@@ -52,7 +52,7 @@ public class BlockItemInterfaceHopping extends BlockItemInterface {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> entityType) {
-        return level.isClientSide? TileEntityItemInterfaceHopping::clientTick : TileEntityItemInterfaceHopping::serverTick;
+        return level.isClientSide()? TileEntityItemInterfaceHopping::clientTick : TileEntityItemInterfaceHopping::serverTick;
     }
 
     @Override

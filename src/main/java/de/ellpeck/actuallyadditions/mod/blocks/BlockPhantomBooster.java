@@ -32,7 +32,7 @@ public class BlockPhantomBooster extends BlockBase {
 /*    @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> entityType) {
-        return level.isClientSide? TileEntityPhantomBooster::clientTick : TileEntityPhantomBooster::serverTick;
+        return level.isClientSide()? TileEntityPhantomBooster::clientTick : TileEntityPhantomBooster::serverTick;
     }
 */
     @Override

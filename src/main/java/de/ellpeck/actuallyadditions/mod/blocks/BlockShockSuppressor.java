@@ -42,7 +42,7 @@ public class BlockShockSuppressor extends Block implements EntityBlock {
     @SubscribeEvent
     public void onExplosion(ExplosionEvent.Detonate event) {
         Level world = event.getLevel();
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             List<BlockPos> affectedBlocks = event.getAffectedBlocks();
             List<Entity> affectedEntities = event.getAffectedEntities();
 
@@ -100,7 +100,7 @@ public class BlockShockSuppressor extends Block implements EntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> entityType) {
-        return level.isClientSide? TileEntityShockSuppressor::clientTick : TileEntityShockSuppressor::serverTick;
+        return level.isClientSide()? TileEntityShockSuppressor::clientTick : TileEntityShockSuppressor::serverTick;
     }
 
     @Override

@@ -10,15 +10,15 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerFireworkBox;
 import de.ellpeck.actuallyadditions.mod.network.gui.INumberReactor;
 import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.random.WeightedRandom;
@@ -65,44 +65,44 @@ public class TileEntityFireworkBox extends TileEntityBase implements IEnergyDisp
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.writeSyncableNBT(compound, lookupProvider, type);
-        this.storage.writeToNBT(compound);
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
+        super.writeSyncableNBT(output, type);
+        this.storage.writeToNBT(output);
 
         if (type != NBTType.SAVE_BLOCK) {
-            compound.putInt("Play", this.intValuePlay);
-            compound.putInt("ChargeAmount", this.chargeAmount);
-            compound.putInt("FlightTime", this.flightTime);
-            compound.putFloat("TrailFlickerChance", this.trailOrFlickerChance);
-            compound.putFloat("FlickerChance", this.flickerChance);
-            compound.putInt("ColorAmount", this.colorAmount);
-            compound.putFloat("TypeChance0", this.typeChance0);
-            compound.putFloat("TypeChance1", this.typeChance1);
-            compound.putFloat("TypeChance2", this.typeChance2);
-            compound.putFloat("TypeChance3", this.typeChance3);
-            compound.putFloat("TypeChance4", this.typeChance4);
-            compound.putInt("Area", this.areaOfEffect);
+            output.putInt("Play", this.intValuePlay);
+            output.putInt("ChargeAmount", this.chargeAmount);
+            output.putInt("FlightTime", this.flightTime);
+            output.putFloat("TrailFlickerChance", this.trailOrFlickerChance);
+            output.putFloat("FlickerChance", this.flickerChance);
+            output.putInt("ColorAmount", this.colorAmount);
+            output.putFloat("TypeChance0", this.typeChance0);
+            output.putFloat("TypeChance1", this.typeChance1);
+            output.putFloat("TypeChance2", this.typeChance2);
+            output.putFloat("TypeChance3", this.typeChance3);
+            output.putFloat("TypeChance4", this.typeChance4);
+            output.putInt("Area", this.areaOfEffect);
         }
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.readSyncableNBT(compound, lookupProvider, type);
-        this.storage.readFromNBT(compound);
+    public void readSyncableNBT(ValueInput input, NBTType type) {
+        super.readSyncableNBT(input, type);
+        this.storage.readFromNBT(input);
 
         if (type != NBTType.SAVE_BLOCK) {
-            this.intValuePlay = compound.getInt("Play");
-            this.chargeAmount = compound.getInt("ChargeAmount");
-            this.flightTime = compound.getInt("FlightTime");
-            this.trailOrFlickerChance = compound.getFloat("TrailFlickerChance");
-            this.flickerChance = compound.getFloat("FlickerChance");
-            this.colorAmount = compound.getInt("ColorAmount");
-            this.typeChance0 = compound.getFloat("TypeChance0");
-            this.typeChance1 = compound.getFloat("TypeChance1");
-            this.typeChance2 = compound.getFloat("TypeChance2");
-            this.typeChance3 = compound.getFloat("TypeChance3");
-            this.typeChance4 = compound.getFloat("TypeChance4");
-            this.areaOfEffect = compound.getInt("Area");
+            this.intValuePlay = input.getIntOr("Play", 0);
+            this.chargeAmount = input.getIntOr("ChargeAmount", 0);
+            this.flightTime = input.getIntOr("FlightTime", 0);
+            this.trailOrFlickerChance = input.getFloatOr("TrailFlickerChance", 0);
+            this.flickerChance = input.getFloatOr("FlickerChance", 0);
+            this.colorAmount = input.getIntOr("ColorAmount", 0);
+            this.typeChance0 = input.getFloatOr("TypeChance0", 0);
+            this.typeChance1 = input.getFloatOr("TypeChance1", 0);
+            this.typeChance2 = input.getFloatOr("TypeChance2", 0);
+            this.typeChance3 = input.getFloatOr("TypeChance3", 0);
+            this.typeChance4 = input.getFloatOr("TypeChance4", 0);
+            this.areaOfEffect = input.getIntOr("Area", 0);
         }
     }
 

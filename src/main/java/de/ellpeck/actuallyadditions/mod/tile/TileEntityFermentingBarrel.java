@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.api.ActuallyAdditionsAPI;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.components.ActuallyComponents;
@@ -17,9 +19,8 @@ import de.ellpeck.actuallyadditions.mod.crafting.FermentingRecipe;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerFermentingBarrel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -53,23 +54,23 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        compound.putInt("ProcessTime", this.currentProcessTime);
-        compound.put("tanks", tanks.writeNBT(lookupProvider));
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
+        output.putInt("ProcessTime", this.currentProcessTime);
+        tanks.writeNBT(output.child("tanks"));
         if (currentRecipe != null)
-            compound.putString("currentRecipe", currentRecipe.id().identifier().toString());
-        super.writeSyncableNBT(compound, lookupProvider, type);
+            output.putString("currentRecipe", currentRecipe.id().identifier().toString());
+        super.writeSyncableNBT(output, type);
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        this.currentProcessTime = compound.getIntOr("ProcessTime", 0);
-        compound.getCompound("tanks").ifPresent(tag -> tanks.readNBT(lookupProvider, tag));
-        this.currentRecipe = compound.getString("currentRecipe").flatMap(id ->
+    public void readSyncableNBT(ValueInput input, NBTType type) {
+        this.currentProcessTime = input.getIntOr("ProcessTime", 0);
+        input.child("tanks").ifPresent(tanks::readNBT);
+        this.currentRecipe = input.getString("currentRecipe").flatMap(id ->
                 ActuallyAdditionsAPI.FERMENTING_RECIPES.stream()
                         .filter(recipe -> recipe.id().identifier().toString().equals(id))
                         .findFirst()).orElse(null);
-        super.readSyncableNBT(compound, lookupProvider, type);
+        super.readSyncableNBT(input, type);
     }
 
     public static <T extends BlockEntity> void clientTick(Level level, BlockPos pos, BlockState state, T t) {
@@ -121,7 +122,7 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentInput componentInput) {
+    protected void applyImplicitComponents(DataComponentGetter componentInput) {
         super.applyImplicitComponents(componentInput);
 
         tanks.inputTank.setFluid(componentInput.getOrDefault(ActuallyComponents.FLUID_A, ActuallyComponents.FluidContents.EMPTY).get());
@@ -129,7 +130,7 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
     }
 
     @Override
-    protected void collectImplicitComponents(@NonNull DataComponentMap.Builder builder) {
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
 
         builder.set(ActuallyComponents.FLUID_A, ActuallyComponents.FluidContents.of(tanks.inputTank.getFluid()));
@@ -263,21 +264,14 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
             }
         }
 
-        public CompoundTag writeNBT(HolderLookup.Provider lookupProvider) {
-            CompoundTag inputNBT = new CompoundTag();
-            inputTank.writeToNBT(lookupProvider, inputNBT);
-            CompoundTag outputNBT = new CompoundTag();
-            outputTank.writeToNBT(lookupProvider, outputNBT);
-
-            CompoundTag nbt = new CompoundTag();
-            nbt.put("inputTank", inputNBT);
-            nbt.put("outputTank", outputNBT);
-            return nbt;
+        public void writeNBT(ValueOutput output) {
+            inputTank.serialize(output.child("inputTank"));
+            outputTank.serialize(output.child("outputTank"));
         }
 
-        public void readNBT(HolderLookup.Provider lookupProvider, CompoundTag nbt) {
-            inputTank.readFromNBT(lookupProvider, nbt.getCompound("inputTank"));
-            outputTank.readFromNBT(lookupProvider, nbt.getCompound("outputTank"));
+        public void readNBT(ValueInput input) {
+            inputTank.deserialize(input.childOrEmpty("inputTank"));
+            outputTank.deserialize(input.childOrEmpty("outputTank"));
         }
 
         @NonNull

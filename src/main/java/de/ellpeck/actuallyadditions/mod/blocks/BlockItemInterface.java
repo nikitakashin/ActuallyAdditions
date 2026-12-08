@@ -35,7 +35,7 @@ public class BlockItemInterface extends BlockContainerBase {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> entityType) {
-        return level.isClientSide? TileEntityItemInterface::clientTick : TileEntityItemInterface::serverTick;
+        return level.isClientSide()? TileEntityItemInterface::clientTick : TileEntityItemInterface::serverTick;
     }
 
 /*    @Override

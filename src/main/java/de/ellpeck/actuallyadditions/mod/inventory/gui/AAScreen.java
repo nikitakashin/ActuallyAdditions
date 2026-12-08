@@ -27,15 +27,34 @@ public abstract class AAScreen<T extends AbstractContainerMenu> extends Abstract
         super(container, inventory, pTitle);
     }
 
-    @Override
-    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.render(guiGraphics, mouseX, mouseY, partialTicks);
-        this.renderTooltip(guiGraphics, mouseX, mouseY);
+    protected AAScreen(T container, Inventory inventory, Component title, int width, int height) {
+        super(container, inventory, title, width, height);
     }
 
     @Override
-    public void renderLabels(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y) {
-        guiGraphics.drawString(this.font, this.title, titleLabelX, titleLabelY, 0xFFFFFF, false);
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+        renderBg(graphics, partialTicks, mouseX, mouseY);
+    }
+
+    protected abstract void renderBg(GuiGraphicsExtractor graphics, float partialTicks, int mouseX, int mouseY);
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+        render(graphics, mouseX, mouseY, partialTicks);
+    }
+
+    public void render(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        renderLabels(graphics, mouseX, mouseY);
+    }
+
+    protected void renderLabels(@NonNull GuiGraphicsExtractor guiGraphics, int x, int y) {
+        guiGraphics.text(this.font, this.title, titleLabelX, titleLabelY, 0xFFFFFFFF, false);
     }
 
     @Override

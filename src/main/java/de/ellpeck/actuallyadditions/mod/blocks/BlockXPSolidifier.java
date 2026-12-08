@@ -38,7 +38,7 @@ public class BlockXPSolidifier extends DirectionalBlock.Container {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> entityType) {
-        return level.isClientSide? TileEntityXPSolidifier::clientTick : TileEntityXPSolidifier::serverTick;
+        return level.isClientSide()? TileEntityXPSolidifier::clientTick : TileEntityXPSolidifier::serverTick;
     }
 
     @Override

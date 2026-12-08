@@ -4,10 +4,15 @@ import de.ellpeck.actuallyadditions.mod.tile.FilterSettings;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
 import net.neoforged.neoforge.items.IItemHandler;
 
-import org.jspecify.annotations.NonNull;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -69,26 +74,13 @@ public class SackData {
     }
 
     public SackData(UUID uuid, CompoundTag incoming, HolderLookup.Provider provider) {
-        this.uuid = uuid;
-
-        inventory = new ItemStackHandlerAA(SIZE){
-            @Override
-            protected void onContentsChanged(int slot) {
-                super.onContentsChanged(slot);
-
-                SackManager.get().setDirty();
-            }
-        };
-
-        inventory.deserializeNBT(provider, incoming.getCompound("Inventory"));
-
-        optional = Optional.ofNullable(inventory);
-
-        if (incoming.contains("Filter"))
-            filter.readFromNBT(provider, incoming, "Filter");
-
-        if (incoming.contains("Metadata"))
-            meta.deserializeNBT(provider, incoming.getCompound("Metadata"));
+        this(uuid);
+        try (var reporter = new ProblemReporter.ScopedCollector(ActuallyAdditions.LOGGER)) {
+            ValueInput input = TagValueInput.create(reporter, provider, incoming);
+            inventory.readInventory(input.childOrEmpty("Inventory"));
+            input.child("Filter").ifPresent(filter::readFromNBT);
+            input.child("Metadata").ifPresent(meta::read);
+        }
     }
 
     public UUID getUuid() {
@@ -96,28 +88,21 @@ public class SackData {
     }
 
     public static Optional<SackData> fromNBT(CompoundTag nbt, HolderLookup.Provider provider) {
-        if (nbt.contains("UUID")) {
-            UUID uuid = nbt.getUUID("UUID");
-            return Optional.of(new SackData(uuid, nbt, provider));
-        }
-        return Optional.empty();
+        return nbt.read("UUID", UUIDUtil.CODEC).map(uuid -> new SackData(uuid, nbt, provider));
     }
 
     public CompoundTag toNBT(HolderLookup.Provider provider) {
-        CompoundTag nbt = new CompoundTag();
-
-        nbt.putUUID("UUID", uuid);
-
-        nbt.put("Inventory", inventory.serializeNBT(provider));
-
-        filter.writeToNBT(provider, nbt, "Filter");
-
-        nbt.put("Metadata", meta.serializeNBT(provider));
-
-        return nbt;
+        try (var reporter = new ProblemReporter.ScopedCollector(ActuallyAdditions.LOGGER)) {
+            TagValueOutput output = TagValueOutput.createWithContext(reporter, provider);
+            output.store("UUID", UUIDUtil.CODEC, uuid);
+            inventory.writeInventory(output.child("Inventory"));
+            filter.writeToNBT(output.child("Filter"));
+            meta.write(output.child("Metadata"));
+            return output.buildResult();
+        }
     }
 
-    public static class Metadata implements INBTSerializable<CompoundTag> {
+    public static class Metadata {
         private String firstAccessedPlayer = "";
 
         private long firstAccessedTime = 0;
@@ -147,24 +132,19 @@ public class SackData {
             return firstAccessedPlayer;
         }
 
-        @Override
-        public CompoundTag serializeNBT(@NonNull HolderLookup.Provider provider) {
-            CompoundTag nbt = new CompoundTag();
-
+        public void write(ValueOutput nbt) {
             nbt.putString("firstPlayer", firstAccessedPlayer);
             nbt.putLong("firstTime", firstAccessedTime);
             nbt.putString("lastPlayer", lastAccessedPlayer);
             nbt.putLong("lastTime", lastAccessedTime);
 
-            return nbt;
         }
 
-        @Override
-        public void deserializeNBT(@NonNull HolderLookup.Provider provider, CompoundTag nbt) {
-            firstAccessedPlayer = nbt.getString("firstPlayer");
-            firstAccessedTime = nbt.getLong("firstTime");
-            lastAccessedPlayer = nbt.getString("lastPlayer");
-            lastAccessedTime = nbt.getLong("lastTime");
+        public void read(ValueInput nbt) {
+            firstAccessedPlayer = nbt.getStringOr("firstPlayer", "");
+            firstAccessedTime = nbt.getLongOr("firstTime", 0);
+            lastAccessedPlayer = nbt.getStringOr("lastPlayer", "");
+            lastAccessedTime = nbt.getLongOr("lastTime", 0);
         }
     }
 }

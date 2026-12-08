@@ -10,46 +10,95 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
-import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.energy.EnergyStorage;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-public class CustomEnergyStorage extends EnergyStorage {
-    boolean dirty = false;
+public class CustomEnergyStorage extends SimpleEnergyHandler implements IEnergyStorage {
+    private final int externalInsertLimit;
+    private final int externalExtractLimit;
+    private boolean dirty;
+    private Runnable changeListener;
 
     public CustomEnergyStorage(int capacity, int maxReceive, int maxExtract) {
-        super(capacity, maxReceive, maxExtract);
+        super(capacity);
+        this.externalInsertLimit = maxReceive;
+        this.externalExtractLimit = maxExtract;
+    }
+
+    void setChangeListener(Runnable listener) {
+        this.changeListener = listener;
     }
 
     @Override
-    public int receiveEnergy(int maxReceive, boolean simulate) {
+    protected void onEnergyChanged(int previousAmount) {
         dirty = true;
-        return super.receiveEnergy(maxReceive, simulate);
+        if (changeListener != null) changeListener.run();
     }
 
     @Override
-    public int extractEnergy(int maxExtract, boolean simulate) {
-        dirty = true;
-        return super.extractEnergy(maxExtract, simulate);
+    public int getEnergyStored() {
+        return energy;
     }
 
-    public int extractEnergyInternal(int maxExtract, boolean simulate) {
-        int before = this.maxExtract;
-        this.maxExtract = Integer.MAX_VALUE;
-
-        int toReturn = this.extractEnergy(maxExtract, simulate);
-
-        this.maxExtract = before;
-        return toReturn;
+    @Override
+    public int getMaxEnergyStored() {
+        return capacity;
     }
 
-    public int receiveEnergyInternal(int maxReceive, boolean simulate) {
-        int before = this.maxReceive;
-        this.maxReceive = Integer.MAX_VALUE;
+    @Override
+    public boolean canReceive() {
+        return externalInsertLimit > 0;
+    }
 
-        int toReturn = this.receiveEnergy(maxReceive, simulate);
+    @Override
+    public boolean canExtract() {
+        return externalExtractLimit > 0;
+    }
 
-        this.maxReceive = before;
-        return toReturn;
+    @Override
+    public int insert(int amount, TransactionContext transaction) {
+        return super.insert(Math.min(amount, externalInsertLimit), transaction);
+    }
+
+    @Override
+    public int extract(int amount, TransactionContext transaction) {
+        return super.extract(Math.min(amount, externalExtractLimit), transaction);
+    }
+
+    boolean chargeItem(EnergyHandler item, TransactionContext transaction) {
+        int transferred = item.insert(energy, transaction);
+        return super.extract(transferred, transaction) == transferred;
+    }
+
+    boolean dischargeItem(EnergyHandler item, TransactionContext transaction) {
+        int transferred = item.extract(Math.max(0, capacity - energy), transaction);
+        return super.insert(transferred, transaction) == transferred;
+    }
+
+    @Override
+    public int receiveEnergy(int amount, boolean simulate) {
+        return receiveEnergyInternal(Math.min(amount, externalInsertLimit), simulate);
+    }
+
+    @Override
+    public int extractEnergy(int amount, boolean simulate) {
+        return extractEnergyInternal(Math.min(amount, externalExtractLimit), simulate);
+    }
+
+    public int extractEnergyInternal(int amount, boolean simulate) {
+        int extracted = Math.clamp(amount, 0, energy);
+        if (!simulate && extracted > 0) set(energy - extracted);
+        return extracted;
+    }
+
+    public int receiveEnergyInternal(int amount, boolean simulate) {
+        int received = Math.clamp(amount, 0, Math.max(0, capacity - energy));
+        if (!simulate && received > 0) set(energy + received);
+        return received;
     }
 
     public boolean isDirty() {
@@ -60,17 +109,15 @@ public class CustomEnergyStorage extends EnergyStorage {
         dirty = false;
     }
 
-    public void readFromNBT(CompoundTag compound) {
-        if (compound.contains("Energy"))
-            this.setEnergyStored(compound.getInt("Energy"));
+    public void readFromNBT(ValueInput input) {
+        input.getInt("Energy").ifPresent(this::setEnergyStored);
     }
 
-    public void writeToNBT(CompoundTag compound) {
-        compound.putInt("Energy", this.getEnergyStored());
+    public void writeToNBT(ValueOutput output) {
+        output.putInt("Energy", this.getEnergyStored());
     }
 
     public void setEnergyStored(int energy) {
-        this.energy = energy;
-        this.dirty = true;
+        set(Math.max(0, energy));
     }
 }

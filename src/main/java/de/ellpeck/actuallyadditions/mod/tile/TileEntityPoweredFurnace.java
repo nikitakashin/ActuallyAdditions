@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.components.ActuallyComponents;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerFurnaceDouble;
@@ -17,12 +19,10 @@ import de.ellpeck.actuallyadditions.mod.network.gui.IButtonReactor;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IAcceptor;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IRemover;
-import de.ellpeck.actuallyadditions.mod.util.ItemUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -66,54 +66,26 @@ public class TileEntityPoweredFurnace extends TileEntityInventoryBase implements
         super(ActuallyBlocks.POWERED_FURNACE.getTileEntityType(), pos, state, 4);
     }
 
-    public static void autoSplit(ItemStackHandlerAA inv, int slot1, int slot2) {
-        ItemStack first = inv.getStackInSlot(slot1);
-        ItemStack second = inv.getStackInSlot(slot2);
-
-        if (!first.isEmpty() || !second.isEmpty()) {
-            ItemStack toSplit = ItemStack.EMPTY;
-            if (first.isEmpty() && !second.isEmpty() && second.getCount() > 1) {
-                toSplit = second;
-            } else if (second.isEmpty() && !first.isEmpty() && first.getCount() > 1) {
-                toSplit = first;
-            } else if (ItemUtil.canBeStacked(first, second)) {
-                if (first.getCount() < first.getMaxStackSize() || second.getCount() < second.getMaxStackSize()) {
-                    if (!(first.getCount() <= second.getCount() + 1 && first.getCount() >= second.getCount() - 1 || second.getCount() <= first.getCount() + 1 && second.getCount() >= first.getCount() - 1)) {
-                        toSplit = first;
-                        toSplit.grow(second.getCount());
-                    }
-                }
-            }
-
-            if (!toSplit.isEmpty()) {
-                ItemStack splitFirst = toSplit.copy();
-                ItemStack secondSplit = splitFirst.split(splitFirst.getCount() / 2);
-                inv.setStackInSlot(slot1, splitFirst);
-                inv.setStackInSlot(slot2, secondSplit);
-            }
+    @Override
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
+        super.writeSyncableNBT(output, type);
+        if (type != NBTType.SAVE_BLOCK) {
+            output.putInt("FirstSmeltTime", this.firstSmeltTime);
+            output.putInt("SecondSmeltTime", this.secondSmeltTime);
+            output.putBoolean("IsAutoSplit", this.isAutoSplit);
         }
+        this.storage.writeToNBT(output);
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.writeSyncableNBT(compound, lookupProvider, type);
+    public void readSyncableNBT(ValueInput input, NBTType type) {
+        super.readSyncableNBT(input, type);
         if (type != NBTType.SAVE_BLOCK) {
-            compound.putInt("FirstSmeltTime", this.firstSmeltTime);
-            compound.putInt("SecondSmeltTime", this.secondSmeltTime);
-            compound.putBoolean("IsAutoSplit", this.isAutoSplit);
+            this.firstSmeltTime = input.getIntOr("FirstSmeltTime", 0);
+            this.secondSmeltTime = input.getIntOr("SecondSmeltTime", 0);
+            this.isAutoSplit = input.getBooleanOr("IsAutoSplit", false);
         }
-        this.storage.writeToNBT(compound);
-    }
-
-    @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.readSyncableNBT(compound, lookupProvider, type);
-        if (type != NBTType.SAVE_BLOCK) {
-            this.firstSmeltTime = compound.getInt("FirstSmeltTime");
-            this.secondSmeltTime = compound.getInt("SecondSmeltTime");
-            this.isAutoSplit = compound.getBoolean("IsAutoSplit");
-        }
-        this.storage.readFromNBT(compound);
+        this.storage.readFromNBT(input);
     }
 
     public static <T extends BlockEntity> void clientTick(Level level, BlockPos pos, BlockState state, T t) {
@@ -268,14 +240,14 @@ public class TileEntityPoweredFurnace extends TileEntityInventoryBase implements
     }
 
     @Override
-    protected void applyImplicitComponents(@NonNull DataComponentInput input) {
+    protected void applyImplicitComponents(@NonNull DataComponentGetter input) {
         super.applyImplicitComponents(input);
 
         storage.setEnergyStored(input.getOrDefault(ActuallyComponents.ENERGY_STORAGE, 0));
     }
 
     @Override
-    protected void collectImplicitComponents(@NonNull DataComponentMap.Builder builder) {
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
 
         builder.set(ActuallyComponents.ENERGY_STORAGE, storage.getEnergyStored());

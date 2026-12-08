@@ -1,5 +1,7 @@
 package de.ellpeck.actuallyadditions.mod.network.handler;
 
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
 import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
 import de.ellpeck.actuallyadditions.mod.data.PlayerData;
 import de.ellpeck.actuallyadditions.mod.network.packet.SpawnLaserPacket;
@@ -78,7 +80,9 @@ public class ClientPayloadHandler {
                         if (player != null) {
                             BlockEntity tile = player.level().getBlockEntity(packet.pos());
                             if (tile instanceof TileEntityBase tileBase) {
-                                tileBase.readSyncableNBT(packet.data(), player.registryAccess(), TileEntityBase.NBTType.SYNC);
+                                try (var reporter = new ProblemReporter.ScopedCollector(tileBase.problemPath(), ActuallyAdditions.LOGGER)) {
+                                    tileBase.handleUpdateTag(TagValueInput.create(reporter, player.registryAccess(), packet.data()));
+                                }
                             }
                         }
                     }
@@ -95,12 +99,12 @@ public class ClientPayloadHandler {
                     if (context.flow().isClientbound()) {
                         Player player = context.player(); //ActuallyAdditions.PROXY.getCurrentPlayer();
                         CompoundTag tag = packet.tag();
-                        CompoundTag dataTag = tag.getCompound("Data");
+                        CompoundTag dataTag = tag.getCompoundOrEmpty("Data");
 
                         if (player != null) {
                             PlayerData.getDataFromPlayer(player).readFromNBT(dataTag, false);
 
-                            if (tag.getBoolean("Log")) {
+                            if (tag.getBooleanOr("Log", false)) {
                                 ActuallyAdditions.LOGGER.info("Receiving (new or changed) Player Data for player {}.", player.getName());
                             }
                         } else {

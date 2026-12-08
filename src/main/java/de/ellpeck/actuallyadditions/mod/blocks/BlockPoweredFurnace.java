@@ -59,7 +59,7 @@ public class BlockPoweredFurnace extends DirectionalBlock.Container {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> entityType) {
-        return level.isClientSide? TileEntityPoweredFurnace::clientTick : TileEntityPoweredFurnace::serverTick;
+        return level.isClientSide()? TileEntityPoweredFurnace::clientTick : TileEntityPoweredFurnace::serverTick;
     }
 
     @Override

@@ -24,7 +24,7 @@ import de.ellpeck.actuallyadditions.mod.util.StackUtil;
 import io.netty.util.internal.ConcurrentSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -85,16 +85,16 @@ public class BlockLaserRelay extends FullyDirectionalBlock.Container implements 
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack pStack, BlockState pState, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult pHitResult) {
+    protected InteractionResult useItemOn(ItemStack pStack, BlockState pState, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult pHitResult) {
         ItemStack stack = player.getItemInHand(hand);
         BlockEntity tile = world.getBlockEntity(pos);
         if (tile instanceof TileEntityLaserRelay relay) {
 
             if (!stack.isEmpty()) {
                 if (stack.getItem() instanceof ItemLaserWrench) {
-                    return ItemInteractionResult.FAIL;
+                    return InteractionResult.FAIL;
                 } else if (stack.getItem() == CommonConfig.Other.relayConfigureItem) {
-                    if (!world.isClientSide) {
+                    if (!world.isClientSide()) {
                         relay.onCompassAction(player);
 
                         Network network = relay.getNetwork();
@@ -106,11 +106,11 @@ public class BlockLaserRelay extends FullyDirectionalBlock.Container implements 
                         relay.sendUpdate();
                     }
 
-                    return ItemInteractionResult.SUCCESS;
+                    return InteractionResult.SUCCESS;
                 } else if (stack.getItem() instanceof ItemLaserRelayUpgrade) {
                     ItemStack inRelay = relay.inv.getStackInSlot(0);
                     if (inRelay.isEmpty()) {
-                        if (!world.isClientSide) {
+                        if (!world.isClientSide()) {
                             if (!player.isCreative()) {
                                 player.setItemInHand(hand, StackUtil.shrink(stack, 1));
                             }
@@ -119,7 +119,7 @@ public class BlockLaserRelay extends FullyDirectionalBlock.Container implements 
                             set.setCount(1);
                             relay.inv.setStackInSlot(0, set);
                         }
-                        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                        return InteractionResult.TRY_WITH_EMPTY_HAND;
                     }
 
                 }
@@ -128,14 +128,14 @@ public class BlockLaserRelay extends FullyDirectionalBlock.Container implements 
             if (player.isShiftKeyDown()) {
                 ItemStack inRelay = relay.inv.getStackInSlot(0).copy();
                 if (!inRelay.isEmpty()) {
-                    if (!world.isClientSide) {
+                    if (!world.isClientSide()) {
                         relay.inv.setStackInSlot(0, ItemStack.EMPTY);
 
                         if (!player.getInventory().add(inRelay)) {
                             player.spawnAtLocation(inRelay, 0);
                         }
                     }
-                    return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    return InteractionResult.TRY_WITH_EMPTY_HAND;
                 }
             }
 
@@ -143,7 +143,7 @@ public class BlockLaserRelay extends FullyDirectionalBlock.Container implements 
                 return this.openGui2(world, player, pos, TileEntityLaserRelayItemAdvanced.class);
             }
         }
-        return ItemInteractionResult.FAIL;
+        return InteractionResult.FAIL;
     }
 
     @Nullable
@@ -170,17 +170,17 @@ public class BlockLaserRelay extends FullyDirectionalBlock.Container implements 
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> entityType) {
         switch (this.type) {
             case ITEM:
-                return level.isClientSide? TileEntityLaserRelayItem::clientTick : TileEntityLaserRelayItem::serverTick;
+                return level.isClientSide()? TileEntityLaserRelayItem::clientTick : TileEntityLaserRelayItem::serverTick;
             case ITEM_WHITELIST:
-                return level.isClientSide? TileEntityLaserRelayItemAdvanced::clientTick : TileEntityLaserRelayItemAdvanced::serverTick;
+                return level.isClientSide()? TileEntityLaserRelayItemAdvanced::clientTick : TileEntityLaserRelayItemAdvanced::serverTick;
             case ENERGY_ADVANCED:
-                return level.isClientSide? TileEntityLaserRelayEnergyAdvanced::clientTick : TileEntityLaserRelayEnergyAdvanced::serverTick;
+                return level.isClientSide()? TileEntityLaserRelayEnergyAdvanced::clientTick : TileEntityLaserRelayEnergyAdvanced::serverTick;
             case ENERGY_EXTREME:
-                return level.isClientSide? TileEntityLaserRelayEnergyExtreme::clientTick : TileEntityLaserRelayEnergyExtreme::serverTick;
+                return level.isClientSide()? TileEntityLaserRelayEnergyExtreme::clientTick : TileEntityLaserRelayEnergyExtreme::serverTick;
             case FLUIDS:
-                return level.isClientSide? TileEntityLaserRelayFluids::clientTick : TileEntityLaserRelayFluids::serverTick;
+                return level.isClientSide()? TileEntityLaserRelayFluids::clientTick : TileEntityLaserRelayFluids::serverTick;
             default:
-                return level.isClientSide? TileEntityLaserRelayEnergy::clientTick : TileEntityLaserRelayEnergy::serverTick;
+                return level.isClientSide()? TileEntityLaserRelayEnergy::clientTick : TileEntityLaserRelayEnergy::serverTick;
         }
     }
 

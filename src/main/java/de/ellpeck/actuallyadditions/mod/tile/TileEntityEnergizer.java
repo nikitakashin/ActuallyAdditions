@@ -10,15 +10,14 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerEnergizer;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IAcceptor;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IRemover;
-import de.ellpeck.actuallyadditions.mod.util.StackUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -33,7 +32,9 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 import org.jspecify.annotations.Nullable;
-import java.util.Optional;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 public class TileEntityEnergizer extends TileEntityInventoryBase implements MenuProvider {
 
@@ -45,15 +46,15 @@ public class TileEntityEnergizer extends TileEntityInventoryBase implements Menu
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        this.storage.writeToNBT(compound);
-        super.writeSyncableNBT(compound, lookupProvider, type);
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
+        this.storage.writeToNBT(output);
+        super.writeSyncableNBT(output, type);
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        this.storage.readFromNBT(compound);
-        super.readSyncableNBT(compound, lookupProvider, type);
+    public void readSyncableNBT(ValueInput input, NBTType type) {
+        this.storage.readFromNBT(input);
+        super.readSyncableNBT(input, type);
     }
 
     public static <T extends BlockEntity> void clientTick(Level level, BlockPos pos, BlockState state, T t) {
@@ -66,20 +67,16 @@ public class TileEntityEnergizer extends TileEntityInventoryBase implements Menu
         if (t instanceof TileEntityEnergizer tile) {
             tile.serverTick();
 
-            if (!tile.inv.getStackInSlot(0).isEmpty() && tile.inv.getStackInSlot(1).isEmpty()) {
-                if (tile.storage.getEnergyStored() > 0) {
-                    Optional<IEnergyStorage> capability = Optional.ofNullable(tile.inv.getStackInSlot(0).getCapability(Capabilities.EnergyStorage.ITEM, null));
-
-                    int received = capability.map(cap -> cap.receiveEnergy(tile.storage.getEnergyStored(), false)).orElse(0);
-                    boolean canTakeUp = capability.map(cap -> cap.getEnergyStored() >= cap.getMaxEnergyStored()).orElse(false);
-
-                    if (received > 0) {
-                        tile.storage.extractEnergyInternal(received, false);
-                    }
-
-                    if (canTakeUp) {
-                        tile.inv.setStackInSlot(1, tile.inv.getStackInSlot(0).copy());
-                        tile.inv.setStackInSlot(0, StackUtil.shrink(tile.inv.getStackInSlot(0), 1));
+            if (!tile.inv.getStackInSlot(0).isEmpty() && tile.inv.getStackInSlot(1).isEmpty()
+                    && tile.storage.getEnergyStored() > 0) {
+                ItemAccess input = tile.inv.internalItemAccess(0);
+                EnergyHandler item = input.getCapability(Capabilities.Energy.ITEM);
+                if (item != null) {
+                    try (Transaction transaction = Transaction.openRoot()) {
+                        if (tile.storage.chargeItem(item, transaction)
+                                && (item.getAmountAsLong() < item.getCapacityAsLong() || tile.inv.moveStackInternally(0, 1, transaction))) {
+                            transaction.commit();
+                        }
                     }
                 }
             }
@@ -92,7 +89,7 @@ public class TileEntityEnergizer extends TileEntityInventoryBase implements Menu
 
     @Override
     public IAcceptor getAcceptor() {
-        return (slot, stack, automation) -> !automation || slot == 0 && stack.getCapability(Capabilities.EnergyStorage.ITEM, null) != null;
+        return (slot, stack, automation) -> !automation || slot == 0 && !stack.isEmpty() && ItemAccess.forStack(stack).getCapability(Capabilities.Energy.ITEM) != null;
     }
 
     @Override

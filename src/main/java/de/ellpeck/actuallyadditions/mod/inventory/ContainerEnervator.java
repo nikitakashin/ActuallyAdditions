@@ -10,7 +10,6 @@
 
 package de.ellpeck.actuallyadditions.mod.inventory;
 
-import com.mojang.datafixers.util.Pair;
 import de.ellpeck.actuallyadditions.mod.inventory.slot.ArmorSlot;
 import de.ellpeck.actuallyadditions.mod.inventory.slot.SlotItemHandlerUnconditioned;
 import de.ellpeck.actuallyadditions.mod.inventory.slot.SlotOutput;
@@ -25,6 +24,7 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 import org.jspecify.annotations.NonNull;
 import java.util.Objects;
@@ -55,8 +55,7 @@ public class ContainerEnervator extends AbstractContainerMenu {
 
         for (int k = 0; k < 4; ++k) {
             EquipmentSlot slot = ContainerEnergizer.VALID_EQUIPMENT_SLOTS[k];
-            Identifier resourcelocation = InventoryMenu.TEXTURE_EMPTY_SLOTS.get(slot);
-            this.addSlot(new ArmorSlot(inventory, slot, 36 + 3 - k, 102, 19 + k * 18, resourcelocation));
+            this.addSlot(new ArmorSlot(inventory, slot, 36 + 3 - k, 102, 19 + k * 18));
         }
 
         this.addSlot(new Slot(inventory, 40, 120, 19 + 3 * 18) {
@@ -67,8 +66,8 @@ public class ContainerEnervator extends AbstractContainerMenu {
             }
 
             @Override
-            public Pair<Identifier, Identifier> getNoItemIcon() {
-                return Pair.of(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD);
+            public Identifier getNoItemIcon() {
+                return InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD;
             }
         });
     }
@@ -97,7 +96,7 @@ public class ContainerEnervator extends AbstractContainerMenu {
             //Other Slots in Inventory excluded
             else if (slot >= inventoryStart) {
                 //Shift from Inventory
-                if (newStack.getCapability(Capabilities.EnergyStorage.ITEM) != null) {
+                if (!newStack.isEmpty() && ItemAccess.forStack(newStack).getCapability(Capabilities.Energy.ITEM) != null) {
                     if (!this.moveItemStackTo(newStack, 0, 1, false)) {
                         return ItemStack.EMPTY;
                     }

@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.api.laser.IConnectionPair;
 import de.ellpeck.actuallyadditions.api.laser.LaserType;
 import de.ellpeck.actuallyadditions.api.laser.Network;
@@ -19,8 +21,6 @@ import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -29,11 +29,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -41,7 +42,7 @@ public class TileEntityLaserRelayEnergy extends TileEntityLaserRelay {
 
     public static final int CAP = 1000;
     public final ConcurrentHashMap<Direction, BlockEntity> receiversAround = new ConcurrentHashMap<>();
-    private final IEnergyStorage[] energyStorages = new IEnergyStorage[6];
+    private final EnergyHandler[] energyStorages = new EnergyHandler[6];
     private Mode mode = Mode.BOTH;
 
     public TileEntityLaserRelayEnergy(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -49,36 +50,27 @@ public class TileEntityLaserRelayEnergy extends TileEntityLaserRelay {
 
         for (int i = 0; i < this.energyStorages.length; i++) {
             Direction facing = Direction.values()[i];
-            this.energyStorages[i] = new IEnergyStorage() {
+            this.energyStorages[i] = new EnergyHandler() {
                 @Override
-                public int receiveEnergy(int amount, boolean simulate) {
-                    return TileEntityLaserRelayEnergy.this.transmitEnergy(facing, amount, simulate);
+                public int insert(int amount, TransactionContext transaction) {
+                    return TileEntityLaserRelayEnergy.this.transmitEnergy(facing, amount, transaction);
                 }
 
                 @Override
-                public int extractEnergy(int maxExtract, boolean simulate) {
+                public int extract(int maxExtract, TransactionContext transaction) {
                     return 0;
                 }
 
                 @Override
-                public int getEnergyStored() {
+                public long getAmountAsLong() {
                     return 0;
                 }
 
                 @Override
-                public int getMaxEnergyStored() {
+                public long getCapacityAsLong() {
                     return TileEntityLaserRelayEnergy.this.getEnergyCap();
                 }
 
-                @Override
-                public boolean canExtract() {
-                    return false;
-                }
-
-                @Override
-                public boolean canReceive() {
-                    return true;
-                }
             };
         }
     }
@@ -99,19 +91,19 @@ public class TileEntityLaserRelayEnergy extends TileEntityLaserRelay {
         }
     }
 
-    private int transmitEnergy(Direction from, int maxTransmit, boolean simulate) {
+    private int transmitEnergy(Direction from, int maxTransmit, TransactionContext transaction) {
         int transmitted = 0;
         if (maxTransmit > 0 && this.mode != Mode.OUTPUT_ONLY) {
             Network network = this.getNetwork();
             if (network != null) {
-                transmitted = this.transferEnergyToReceiverInNeed(from, network, maxTransmit, simulate);
+                transmitted = this.transferEnergyToReceiverInNeed(from, network, maxTransmit, transaction);
             }
         }
         return transmitted;
     }
 
     @Override
-    public IEnergyStorage getEnergyStorage(Direction facing) {
+    public EnergyHandler getEnergyHandler(Direction facing) {
         return this.energyStorages[facing == null
                 ? 0
                 : facing.ordinal()];
@@ -133,7 +125,7 @@ public class TileEntityLaserRelayEnergy extends TileEntityLaserRelay {
             if (this.level.hasChunkAt(pos)) {
                 BlockEntity tile = this.level.getBlockEntity(pos);
                 if (tile != null && !(tile instanceof TileEntityLaserRelay)) {
-                    if (this.level.getCapability(Capabilities.EnergyStorage.BLOCK, tile.getBlockPos(), side.getOpposite()) != null) {
+                    if (this.level.getCapability(Capabilities.Energy.BLOCK, tile.getBlockPos(), side.getOpposite()) != null) {
                         this.receiversAround.put(side, tile);
 
                         BlockEntity oldTile = old.get(side);
@@ -153,7 +145,7 @@ public class TileEntityLaserRelayEnergy extends TileEntityLaserRelay {
         }
     }
 
-    private int transferEnergyToReceiverInNeed(Direction from, Network network, int maxTransfer, boolean simulate) {
+    private int transferEnergyToReceiverInNeed(Direction from, Network network, int maxTransfer, TransactionContext transaction) {
         int transmitted = 0;
         //Keeps track of all the Laser Relays and Energy Acceptors that have been checked already to make nothing run multiple times
         Set<BlockPos> alreadyChecked = new ObjectOpenHashSet<>();
@@ -176,8 +168,8 @@ public class TileEntityLaserRelayEnergy extends TileEntityLaserRelay {
 
                                     Direction opp = facing.getOpposite();
                                     if (tile != null) {
-                                        Boolean received = Optional.ofNullable(this.level.getCapability(Capabilities.EnergyStorage.BLOCK, tile.getBlockPos(), opp)).map(cap -> cap.receiveEnergy(maxTransfer, true) > 0).orElse(false);
-                                        if (received) {
+                                        EnergyHandler handler = level.getCapability(Capabilities.Energy.BLOCK, tile.getBlockPos(), opp);
+                                        if (handler != null && simulateInsert(handler, maxTransfer, transaction) > 0) {
                                             totalReceiverAmount++;
                                             workedOnce = true;
                                         }
@@ -210,23 +202,15 @@ public class TileEntityLaserRelayEnergy extends TileEntityLaserRelay {
                         if (!alreadyChecked.contains(tile.getBlockPos())) {
                             alreadyChecked.add(tile.getBlockPos());
                             if (theRelay != this || side != from) {
-                                transmitted += Optional.ofNullable(this.level.getCapability(Capabilities.EnergyStorage.BLOCK, tile.getBlockPos(), opp)).map(cap -> {
-                                    int trans = 0;
-                                    int theoreticalReceived = cap.receiveEnergy(Math.min(amountPer, lowestCap), true);
-                                    if (theoreticalReceived > 0) {
-                                        int deduct = this.calcDeduction(theoreticalReceived, highestLoss); // TODO maybe we do a minimum threshold before losses occur?
-                                        if (deduct >= theoreticalReceived) { //Happens with small numbers
-                                            deduct = 0;
-                                        }
-                                        int actual = cap.receiveEnergy(theoreticalReceived - deduct, simulate);
-                                        if (actual > 0) {
-                                            trans += actual;
-                                            trans += deduct;
-                                        }
-                                    }
-
-                                    return trans;
-                                }).orElse(0);
+                                EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, tile.getBlockPos(), opp);
+                                if (target == null) continue;
+                                int offered = Math.min(maxTransfer - transmitted, Math.min(amountPer, lowestCap));
+                                int accepted = simulateInsert(target, offered, transaction);
+                                if (accepted == 0) continue;
+                                int loss = calcDeduction(accepted, highestLoss);
+                                if (loss >= accepted) loss = 0;
+                                int delivered = target.insert(accepted - loss, transaction);
+                                if (delivered > 0) transmitted += delivered + loss;
 
                                 //If everything that could be transmitted was transmitted
                                 if (transmitted >= maxTransfer) {
@@ -240,6 +224,12 @@ public class TileEntityLaserRelayEnergy extends TileEntityLaserRelay {
         }
 
         return transmitted;
+    }
+
+    private static int simulateInsert(EnergyHandler target, int amount, TransactionContext transaction) {
+        try (Transaction probe = Transaction.open(transaction)) {
+            return target.insert(amount, probe);
+        }
     }
 
     private int calcDeduction(int theoreticalReceived, double highestLoss) {
@@ -274,20 +264,20 @@ public class TileEntityLaserRelayEnergy extends TileEntityLaserRelay {
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.writeSyncableNBT(compound, lookupProvider, type);
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
+        super.writeSyncableNBT(output, type);
 
         if (type != NBTType.SAVE_BLOCK) {
-            compound.putString("Mode", this.mode.toString());
+            output.putString("Mode", this.mode.toString());
         }
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.readSyncableNBT(compound, lookupProvider, type);
+    public void readSyncableNBT(ValueInput input, NBTType type) {
+        super.readSyncableNBT(input, type);
 
         if (type != NBTType.SAVE_BLOCK) {
-            String modeStrg = compound.getString("Mode");
+            String modeStrg = input.getStringOr("Mode", "");
             if (modeStrg != null && !modeStrg.isEmpty()) {
                 this.mode = Mode.valueOf(modeStrg);
             }

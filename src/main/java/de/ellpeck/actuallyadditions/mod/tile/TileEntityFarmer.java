@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.api.ActuallyAdditionsAPI;
 import de.ellpeck.actuallyadditions.api.farmer.FarmerResult;
 import de.ellpeck.actuallyadditions.api.farmer.IFarmerBehavior;
@@ -24,9 +26,8 @@ import de.ellpeck.actuallyadditions.mod.util.StackUtil;
 import de.ellpeck.actuallyadditions.mod.util.WorldUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
@@ -64,31 +65,31 @@ public class TileEntityFarmer extends TileEntityInventoryBase implements IFarmer
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
         if (type != NBTType.SAVE_BLOCK) {
-            compound.putInt("WaitTime", this.waitTime);
+            output.putInt("WaitTime", this.waitTime);
         }
         if (type == NBTType.SAVE_TILE) {
-            compound.putInt("CheckX", this.checkX);
-            compound.putInt("CheckY", this.checkY);
+            output.putInt("CheckX", this.checkX);
+            output.putInt("CheckY", this.checkY);
         }
-        compound.putInt("Area", this.area);
-        this.storage.writeToNBT(compound);
-        super.writeSyncableNBT(compound, lookupProvider, type);
+        output.putInt("Area", this.area);
+        this.storage.writeToNBT(output);
+        super.writeSyncableNBT(output, type);
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
+    public void readSyncableNBT(ValueInput input, NBTType type) {
         if (type != NBTType.SAVE_BLOCK) {
-            this.waitTime = compound.getInt("WaitTime");
+            this.waitTime = input.getIntOr("WaitTime", 0);
         }
         if (type == NBTType.SAVE_TILE) {
-            this.checkX = compound.getInt("CheckX");
-            this.checkY = compound.getInt("CheckY");
+            this.checkX = input.getIntOr("CheckX", 0);
+            this.checkY = input.getIntOr("CheckY", 0);
         }
-        this.area = compound.contains("Area") ?compound.getInt("Area"):CommonConfig.Machines.FARMER_AREA.get();
-        this.storage.readFromNBT(compound);
-        super.readSyncableNBT(compound, lookupProvider, type);
+        this.area = input.getIntOr("Area", CommonConfig.Machines.FARMER_AREA.get());
+        this.storage.readFromNBT(input);
+        super.readSyncableNBT(input, type);
     }
 
     public static <T extends BlockEntity> void clientTick(Level level, BlockPos pos, BlockState state, T t) {
@@ -281,14 +282,14 @@ public class TileEntityFarmer extends TileEntityInventoryBase implements IFarmer
     }
 
     @Override
-    protected void applyImplicitComponents(@NonNull DataComponentInput input) {
+    protected void applyImplicitComponents(@NonNull DataComponentGetter input) {
         super.applyImplicitComponents(input);
 
         storage.setEnergyStored(input.getOrDefault(ActuallyComponents.ENERGY_STORAGE, 0));
     }
 
     @Override
-    protected void collectImplicitComponents(@NonNull DataComponentMap.Builder builder) {
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
 
         builder.set(ActuallyComponents.ENERGY_STORAGE, storage.getEnergyStored());

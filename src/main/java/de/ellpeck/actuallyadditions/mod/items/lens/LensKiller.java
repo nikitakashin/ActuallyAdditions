@@ -19,7 +19,7 @@ public class LensKiller extends LensDeath {
 
     @Override
     protected void onAttacked(LivingEntity entity, IAtomicReconstructor tile) {
-        if (!tile.getWorldObject().isClientSide) {
+        if (!tile.getWorldObject().isClientSide()) {
             entity.hurt(entity.damageSources().playerAttack(FakePlayerFactory.getMinecraft((ServerLevel) tile.getWorldObject())), 20);
         }
     }

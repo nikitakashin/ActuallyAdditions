@@ -46,8 +46,8 @@ public class BlockBreaker extends FullyDirectionalBlock.Container {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> entityType) {
         return this.isPlacer
-                ? level.isClientSide? TileEntityPlacer::clientTick : TileEntityPlacer::serverTick
-                : level.isClientSide? TileEntityBreaker::clientTick : TileEntityBreaker::serverTick;
+                ? level.isClientSide()? TileEntityPlacer::clientTick : TileEntityPlacer::serverTick
+                : level.isClientSide()? TileEntityBreaker::clientTick : TileEntityBreaker::serverTick;
     }
 
     @Override

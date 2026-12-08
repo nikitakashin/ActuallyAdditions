@@ -17,7 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -77,15 +77,15 @@ public class LensDisenchanting extends Lens {
                         ItemStack newDisenchantStack = disenchantStack.copy();
                         ItemStack newBookStack;
                         if (bookStack.getItem() == Items.BOOK) {
-                            newBookStack = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchant, level));
+                            newBookStack = EnchantmentHelper.createBook(new EnchantmentInstance(enchant, level));
                         } else {
                             newBookStack = bookStack.copy();
                         }
 
                         ItemUtil.removeEnchantment(newDisenchantStack, enchant);
 
-                        ItemEntity disenchanted = new ItemEntity(toDisenchant.getCommandSenderWorld(), toDisenchant.getX(), toDisenchant.getY(), toDisenchant.getZ(), newDisenchantStack);
-                        ItemEntity newBook = new ItemEntity(book.getCommandSenderWorld(), book.getX(), book.getY(), book.getZ(), newBookStack);
+                        ItemEntity disenchanted = new ItemEntity(toDisenchant.level(), toDisenchant.getX(), toDisenchant.getY(), toDisenchant.getZ(), newDisenchantStack);
+                        ItemEntity newBook = new ItemEntity(book.level(), book.getX(), book.getY(), book.getZ(), newBookStack);
                         toDisenchant.discard();
                         book.discard();
                         tile.getWorldObject().addFreshEntity(newBook);

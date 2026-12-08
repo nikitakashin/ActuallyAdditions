@@ -39,7 +39,7 @@ public class BlockLongRangeBreaker extends FullyDirectionalBlock.Container {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> entityType) {
-        return level.isClientSide? TileEntityLongRangeBreaker::clientTick : TileEntityLongRangeBreaker::serverTick;
+        return level.isClientSide()? TileEntityLongRangeBreaker::clientTick : TileEntityLongRangeBreaker::serverTick;
     }
 
     @Override

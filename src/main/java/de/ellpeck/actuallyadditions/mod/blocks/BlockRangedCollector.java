@@ -39,7 +39,7 @@ public class BlockRangedCollector extends BlockContainerBase {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> entityType) {
-        return level.isClientSide? TileEntityRangedCollector::clientTick : TileEntityRangedCollector::serverTick;
+        return level.isClientSide()? TileEntityRangedCollector::clientTick : TileEntityRangedCollector::serverTick;
     }
 
     @Override

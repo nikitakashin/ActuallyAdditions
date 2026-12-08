@@ -10,13 +10,13 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerFeeder;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IRemover;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.MenuProvider;
@@ -55,20 +55,20 @@ public class TileEntityFeeder extends TileEntityInventoryBase implements MenuPro
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.writeSyncableNBT(compound, lookupProvider, type);
-        compound.putInt("Timer", this.currentTimer);
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
+        super.writeSyncableNBT(output, type);
+        output.putInt("Timer", this.currentTimer);
         if (type == NBTType.SYNC) {
-            compound.putInt("Animals", this.currentAnimalAmount);
+            output.putInt("Animals", this.currentAnimalAmount);
         }
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.readSyncableNBT(compound, lookupProvider, type);
-        this.currentTimer = compound.getInt("Timer");
+    public void readSyncableNBT(ValueInput input, NBTType type) {
+        super.readSyncableNBT(input, type);
+        this.currentTimer = input.getIntOr("Timer", 0);
         if (type == NBTType.SYNC) {
-            this.currentAnimalAmount = compound.getInt("Animals");
+            this.currentAnimalAmount = input.getIntOr("Animals", 0);
         }
     }
 

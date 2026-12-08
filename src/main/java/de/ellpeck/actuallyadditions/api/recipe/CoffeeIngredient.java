@@ -24,7 +24,7 @@ public class CoffeeIngredient {
 
     @Deprecated
     public CoffeeIngredient(ItemStack input, MobEffectInstance[] effects, int maxAmplifier) {
-        this(Ingredient.of(input), maxAmplifier, effects);
+        this(Ingredient.of(input.getItem()), maxAmplifier, effects);
     }
 
     public CoffeeIngredient(Ingredient input, int maxAmplifier, MobEffectInstance... effects) {

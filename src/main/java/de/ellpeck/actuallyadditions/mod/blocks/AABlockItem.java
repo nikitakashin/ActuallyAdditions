@@ -3,28 +3,23 @@ package de.ellpeck.actuallyadditions.mod.blocks;
 import de.ellpeck.actuallyadditions.mod.components.ActuallyComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
 
 import org.jspecify.annotations.Nullable;
 import java.text.NumberFormat;
-import java.util.List;
+import java.util.function.Consumer;
 
 public class AABlockItem extends BlockItem {
     public AABlockItem(Block blockIn, Properties builder) {
         super(blockIn, builder);
     }
 
-    public static class AASeedItem extends ItemNameBlockItem {
+    public static class AASeedItem extends BlockItem {
         public AASeedItem(Block block, Properties properties) {
-            super(block, properties);
-        }
-
-        @Override
-        public String getDescriptionId() {
-            return this.getOrCreateDescriptionId();
+            super(block, properties.useItemDescriptionPrefix());
         }
     }
 
@@ -34,13 +29,13 @@ public class AABlockItem extends BlockItem {
         }
 
         @Override
-        public void appendHoverText(ItemStack pStack, @Nullable TooltipContext pContext, List<Component> pTooltip, TooltipFlag pFlag) {
-            super.appendHoverText(pStack, pContext, pTooltip, pFlag);
+        public void appendHoverText(ItemStack pStack, @Nullable TooltipContext pContext, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag pFlag) {
+            super.appendHoverText(pStack, pContext, display, tooltip, pFlag);
 
             if (pStack.has(ActuallyComponents.ENERGY_STORAGE)) {
                 int energy = pStack.getOrDefault(ActuallyComponents.ENERGY_STORAGE, 0);
                 NumberFormat format = NumberFormat.getInstance();
-                pTooltip.add(Component.translatable("misc.actuallyadditions.power_single", format.format(energy)));
+                tooltip.accept(Component.translatable("misc.actuallyadditions.power_single", format.format(energy)));
             }
         }
     }

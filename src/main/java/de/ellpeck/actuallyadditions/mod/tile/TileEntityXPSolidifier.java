@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerXPSolidifier;
@@ -18,8 +20,6 @@ import de.ellpeck.actuallyadditions.mod.items.ItemSolidifiedExperience;
 import de.ellpeck.actuallyadditions.mod.network.gui.IButtonReactor;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IAcceptor;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.MenuProvider;
@@ -115,17 +115,17 @@ public class TileEntityXPSolidifier extends TileEntityInventoryBase implements I
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.writeSyncableNBT(compound, lookupProvider, type);
-        compound.putInt("Amount", this.amount);
-        compound.putInt("SinglePointAmount", this.singlePointAmount);
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
+        super.writeSyncableNBT(output, type);
+        output.putInt("Amount", this.amount);
+        output.putInt("SinglePointAmount", this.singlePointAmount);
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.readSyncableNBT(compound, lookupProvider, type);
-        this.amount = compound.getInt("Amount");
-        this.singlePointAmount = compound.getInt("SinglePointAmount");
+    public void readSyncableNBT(ValueInput input, NBTType type) {
+        super.readSyncableNBT(input, type);
+        this.amount = input.getIntOr("Amount", 0);
+        this.singlePointAmount = input.getIntOr("SinglePointAmount", 0);
     }
 
     public static <T extends BlockEntity> void clientTick(Level level, BlockPos pos, BlockState state, T t) {
@@ -212,7 +212,7 @@ public class TileEntityXPSolidifier extends TileEntityInventoryBase implements I
                     : this.buttonAmounts[buttonID];
                 if (this.amount < Integer.MAX_VALUE - xp && playerXP >= ItemSolidifiedExperience.SOLID_XP_AMOUNT * xp) {
                     addPlayerXP(player, -(ItemSolidifiedExperience.SOLID_XP_AMOUNT * xp));
-                    if (!this.level.isClientSide) {
+                    if (!this.level.isClientSide()) {
                         this.amount += xp;
                     }
                 }

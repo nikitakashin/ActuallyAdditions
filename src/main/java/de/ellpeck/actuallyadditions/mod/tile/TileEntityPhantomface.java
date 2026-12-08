@@ -10,13 +10,13 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.api.tile.IPhantomTile;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.blocks.BlockPhantom;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -55,26 +55,26 @@ public abstract class TileEntityPhantomface extends TileEntityInventoryBase impl
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.writeSyncableNBT(compound, lookupProvider, type);
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
+        super.writeSyncableNBT(output, type);
         if (type != NBTType.SAVE_BLOCK) {
-            compound.putInt("Range", this.range);
+            output.putInt("Range", this.range);
             if (this.boundPosition != null) {
-                compound.putInt("xOfTileStored", this.boundPosition.getX());
-                compound.putInt("yOfTileStored", this.boundPosition.getY());
-                compound.putInt("zOfTileStored", this.boundPosition.getZ());
+                output.putInt("xOfTileStored", this.boundPosition.getX());
+                output.putInt("yOfTileStored", this.boundPosition.getY());
+                output.putInt("zOfTileStored", this.boundPosition.getZ());
             }
         }
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.readSyncableNBT(compound, lookupProvider, type);
+    public void readSyncableNBT(ValueInput input, NBTType type) {
+        super.readSyncableNBT(input, type);
         if (type != NBTType.SAVE_BLOCK) {
-            int x = compound.getInt("xOfTileStored");
-            int y = compound.getInt("yOfTileStored");
-            int z = compound.getInt("zOfTileStored");
-            this.range = compound.getInt("Range");
+            int x = input.getIntOr("xOfTileStored", 0);
+            int y = input.getIntOr("yOfTileStored", 0);
+            int z = input.getIntOr("zOfTileStored", 0);
+            this.range = input.getIntOr("Range", 0);
             if (!(x == 0 && y == 0 && z == 0)) {
                 this.boundPosition = new BlockPos(x, y, z);
                 this.setChanged();

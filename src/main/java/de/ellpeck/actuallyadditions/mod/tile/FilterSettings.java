@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.ellpeck.actuallyadditions.mod.components.ActuallyComponents;
@@ -18,10 +20,8 @@ import de.ellpeck.actuallyadditions.mod.inventory.slot.SlotFilter;
 import de.ellpeck.actuallyadditions.mod.items.DrillItem;
 import de.ellpeck.actuallyadditions.mod.items.ItemTag;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -151,23 +151,20 @@ public class FilterSettings {
         return BuiltInRegistries.ITEM.getKey(first.getItem()).getNamespace().equals(BuiltInRegistries.ITEM.getKey(second.getItem()).getNamespace());
     }
 
-    public void writeToNBT(HolderLookup.Provider provider, CompoundTag tag, String name) {
-        CompoundTag compound = new CompoundTag();
-        compound.putBoolean("Whitelist", this.isWhitelist);
-        compound.putBoolean("Mod", this.respectMod);
-        compound.putBoolean("Damage", this.matchDamage);
-        compound.putBoolean("NBT", this.matchNBT);
-        compound.put("Items", filterInventory.serializeNBT(provider));
-        tag.put(name, compound);
+    public void writeToNBT(ValueOutput output) {
+        output.putBoolean("Whitelist", this.isWhitelist);
+        output.putBoolean("Mod", this.respectMod);
+        output.putBoolean("Damage", this.matchDamage);
+        output.putBoolean("NBT", this.matchNBT);
+        filterInventory.writeInventory(output.child("Items"));
     }
 
-    public void readFromNBT(HolderLookup.Provider provider, CompoundTag tag, String name) {
-        CompoundTag compound = tag.getCompound(name);
-        this.isWhitelist = compound.getBoolean("Whitelist");
-        this.respectMod = compound.getBoolean("Mod");
-        this.matchDamage = compound.getBoolean("Damage");
-        this.matchNBT = compound.getBoolean("NBT");
-        this.filterInventory.deserializeNBT(provider, compound.getCompound("Items"));
+    public void readFromNBT(ValueInput input) {
+        this.isWhitelist = input.getBooleanOr("Whitelist", false);
+        this.respectMod = input.getBooleanOr("Mod", false);
+        this.matchDamage = input.getBooleanOr("Damage", false);
+        this.matchNBT = input.getBooleanOr("NBT", false);
+        filterInventory.readInventory(input.childOrEmpty("Items"));
     }
 
     public boolean needsUpdateSend() {

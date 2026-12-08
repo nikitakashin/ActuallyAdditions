@@ -10,6 +10,8 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerFilter;
 import de.ellpeck.actuallyadditions.mod.inventory.ContainerLaserRelayItemWhitelist;
@@ -19,8 +21,6 @@ import de.ellpeck.actuallyadditions.mod.network.gui.IButtonReactor;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA;
 import de.ellpeck.actuallyadditions.mod.util.compat.SlotlessableItemHandlerWrapper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -73,19 +73,19 @@ public class TileEntityLaserRelayItemAdvanced extends TileEntityLaserRelayItem i
     }
 
     @Override
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.writeSyncableNBT(compound, lookupProvider, type);
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
+        super.writeSyncableNBT(output, type);
 
-        this.leftFilter.writeToNBT(lookupProvider, compound, "LeftFilter");
-        this.rightFilter.writeToNBT(lookupProvider, compound, "RightFilter");
+        this.leftFilter.writeToNBT(output.child("LeftFilter"));
+        this.rightFilter.writeToNBT(output.child("RightFilter"));
     }
 
     @Override
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        super.readSyncableNBT(compound, lookupProvider, type);
+    public void readSyncableNBT(ValueInput input, NBTType type) {
+        super.readSyncableNBT(input, type);
 
-        this.leftFilter.readFromNBT(lookupProvider, compound, "LeftFilter");
-        this.rightFilter.readFromNBT(lookupProvider, compound, "RightFilter");
+        this.leftFilter.readFromNBT(input.childOrEmpty("LeftFilter"));
+        this.rightFilter.readFromNBT(input.childOrEmpty("RightFilter"));
     }
 
     @Override

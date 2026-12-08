@@ -10,13 +10,16 @@
 
 package de.ellpeck.actuallyadditions.mod.tile;
 
+import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import de.ellpeck.actuallyadditions.mod.util.VanillaPacketDispatcher;
 import de.ellpeck.actuallyadditions.mod.util.WorldUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -25,8 +28,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA;
 
 import org.jspecify.annotations.Nullable;
 
@@ -44,46 +51,41 @@ public abstract class TileEntityBase extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compound, HolderLookup.Provider lookupProvider) {
-        super.saveAdditional(compound, lookupProvider);
-        this.writeSyncableNBT(compound, lookupProvider, NBTType.SAVE_TILE);
+    protected void saveAdditional(ValueOutput output) {
+        this.writeSyncableNBT(output, NBTType.SAVE_TILE);
     }
 
     @Override
-    public void loadAdditional(CompoundTag compound, HolderLookup.Provider lookupProvider) {
-        this.readSyncableNBT(compound, lookupProvider, NBTType.SAVE_TILE);
+    public void loadAdditional(ValueInput input) {
+        this.readSyncableNBT(input, NBTType.SAVE_TILE);
     }
 
-    @Nullable
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        CompoundTag compound = new CompoundTag();
-        this.writeSyncableNBT(compound,
-                this.level != null ? this.level.registryAccess() : RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY),
-                NBTType.SYNC);
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider lookupProvider) {
-        if (pkt.getTag() != null) //TODO: pkt.getTag() is nullable. Hopping Item Interface will throw in the log when placed because of this
-            this.readSyncableNBT(pkt.getTag(), lookupProvider, NBTType.SYNC);
+    public void onDataPacket(Connection net, ValueInput input) {
+        this.handleUpdateTag(input);
     }
 
     @Override
-    public final CompoundTag getUpdateTag(HolderLookup.Provider lookupProvider) {
-        CompoundTag compound = new CompoundTag();
-        this.writeSyncableNBT(compound, lookupProvider, NBTType.SYNC);
-        return compound;
+    public final CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        try (var reporter = new ProblemReporter.ScopedCollector(this.problemPath(), ActuallyAdditions.LOGGER)) {
+            TagValueOutput output = TagValueOutput.createWithContext(reporter, registries);
+            this.writeSyncableNBT(output, NBTType.SYNC);
+            return output.buildResult();
+        }
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider lookupProvider) {
-        this.readSyncableNBT(tag, lookupProvider, NBTType.SYNC);
+    public void handleUpdateTag(ValueInput input) {
+        this.readSyncableNBT(input, NBTType.SYNC);
     }
 
     public final void sendUpdate() {
-        if (this.level != null && !this.level.isClientSide) {
+        if (this.level != null && !this.level.isClientSide()) {
             VanillaPacketDispatcher.dispatchTEToNearbyPlayers(this);
         }
         /*
@@ -100,39 +102,39 @@ public abstract class TileEntityBase extends BlockEntity {
         }*/
     }
 
-    public void writeSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
+    public void writeSyncableNBT(ValueOutput output, NBTType type) {
         if (type != NBTType.SAVE_BLOCK) {
-            super.saveAdditional(compound, lookupProvider);
+            super.saveAdditional(output);
         }
 
         if (type == NBTType.SAVE_TILE) {
-            compound.putBoolean("Redstone", this.isRedstonePowered);
-            compound.putInt("TicksElapsed", this.ticksElapsed);
-            compound.putBoolean("StopDrop", this.stopFromDropping);
+            output.putBoolean("Redstone", this.isRedstonePowered);
+            output.putInt("TicksElapsed", this.ticksElapsed);
+            output.putBoolean("StopDrop", this.stopFromDropping);
         } else if (type == NBTType.SYNC && this.stopFromDropping) {
-            compound.putBoolean("StopDrop", this.stopFromDropping);
+            output.putBoolean("StopDrop", this.stopFromDropping);
         }
 
         if (this.isRedstoneToggle() && (type != NBTType.SAVE_BLOCK || this.isPulseMode)) {
-            compound.putBoolean("IsPulseMode", this.isPulseMode);
+            output.putBoolean("IsPulseMode", this.isPulseMode);
         }
     }
 
-    public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
+    public void readSyncableNBT(ValueInput input, NBTType type) {
         if (type != NBTType.SAVE_BLOCK) {
-            super.loadAdditional(compound, lookupProvider); // FIXME: [port] flag as possible crash source
+            super.loadAdditional(input);
         }
 
         if (type == NBTType.SAVE_TILE) {
-            this.isRedstonePowered = compound.getBoolean("Redstone");
-            this.ticksElapsed = compound.getInt("TicksElapsed");
-            this.stopFromDropping = compound.getBoolean("StopDrop");
+            this.isRedstonePowered = input.getBooleanOr("Redstone", false);
+            this.ticksElapsed = input.getIntOr("TicksElapsed", 0);
+            this.stopFromDropping = input.getBooleanOr("StopDrop", false);
         } else if (type == NBTType.SYNC) {
-            this.stopFromDropping = compound.getBoolean("StopDrop");
+            this.stopFromDropping = input.getBooleanOr("StopDrop", false);
         }
 
-        if (this.isRedstoneToggle() && compound.contains("IsPulseMode")) {
-            this.isPulseMode = compound.getBoolean("IsPulseMode");
+        if (this.isRedstoneToggle()) {
+            this.isPulseMode = input.getBooleanOr("IsPulseMode", this.isPulseMode);
         }
     }
 
@@ -206,9 +208,7 @@ public abstract class TileEntityBase extends BlockEntity {
     public void saveDataOnChangeOrWorldStart() {
         for (Direction side : Direction.values()) {
             BlockPos pos = this.worldPosition.relative(side);
-            if (this.level.hasChunkAt(pos)) {
-                this.tilesAround[side.ordinal()] = this.level.getBlockEntity(pos);
-            }
+            this.tilesAround[side.ordinal()] = this.level.hasChunkAt(pos) ? this.level.getBlockEntity(pos) : null;
         }
     }
 
@@ -238,8 +238,31 @@ public abstract class TileEntityBase extends BlockEntity {
         return null;
     }
 
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        bindEnergyStorage(getEnergyStorage(null));
+    }
+
+    private void bindEnergyStorage(IEnergyStorage backing) {
+        if (level != null && !level.isClientSide() && backing instanceof CustomEnergyStorage storage) {
+            storage.setChangeListener(this::setChanged);
+        }
+    }
+
+    public EnergyHandler getEnergyHandler(Direction facing) {
+        IEnergyStorage backing = getEnergyStorage(facing);
+        // An adjacent machine can charge us before the first world tick calls onLoad.
+        bindEnergyStorage(backing);
+        return backing instanceof EnergyHandler handler ? handler : null;
+    }
+
     public IEnergyStorage getEnergyStorage(Direction facing) {
         return null;
+    }
+
+    public ResourceHandler<ItemResource> getItemResourceHandler(Direction facing) {
+        return getItemHandler(facing) instanceof ItemStackHandlerAA inventory ? inventory : null;
     }
 
     public IItemHandler getItemHandler(Direction facing) {
