@@ -8,9 +8,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "item": "actuallyadditions:tiny_coal"
-    }
+    "C": "actuallyadditions:tiny_coal"
   },
   "pattern": [
     "CCC",

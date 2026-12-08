@@ -97,12 +97,12 @@ public class EmpoweringRecipeGenerator extends RecipeProvider {
                 .addModifier(Tags.Items.DYES_LIME)
                 .addModifier(Items.SHORT_GRASS)
                 .addModifier(ItemTags.SAPLINGS)
-                .addModifier(Tags.Items.SLIMEBALLS).save(recipeOutput, "emeradic");
+                .addModifier(Tags.Items.SLIME_BALLS).save(recipeOutput, "emeradic");
         EmpoweringBuilder.builder(ActuallyBlocks.EMPOWERED_EMERADIC_CRYSTAL.get(), ActuallyBlocks.EMERADIC_CRYSTAL.get(), 50000, 500, Crystals.EMERALD.conversionColorParticles)
                 .addModifier(Tags.Items.DYES_LIME)
                 .addModifier(Items.SHORT_GRASS)
                 .addModifier(ItemTags.SAPLINGS)
-                .addModifier(Tags.Items.SLIMEBALLS).save(recipeOutput, "emeradic_block");
+                .addModifier(Tags.Items.SLIME_BALLS).save(recipeOutput, "emeradic_block");
 
         EmpoweringBuilder.builder(ActuallyItems.EMPOWERED_CANOLA_SEED.get(), ActuallyItems.CRYSTALLIZED_CANOLA_SEED.get(), 1000, 30, 0xFF5B4C)
                 .addModifier(ActuallyItems.CANOLA_SEEDS.get())

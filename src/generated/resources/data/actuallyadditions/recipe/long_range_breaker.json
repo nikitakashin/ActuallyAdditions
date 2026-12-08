@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "actuallyadditions:breaker"
-    },
-    "V": {
-      "item": "actuallyadditions:void_crystal"
-    }
+    "A": "actuallyadditions:breaker",
+    "V": "actuallyadditions:void_crystal"
   },
   "pattern": [
     "AAA",

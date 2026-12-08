@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": {
-      "item": "actuallyadditions:empowered_enori_crystal"
-    },
-    "R": {
-      "item": "actuallyadditions:empowered_diamatine_crystal"
-    },
-    "S": {
-      "item": "minecraft:sugar"
-    }
+    "I": "actuallyadditions:empowered_enori_crystal",
+    "R": "actuallyadditions:empowered_diamatine_crystal",
+    "S": "minecraft:sugar"
   },
   "pattern": [
     "ISI",

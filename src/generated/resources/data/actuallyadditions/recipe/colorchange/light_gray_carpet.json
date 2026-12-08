@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:color_change",
-  "ingredient": {
-    "item": "minecraft:gray_carpet"
-  },
+  "ingredient": "minecraft:gray_carpet",
   "result": {
     "count": 1,
     "id": "minecraft:light_gray_carpet"

@@ -7,8 +7,6 @@
       "effect": "minecraft:speed"
     }
   ],
-  "ingredient": {
-    "item": "minecraft:sugar"
-  },
+  "ingredient": "minecraft:sugar",
   "max_amplifier": 4
 }

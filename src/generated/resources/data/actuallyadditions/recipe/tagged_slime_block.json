@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "R": {
-      "tag": "c:slime_balls"
-    }
+    "R": "#c:slime_balls"
   },
   "pattern": [
     "RRR",

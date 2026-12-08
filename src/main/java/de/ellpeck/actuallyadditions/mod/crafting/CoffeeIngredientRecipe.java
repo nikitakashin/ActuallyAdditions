@@ -17,7 +17,6 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -45,7 +44,7 @@ public class CoffeeIngredientRecipe implements MachineRecipe<RecipeInput> {
 		this.instances = effectInstances;
 		List<MobEffectInstance> instances = new ArrayList<>();
 		for (EffectInstance instance : effectInstances) {
-			Holder<MobEffect> effect = BuiltInRegistries.MOB_EFFECT.getHolder(instance.effect()).orElse(null);
+			Holder<MobEffect> effect = BuiltInRegistries.MOB_EFFECT.get(instance.effect()).orElse(null);
 			if (effect == null) break;
 			instances.add(new MobEffectInstance(effect, instance.duration, instance.amplifier));
 		}
@@ -126,14 +125,14 @@ public class CoffeeIngredientRecipe implements MachineRecipe<RecipeInput> {
 		}
 
 		public static EffectInstance fromNetwork(FriendlyByteBuf pBuffer) {
-			Identifier effect = pBuffer.readResourceLocation();
+			Identifier effect = pBuffer.readIdentifier();
 			int duration = pBuffer.readVarInt();
 			int amplifier = pBuffer.readVarInt();
 			return new EffectInstance(effect, duration, amplifier);
 		}
 
 		public void toNetwork(FriendlyByteBuf pBuffer) {
-			pBuffer.writeResourceLocation(effect);
+			pBuffer.writeIdentifier(effect);
 			pBuffer.writeVarInt(duration);
 			pBuffer.writeVarInt(amplifier);
 		}

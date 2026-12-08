@@ -7,8 +7,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -23,9 +23,13 @@ public class ColorChangeRecipe implements MachineRecipe<SingleRecipeInput> {
     public static final String NAME = "color_change";
 
     private final Ingredient input;
-    private final ItemStack output;
+    private final ItemStackTemplate output;
 
     public ColorChangeRecipe(ItemStack output, Ingredient input) {
+        this(ItemStackTemplate.fromNonEmptyStack(output), input);
+    }
+
+    private ColorChangeRecipe(ItemStackTemplate output, Ingredient input) {
         this.input = input;
         this.output = output;
     }
@@ -47,7 +51,7 @@ public class ColorChangeRecipe implements MachineRecipe<SingleRecipeInput> {
     @NonNull
     @Override
     public ItemStack assemble(SingleRecipeInput input) {
-        return output.copy();
+        return output.create();
     }
 
     public static Optional<RecipeHolder<ColorChangeRecipe>> getRecipeForStack(ItemStack stack) {
@@ -56,7 +60,7 @@ public class ColorChangeRecipe implements MachineRecipe<SingleRecipeInput> {
 
     @NonNull
     public ItemStack getResultItem(HolderLookup.Provider provider) {
-        return output.copy();
+        return output.create();
     }
 
     @NonNull
@@ -73,7 +77,7 @@ public class ColorChangeRecipe implements MachineRecipe<SingleRecipeInput> {
     public static class Serializer {
         public static final MapCodec<ColorChangeRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
-                                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(recipe -> recipe.output),
+                                ItemStackTemplate.CODEC.fieldOf("result").forGetter(recipe -> recipe.output),
                                 Ingredient.CODEC.fieldOf("ingredient").forGetter(recipe -> recipe.input)
                         )
                         .apply(instance, ColorChangeRecipe::new)
@@ -86,13 +90,13 @@ public class ColorChangeRecipe implements MachineRecipe<SingleRecipeInput> {
         public static ColorChangeRecipe fromNetwork(@NonNull RegistryFriendlyByteBuf pBuffer) {
             Ingredient ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode(pBuffer);
 
-            ItemStack result = ItemStack.STREAM_CODEC.decode(pBuffer);
+            ItemStackTemplate result = ItemStackTemplate.STREAM_CODEC.decode(pBuffer);
             return new ColorChangeRecipe(result, ingredient);
         }
 
         public static void toNetwork(@NonNull RegistryFriendlyByteBuf pBuffer, ColorChangeRecipe pRecipe) {
             Ingredient.CONTENTS_STREAM_CODEC.encode(pBuffer, pRecipe.input);
-            ItemStack.STREAM_CODEC.encode(pBuffer, pRecipe.output);
+            ItemStackTemplate.STREAM_CODEC.encode(pBuffer, pRecipe.output);
         }
     }
 }

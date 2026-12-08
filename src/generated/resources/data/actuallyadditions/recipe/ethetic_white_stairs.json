@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "Q": {
-      "item": "actuallyadditions:ethetic_white_block"
-    }
+    "Q": "actuallyadditions:ethetic_white_block"
   },
   "pattern": [
     "Q  ",

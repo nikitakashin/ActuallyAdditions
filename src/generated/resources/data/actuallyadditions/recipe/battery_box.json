@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "actuallyadditions:energizer"
-    },
-    {
-      "item": "actuallyadditions:enervator"
-    },
-    {
-      "item": "actuallyadditions:basic_coil"
-    }
+    "actuallyadditions:energizer",
+    "actuallyadditions:enervator",
+    "actuallyadditions:basic_coil"
   ],
   "result": {
     "count": 1,

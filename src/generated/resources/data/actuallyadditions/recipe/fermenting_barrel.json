@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "actuallyadditions:enori_crystal"
-    },
-    "C": {
-      "item": "actuallyadditions:canola"
-    },
-    "L": {
-      "tag": "minecraft:logs"
-    },
-    "W": {
-      "item": "actuallyadditions:wood_casing"
-    }
+    "A": "actuallyadditions:enori_crystal",
+    "C": "actuallyadditions:canola",
+    "L": "#minecraft:logs",
+    "W": "actuallyadditions:wood_casing"
   },
   "pattern": [
     "LAL",

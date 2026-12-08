@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "item": "actuallyadditions:advanced_coil"
-    },
-    "S": {
-      "item": "actuallyadditions:enori_crystal"
-    }
+    "C": "actuallyadditions:advanced_coil",
+    "S": "actuallyadditions:enori_crystal"
   },
   "pattern": [
     "C  ",

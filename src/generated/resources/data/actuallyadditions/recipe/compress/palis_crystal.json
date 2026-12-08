@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "x": {
-      "item": "actuallyadditions:palis_crystal_shard"
-    }
+    "x": "actuallyadditions:palis_crystal_shard"
   },
   "pattern": [
     "xxx",

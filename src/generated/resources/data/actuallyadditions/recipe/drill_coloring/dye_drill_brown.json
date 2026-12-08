@@ -3,14 +3,10 @@
   "category": "misc",
   "ingredients": [
     {
-      "type": "actuallyadditions:target_nbt",
-      "base": {
-        "tag": "actuallyadditions:drills"
-      }
+      "neoforge:ingredient_type": "actuallyadditions:target_nbt",
+      "base": "#actuallyadditions:drills"
     },
-    {
-      "tag": "c:dyes/brown"
-    }
+    "#c:dyes/brown"
   ],
   "result": {
     "count": 1,

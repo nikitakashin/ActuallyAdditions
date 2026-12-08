@@ -2,17 +2,11 @@
   "type": "actuallyadditions:copy_nbt",
   "category": "misc",
   "key": {
-    "C": {
-      "item": "actuallyadditions:advanced_coil"
-    },
-    "I": {
-      "item": "actuallyadditions:empowered_enori_crystal"
-    },
+    "C": "actuallyadditions:advanced_coil",
+    "I": "actuallyadditions:empowered_enori_crystal",
     "R": {
-      "type": "actuallyadditions:target_nbt",
-      "base": {
-        "item": "actuallyadditions:triple_battery"
-      }
+      "neoforge:ingredient_type": "actuallyadditions:target_nbt",
+      "base": "actuallyadditions:triple_battery"
     }
   },
   "pattern": [

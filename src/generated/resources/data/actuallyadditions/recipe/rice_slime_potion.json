@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:potion"
-    },
-    "R": {
-      "item": "actuallyadditions:rice_dough"
-    }
+    "B": "minecraft:potion",
+    "R": "actuallyadditions:rice_dough"
   },
   "pattern": [
     " R ",

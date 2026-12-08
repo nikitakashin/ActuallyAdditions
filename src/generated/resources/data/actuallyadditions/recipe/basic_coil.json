@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": {
-      "item": "actuallyadditions:black_quartz"
-    },
-    "R": {
-      "item": "actuallyadditions:restonia_crystal"
-    }
+    "I": "actuallyadditions:black_quartz",
+    "R": "actuallyadditions:restonia_crystal"
   },
   "pattern": [
     " R ",

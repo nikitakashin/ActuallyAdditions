@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:crafting_table"
-    },
-    {
-      "tag": "minecraft:signs"
-    }
+    "minecraft:crafting_table",
+    "#minecraft:signs"
   ],
   "result": {
     "count": 1,

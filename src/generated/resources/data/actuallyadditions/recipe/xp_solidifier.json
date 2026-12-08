@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "actuallyadditions:advanced_coil"
-    },
-    "E": {
-      "item": "actuallyadditions:empowered_diamatine_crystal_block"
-    },
-    "S": {
-      "item": "minecraft:experience_bottle"
-    }
+    "A": "actuallyadditions:advanced_coil",
+    "E": "actuallyadditions:empowered_diamatine_crystal_block",
+    "S": "minecraft:experience_bottle"
   },
   "pattern": [
     "SSS",

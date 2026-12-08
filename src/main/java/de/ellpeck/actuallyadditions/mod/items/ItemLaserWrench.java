@@ -20,12 +20,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import java.util.function.Consumer;
 
-import java.util.List;
 
 public class ItemLaserWrench extends ItemBase {
 
@@ -88,14 +89,14 @@ public class ItemLaserWrench extends ItemBase {
     //    }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext playerIn, List<Component> list, TooltipFlag advanced) {
+    public void appendHoverText(ItemStack stack, TooltipContext playerIn, TooltipDisplay tooltipDisplay, Consumer<Component> list, TooltipFlag advanced) {
         BlockPos coords = ItemPhantomConnector.getStoredPosition(stack);
         if (coords != null) {
-            list.add(Component.translatable("tooltip.actuallyadditions.boundTo.desc").append(":"));
-            list.add(Component.literal("X: " + coords.getX()));
-            list.add(Component.literal("Y: " + coords.getY()));
-            list.add(Component.literal("Z: " + coords.getZ()));
-            list.add(Component.translatable("tooltip.actuallyadditions.clearStorage.desc").withStyle(ChatFormatting.ITALIC));
+            list.accept(Component.translatable("tooltip.actuallyadditions.boundTo.desc").append(":"));
+            list.accept(Component.literal("X: " + coords.getX()));
+            list.accept(Component.literal("Y: " + coords.getY()));
+            list.accept(Component.literal("Z: " + coords.getZ()));
+            list.accept(Component.translatable("tooltip.actuallyadditions.clearStorage.desc").withStyle(ChatFormatting.ITALIC));
         }
     }
 }

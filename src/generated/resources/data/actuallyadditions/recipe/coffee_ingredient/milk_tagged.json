@@ -10,8 +10,6 @@
   ],
   "type": "actuallyadditions:coffee_ingredient",
   "extra_text": "jei.actuallyadditions.coffee.extra.milk",
-  "ingredient": {
-    "tag": "c:milk"
-  },
+  "ingredient": "#c:milk",
   "max_amplifier": 0
 }

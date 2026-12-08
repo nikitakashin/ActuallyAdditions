@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:color_change",
-  "ingredient": {
-    "item": "minecraft:purple_dye"
-  },
+  "ingredient": "minecraft:purple_dye",
   "result": {
     "count": 1,
     "id": "minecraft:blue_dye"

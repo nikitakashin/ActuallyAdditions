@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "actuallyadditions:basic_coil"
-    },
-    "C": {
-      "item": "actuallyadditions:wood_casing"
-    },
-    "G": {
-      "item": "minecraft:golden_carrot"
-    },
-    "P": {
-      "tag": "minecraft:planks"
-    }
+    "B": "actuallyadditions:basic_coil",
+    "C": "actuallyadditions:wood_casing",
+    "G": "minecraft:golden_carrot",
+    "P": "#minecraft:planks"
   },
   "pattern": [
     "PGP",

@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:bucket"
-    },
-    "F": {
-      "item": "actuallyadditions:breaker"
-    }
+    "B": "minecraft:bucket",
+    "F": "actuallyadditions:breaker"
   },
   "pattern": [
     "BFB"

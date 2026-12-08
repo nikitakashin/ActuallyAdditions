@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "Q": {
-      "item": "actuallyadditions:black_quartz_brick_block"
-    }
+    "Q": "actuallyadditions:black_quartz_brick_block"
   },
   "pattern": [
     "QQQ",

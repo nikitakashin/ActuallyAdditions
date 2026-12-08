@@ -16,7 +16,6 @@ import de.ellpeck.actuallyadditions.api.ActuallyTags;
 import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
 import de.ellpeck.actuallyadditions.mod.blocks.AABlockItem;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
-import de.ellpeck.actuallyadditions.mod.components.ActuallyComponents;
 import de.ellpeck.actuallyadditions.mod.items.base.ItemBase;
 import de.ellpeck.actuallyadditions.mod.items.base.ItemEnergy;
 import de.ellpeck.actuallyadditions.mod.items.lens.ItemLens;
@@ -25,10 +24,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.entity.FuelValues;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.energy.ComponentEnergyStorage;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -42,31 +41,31 @@ public final class ActuallyItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ActuallyAdditions.MODID);
 
     // MISC ITEMS
-    public static final DeferredItem<ItemBase> CANOLA = ITEMS.register("canola", () -> new ItemBase());
+    public static final DeferredItem<ItemBase> CANOLA = ITEMS.registerItem("canola", ItemBase::new);
     public static final DeferredItem<ItemCoffee> COFFEE_CUP = ITEMS.register("coffee_cup", ItemCoffee::new);
-    public static final DeferredItem<ItemBase> RING = ITEMS.register("ring", () -> new ItemBase());
-    public static final DeferredItem<ItemBase> BASIC_COIL = ITEMS.register("basic_coil", () -> new ItemBase());
-    public static final DeferredItem<ItemBase> ADVANCED_COIL = ITEMS.register("advanced_coil", () -> new ItemBase());
-    public static final DeferredItem<ItemBase> RICE = ITEMS.register("rice", () -> new ItemBase());
-    public static final DeferredItem<ItemBase> RICE_DOUGH = ITEMS.register("rice_dough", () -> new ItemBase());
-    public static final DeferredItem<ItemBase> TINY_COAL = ITEMS.register("tiny_coal", () -> new ItemBase() {
+    public static final DeferredItem<ItemBase> RING = ITEMS.registerItem("ring", ItemBase::new);
+    public static final DeferredItem<ItemBase> BASIC_COIL = ITEMS.registerItem("basic_coil", ItemBase::new);
+    public static final DeferredItem<ItemBase> ADVANCED_COIL = ITEMS.registerItem("advanced_coil", ItemBase::new);
+    public static final DeferredItem<ItemBase> RICE = ITEMS.registerItem("rice", ItemBase::new);
+    public static final DeferredItem<ItemBase> RICE_DOUGH = ITEMS.registerItem("rice_dough", ItemBase::new);
+    public static final DeferredItem<ItemBase> TINY_COAL = ITEMS.registerItem("tiny_coal", props -> new ItemBase(props) {
         @Override
-        public int getBurnTime(@NonNull ItemStack itemStack, @Nullable RecipeType<?> recipeType) {
+        public int getBurnTime(@NonNull ItemStack itemStack, @Nullable RecipeType<?> recipeType, FuelValues fuelValues) {
             return 200;
         }
     });
-    public static final DeferredItem<ItemBase> TINY_CHARCOAL = ITEMS.register("tiny_charcoal", () -> new ItemBase() {
+    public static final DeferredItem<ItemBase> TINY_CHARCOAL = ITEMS.registerItem("tiny_charcoal", props -> new ItemBase(props) {
         @Override
-        public int getBurnTime(@NonNull ItemStack itemStack, @Nullable RecipeType<?> recipeType) {
+        public int getBurnTime(@NonNull ItemStack itemStack, @Nullable RecipeType<?> recipeType, FuelValues fuelValues) {
             return 200;
         }
     });
-    public static final DeferredItem<ItemBase> RICE_SLIMEBALL = ITEMS.register("rice_slimeball", () -> new ItemBase());
-    public static final DeferredItem<ItemBase> EMPTY_CUP = ITEMS.register("empty_cup", () -> new ItemBase());
-    public static final DeferredItem<ItemBase> BATS_WING = ITEMS.register("bats_wing", () -> new ItemBase());
-    public static final DeferredItem<ItemBase> DRILL_CORE = ITEMS.register("drill_core", () -> new ItemBase());
-    public static final DeferredItem<ItemBase> LENS = ITEMS.register("lens", () -> new ItemBase());
-    public static final DeferredItem<ItemBase> ENDER_STAR = ITEMS.register("ender_star", () -> new ItemBase() {
+    public static final DeferredItem<ItemBase> RICE_SLIMEBALL = ITEMS.registerItem("rice_slimeball", ItemBase::new);
+    public static final DeferredItem<ItemBase> EMPTY_CUP = ITEMS.registerItem("empty_cup", ItemBase::new);
+    public static final DeferredItem<ItemBase> BATS_WING = ITEMS.registerItem("bats_wing", ItemBase::new);
+    public static final DeferredItem<ItemBase> DRILL_CORE = ITEMS.registerItem("drill_core", ItemBase::new);
+    public static final DeferredItem<ItemBase> LENS = ITEMS.registerItem("lens", ItemBase::new);
+    public static final DeferredItem<ItemBase> ENDER_STAR = ITEMS.registerItem("ender_star", props -> new ItemBase(props) {
         @Override
         public boolean isFoil(@NonNull ItemStack pStack) {
             return true;
@@ -76,30 +75,30 @@ public final class ActuallyItems {
     public static final DeferredItem<CanolaSeed> EMPOWERED_CANOLA_SEED = ITEMS.register("empowered_canola_seed", () -> new CanolaSeed(true));
 
     // SHARDS
-    public static final DeferredItem<ItemBase> RESTONIA_CRYSTAL_SHARD = ITEMS.register("restonia_crystal_shard", () -> new ItemBase());
-    public static final DeferredItem<ItemBase> PALIS_CRYSTAL_SHARD = ITEMS.register("palis_crystal_shard", () -> new ItemBase());
-    public static final DeferredItem<ItemBase> DIAMATINE_CRYSTAL_SHARD = ITEMS.register("diamatine_crystal_shard", () -> new ItemBase());
-    public static final DeferredItem<ItemBase> VOID_CRYSTAL_SHARD = ITEMS.register("void_crystal_shard", () -> new ItemBase());
-    public static final DeferredItem<ItemBase> EMERADIC_CRYSTAL_SHARD = ITEMS.register("emeradic_crystal_shard", () -> new ItemBase());
-    public static final DeferredItem<ItemBase> ENORI_CRYSTAL_SHARD = ITEMS.register("enori_crystal_shard", () -> new ItemBase());
+    public static final DeferredItem<ItemBase> RESTONIA_CRYSTAL_SHARD = ITEMS.registerItem("restonia_crystal_shard", ItemBase::new);
+    public static final DeferredItem<ItemBase> PALIS_CRYSTAL_SHARD = ITEMS.registerItem("palis_crystal_shard", ItemBase::new);
+    public static final DeferredItem<ItemBase> DIAMATINE_CRYSTAL_SHARD = ITEMS.registerItem("diamatine_crystal_shard", ItemBase::new);
+    public static final DeferredItem<ItemBase> VOID_CRYSTAL_SHARD = ITEMS.registerItem("void_crystal_shard", ItemBase::new);
+    public static final DeferredItem<ItemBase> EMERADIC_CRYSTAL_SHARD = ITEMS.registerItem("emeradic_crystal_shard", ItemBase::new);
+    public static final DeferredItem<ItemBase> ENORI_CRYSTAL_SHARD = ITEMS.registerItem("enori_crystal_shard", ItemBase::new);
 
     // CRYSTALS
-    public static final DeferredItem<ItemCrystal> RESTONIA_CRYSTAL = ITEMS.register("restonia_crystal", () -> new ItemCrystal());
-    public static final DeferredItem<ItemCrystal> PALIS_CRYSTAL = ITEMS.register("palis_crystal", () -> new ItemCrystal());
-    public static final DeferredItem<ItemCrystal> DIAMATINE_CRYSTAL = ITEMS.register("diamatine_crystal", () -> new ItemCrystal());
-    public static final DeferredItem<ItemCrystal> VOID_CRYSTAL = ITEMS.register("void_crystal", () -> new ItemCrystal());
-    public static final DeferredItem<ItemCrystal> EMERADIC_CRYSTAL = ITEMS.register("emeradic_crystal", () -> new ItemCrystal());
-    public static final DeferredItem<ItemCrystal> ENORI_CRYSTAL = ITEMS.register("enori_crystal", () -> new ItemCrystal());
+    public static final DeferredItem<ItemCrystal> RESTONIA_CRYSTAL = ITEMS.registerItem("restonia_crystal", props -> new ItemCrystal(props, false));
+    public static final DeferredItem<ItemCrystal> PALIS_CRYSTAL = ITEMS.registerItem("palis_crystal", props -> new ItemCrystal(props, false));
+    public static final DeferredItem<ItemCrystal> DIAMATINE_CRYSTAL = ITEMS.registerItem("diamatine_crystal", props -> new ItemCrystal(props, false));
+    public static final DeferredItem<ItemCrystal> VOID_CRYSTAL = ITEMS.registerItem("void_crystal", props -> new ItemCrystal(props, false));
+    public static final DeferredItem<ItemCrystal> EMERADIC_CRYSTAL = ITEMS.registerItem("emeradic_crystal", props -> new ItemCrystal(props, false));
+    public static final DeferredItem<ItemCrystal> ENORI_CRYSTAL = ITEMS.registerItem("enori_crystal", props -> new ItemCrystal(props, false));
 
-    public static final DeferredItem<ItemCrystal> EMPOWERED_RESTONIA_CRYSTAL = ITEMS.register("empowered_restonia_crystal", () -> new ItemCrystal(true));
-    public static final DeferredItem<ItemCrystal> EMPOWERED_PALIS_CRYSTAL = ITEMS.register("empowered_palis_crystal", () -> new ItemCrystal(true));
-    public static final DeferredItem<ItemCrystal> EMPOWERED_DIAMATINE_CRYSTAL = ITEMS.register("empowered_diamatine_crystal", () -> new ItemCrystal(true));
-    public static final DeferredItem<ItemCrystal> EMPOWERED_VOID_CRYSTAL = ITEMS.register("empowered_void_crystal", () -> new ItemCrystal(true));
-    public static final DeferredItem<ItemCrystal> EMPOWERED_EMERADIC_CRYSTAL = ITEMS.register("empowered_emeradic_crystal", () -> new ItemCrystal(true));
-    public static final DeferredItem<ItemCrystal> EMPOWERED_ENORI_CRYSTAL = ITEMS.register("empowered_enori_crystal", () -> new ItemCrystal(true));
+    public static final DeferredItem<ItemCrystal> EMPOWERED_RESTONIA_CRYSTAL = ITEMS.registerItem("empowered_restonia_crystal", props -> new ItemCrystal(props, true));
+    public static final DeferredItem<ItemCrystal> EMPOWERED_PALIS_CRYSTAL = ITEMS.registerItem("empowered_palis_crystal", props -> new ItemCrystal(props, true));
+    public static final DeferredItem<ItemCrystal> EMPOWERED_DIAMATINE_CRYSTAL = ITEMS.registerItem("empowered_diamatine_crystal", props -> new ItemCrystal(props, true));
+    public static final DeferredItem<ItemCrystal> EMPOWERED_VOID_CRYSTAL = ITEMS.registerItem("empowered_void_crystal", props -> new ItemCrystal(props, true));
+    public static final DeferredItem<ItemCrystal> EMPOWERED_EMERADIC_CRYSTAL = ITEMS.registerItem("empowered_emeradic_crystal", props -> new ItemCrystal(props, true));
+    public static final DeferredItem<ItemCrystal> EMPOWERED_ENORI_CRYSTAL = ITEMS.registerItem("empowered_enori_crystal", props -> new ItemCrystal(props, true));
 
     // BLACK QUARTZ
-    public static final DeferredItem<ItemBase> BLACK_QUARTZ = ITEMS.register("black_quartz", () -> new ItemBase());
+    public static final DeferredItem<ItemBase> BLACK_QUARTZ = ITEMS.registerItem("black_quartz", ItemBase::new);
 
     public static final DeferredItem<ItemEngineerGoggles> ENGINEERS_GOGGLES_ADVANCED = ITEMS.register("engineers_goggles_advanced", () -> new ItemEngineerGoggles(true));
     public static final DeferredItem<ItemEngineerGoggles> ENGINEERS_GOGGLES = ITEMS.register("engineers_goggles", () -> new ItemEngineerGoggles(false));
@@ -148,11 +147,11 @@ public final class ActuallyItems {
     public static final DeferredItem<DrillItem> DRILL_YELLOW = ITEMS.register("drill_yellow", DrillItem::new);
 
 
-    public static final DeferredItem<ItemBattery> SINGLE_BATTERY = ITEMS.register("single_battery", () -> new ItemBattery(200000, 1000));
-    public static final DeferredItem<ItemBattery> DOUBLE_BATTERY = ITEMS.register("double_battery", () -> new ItemBattery(350000, 5000));
-    public static final DeferredItem<ItemBattery> TRIPLE_BATTERY = ITEMS.register("triple_battery", () -> new ItemBattery(600000, 10000));
-    public static final DeferredItem<ItemBattery> QUADRUPLE_BATTERY = ITEMS.register("quadruple_battery", () -> new ItemBattery(1000000, 30000));
-    public static final DeferredItem<ItemBattery> QUINTUPLE_BATTERY = ITEMS.register("quintuple_battery", () -> new ItemBattery(2000000, 100000));
+    public static final DeferredItem<ItemBattery> SINGLE_BATTERY = ITEMS.registerItem("single_battery", props -> new ItemBattery(props, 200000, 1000));
+    public static final DeferredItem<ItemBattery> DOUBLE_BATTERY = ITEMS.registerItem("double_battery", props -> new ItemBattery(props, 350000, 5000));
+    public static final DeferredItem<ItemBattery> TRIPLE_BATTERY = ITEMS.registerItem("triple_battery", props -> new ItemBattery(props, 600000, 10000));
+    public static final DeferredItem<ItemBattery> QUADRUPLE_BATTERY = ITEMS.registerItem("quadruple_battery", props -> new ItemBattery(props, 1000000, 30000));
+    public static final DeferredItem<ItemBattery> QUINTUPLE_BATTERY = ITEMS.registerItem("quintuple_battery", props -> new ItemBattery(props, 2000000, 100000));
     public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_SPEED = ITEMS.register("drill_upgrade_speed", () -> new ItemDrillUpgrade(ItemDrillUpgrade.UpgradeType.SPEED));
     public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_SPEED_II = ITEMS.register("drill_upgrade_speed_ii", () -> new ItemDrillUpgrade(ItemDrillUpgrade.UpgradeType.SPEED_II));
     public static final DeferredItem<ItemDrillUpgrade> DRILL_UPGRADE_SPEED_III = ITEMS.register("drill_upgrade_speed_iii", () -> new ItemDrillUpgrade(ItemDrillUpgrade.UpgradeType.SPEED_III));
@@ -243,8 +242,7 @@ public final class ActuallyItems {
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         for (DeferredHolder<Item, ? extends Item> holder : ITEMS.getEntries()) {
             if (holder.get() instanceof ItemEnergy energyItem) {
-                event.registerItem(Capabilities.EnergyStorage.ITEM, (stack, context) ->
-                        new ComponentEnergyStorage(stack, ActuallyComponents.ENERGY_STORAGE.get(), energyItem.maxPower, energyItem.transfer),
+                event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> energyItem.createEnergyHandler(access),
                         energyItem
                 );
             }

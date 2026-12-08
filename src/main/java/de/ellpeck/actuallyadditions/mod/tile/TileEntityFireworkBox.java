@@ -21,8 +21,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.util.random.Weight;
-import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.util.random.WeightedRandom;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -220,12 +218,8 @@ public class TileEntityFireworkBox extends TileEntityBase implements IEnergyDisp
         possible.add(new WeightedFireworkType(3, this.typeChance3));
         possible.add(new WeightedFireworkType(4, this.typeChance4));
 
-        int weight = WeightedRandom.getTotalWeight(possible);
-        if (weight <= 0) {
-            return 0;
-        } else {
-            return WeightedRandom.getRandomItem(this.level.random, possible, weight).map(weightedFireworkType -> weightedFireworkType.type).orElse(0);
-        }
+        return WeightedRandom.getRandomItem(this.level.getRandom(), possible, WeightedFireworkType::chance)
+                .map(WeightedFireworkType::type).orElse(0);
     }
 
     public static <T extends BlockEntity> void clientTick(Level level, BlockPos pos, BlockState state, T t) {
@@ -299,19 +293,9 @@ public class TileEntityFireworkBox extends TileEntityBase implements IEnergyDisp
         return new ContainerFireworkBox(windowId, playerInventory, this);
     }
 
-    private static class WeightedFireworkType implements WeightedEntry {
-
-        public final int type;
-        public final Weight chance;
-
-        public WeightedFireworkType(int type, float chance) {
-            this.type = type;
-            this.chance = Weight.of((int) (chance * 100F));
-        }
-
-        @Override
-        public Weight getWeight() {
-            return this.chance;
+    private record WeightedFireworkType(int type, int chance) {
+        WeightedFireworkType(int type, float chance) {
+            this(type, (int) (chance * 100F));
         }
     }
 }

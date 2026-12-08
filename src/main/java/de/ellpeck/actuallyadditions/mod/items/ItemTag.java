@@ -5,29 +5,30 @@ import de.ellpeck.actuallyadditions.mod.items.base.ItemBase;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 
 import org.jspecify.annotations.Nullable;
-import java.util.List;
+import java.util.function.Consumer;
 
 public class ItemTag extends ItemBase {
     @Override
-    public void appendHoverText(ItemStack pStack, @Nullable TooltipContext pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
+    public void appendHoverText(ItemStack pStack, @Nullable TooltipContext pLevel, TooltipDisplay tooltipDisplay, Consumer<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
         var data = pStack.get(ActuallyComponents.ITEM_TAG);
 /*        data.flatMap(ItemTagAttachment::getTag).ifPresent(itemTag -> {
             BuiltInRegistries.ITEM.getTag(itemTag).ifPresent(itemTagCollection -> {
-                pTooltipComponents.add(Component.literal("Valid Tag").withStyle(ChatFormatting.GREEN));
-                pTooltipComponents.add(Component.literal("Tag: " + itemTag.location()).withStyle(ChatFormatting.GRAY));
-                pTooltipComponents.add(Component.literal("Contains: " + itemTagCollection.stream().count() + " items").withStyle(ChatFormatting.GRAY));
+                pTooltipComponents.accept(Component.literal("Valid Tag").withStyle(ChatFormatting.GREEN));
+                pTooltipComponents.accept(Component.literal("Tag: " + itemTag.location()).withStyle(ChatFormatting.GRAY));
+                pTooltipComponents.accept(Component.literal("Contains: " + itemTagCollection.stream().count() + " items").withStyle(ChatFormatting.GRAY));
             });
         });*/
         if(data != null) {
-            pTooltipComponents.add(Component.literal("Tag: " + data.toString()).withStyle(ChatFormatting.GRAY));
+            pTooltipComponents.accept(Component.literal("Tag: " + data.toString()).withStyle(ChatFormatting.GRAY));
         } else {
-            pTooltipComponents.add(Component.translatable("tooltip.actuallyadditions.item_tag.no_tag").withStyle(ChatFormatting.RED));
+            pTooltipComponents.accept(Component.translatable("tooltip.actuallyadditions.item_tag.no_tag").withStyle(ChatFormatting.RED));
         }
 
-        super.appendHoverText(pStack, pLevel, pTooltipComponents, pIsAdvanced);
+        super.appendHoverText(pStack, pLevel, tooltipDisplay, pTooltipComponents, pIsAdvanced);
     }
 
 

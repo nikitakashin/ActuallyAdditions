@@ -14,23 +14,28 @@ import de.ellpeck.actuallyadditions.mod.items.base.ItemEnergy;
 import de.ellpeck.actuallyadditions.mod.util.ItemUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
+import org.jspecify.annotations.Nullable;
 
 import org.jspecify.annotations.NonNull;
-import java.util.List;
-import java.util.Optional;
+import java.util.function.Consumer;
 
 public class ItemBattery extends ItemEnergy {
 
-    public ItemBattery(int capacity, int transfer) {
-        super(capacity, transfer);
+    public ItemBattery(Properties properties, int capacity, int transfer) {
+        super(properties.stacksTo(1), capacity, transfer);
     }
 
     @Override
@@ -39,42 +44,45 @@ public class ItemBattery extends ItemEnergy {
     }
 
     @Override
-    public void inventoryTick(@NonNull ItemStack stack, Level world, @NonNull Entity entity, int itemSlot, boolean isSelected) {
-        if (!world.isClientSide && entity instanceof Player player && ItemUtil.isEnabled(stack) && !isSelected) {
-            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-                ItemStack slot = player.getInventory().getItem(i);
-                if (!slot.isEmpty() && slot.getCount() == 1) {
-                    Optional<IEnergyStorage> energy = Optional.ofNullable(slot.getCapability(Capabilities.EnergyStorage.ITEM));
-                    energy.ifPresent(cap -> {
-                        int extractable = this.extractEnergy(stack, Integer.MAX_VALUE, true);
-                        int received = cap.receiveEnergy(extractable, false);
-
-                        if (received > 0) {
-                            this.extractEnergy(stack, received, false);
-                        }
-                    });
-                }
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
+        if (!(owner instanceof Player player) || slot == EquipmentSlot.MAINHAND || !ItemUtil.isEnabled(stack) || getEnergyStored(stack) == 0) return;
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (inventory.getItem(i) == stack) {
+                discharge(player, i);
+                return;
             }
+        }
+    }
+
+    private void discharge(Player player, int batterySlot) {
+        var inventory = player.getInventory();
+        EnergyHandler battery = ItemAccess.forPlayerSlot(player, batterySlot).getCapability(Capabilities.Energy.ITEM);
+        if (battery == null) return;
+        for (int i = 0; i < inventory.getContainerSize() && battery.getAmountAsLong() > 0; i++) {
+            if (i == batterySlot || inventory.getItem(i).getCount() != 1) continue;
+            EnergyHandler target = ItemAccess.forPlayerSlot(player, i).getCapability(Capabilities.Energy.ITEM);
+            EnergyHandlerUtil.move(battery, target, transfer, null);
         }
     }
 
     @NonNull
     @Override
-    public InteractionResultHolder<ItemStack> use(Level worldIn, @NonNull Player player, @NonNull InteractionHand hand) {
-        if (!worldIn.isClientSide && player.isShiftKeyDown()) {
+    public InteractionResult use(Level worldIn, @NonNull Player player, @NonNull InteractionHand hand) {
+        if (!worldIn.isClientSide() && player.isShiftKeyDown()) {
             ItemUtil.changeEnabled(player, hand);
-            return InteractionResultHolder.success(player.getItemInHand(hand));
+            return InteractionResult.SUCCESS_SERVER;
         }
         return super.use(worldIn, player, hand);
     }
 
     
     @Override
-    public void appendHoverText(@NonNull ItemStack stack, @NonNull TooltipContext playerIn, @NonNull List<Component> list, @NonNull TooltipFlag advanced) {
-        super.appendHoverText(stack, playerIn, list, advanced);
-        list.add(Component.translatable("tooltip.actuallyadditions.battery." + (ItemUtil.isEnabled(stack)
+    public void appendHoverText(@NonNull ItemStack stack, @NonNull TooltipContext playerIn, TooltipDisplay tooltipDisplay, Consumer<Component> list, @NonNull TooltipFlag advanced) {
+        super.appendHoverText(stack, playerIn, tooltipDisplay, list, advanced);
+        list.accept(Component.translatable("tooltip.actuallyadditions.battery." + (ItemUtil.isEnabled(stack)
             ? "discharge"
             : "noDischarge")));
-        list.add(Component.translatable("tooltip.actuallyadditions.battery.changeMode"));
+        list.accept(Component.translatable("tooltip.actuallyadditions.battery.changeMode"));
     }
 }

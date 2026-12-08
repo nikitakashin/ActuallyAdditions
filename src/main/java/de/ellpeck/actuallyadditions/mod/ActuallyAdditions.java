@@ -41,6 +41,7 @@ import de.ellpeck.actuallyadditions.mod.util.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeMap;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -52,7 +53,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import org.slf4j.Logger;
@@ -99,6 +100,7 @@ public class ActuallyAdditions {
         NeoForge.EVENT_BUS.register(new CommonEvents());
 //        NeoForge.EVENT_BUS.register(new DungeonLoot());
         NeoForge.EVENT_BUS.addListener(ActuallyAdditions::reloadEvent);
+        NeoForge.EVENT_BUS.addListener(ResourceReloader::sync);
         NeoForge.EVENT_BUS.addListener(Worm::onHoe);
         NeoForge.EVENT_BUS.addListener(ActuallyVillages::modifyVillageStructures);
 
@@ -118,8 +120,8 @@ public class ActuallyAdditions {
         Util.curiosLoaded = ModList.get().isLoaded("curios");
     }
 
-    private static void reloadEvent(AddReloadListenerEvent event) {
-        event.addListener(new ResourceReloader(event.getServerResources()));
+    private static void reloadEvent(AddServerReloadListenersEvent event) {
+        event.addListener(modLoc("machine_recipes"), new ResourceReloader(event.getServerResources()));
     }
 
     private void setup(FMLCommonSetupEvent event) {
@@ -157,6 +159,7 @@ public class ActuallyAdditions {
 
     public void serverStopped(ServerStoppedEvent event) {
         // TODO: [port] check if this is needed
+        ResourceReloader.update(RecipeMap.EMPTY);
         WorldData.clear();
     }
 

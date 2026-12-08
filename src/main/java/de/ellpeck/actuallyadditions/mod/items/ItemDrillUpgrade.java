@@ -19,11 +19,12 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 import org.jspecify.annotations.NonNull;
-import java.util.List;
+import java.util.function.Consumer;
 
 public class ItemDrillUpgrade extends ItemBase {
 
@@ -67,10 +68,10 @@ public class ItemDrillUpgrade extends ItemBase {
     }
 
     @Override
-    public void appendHoverText(@NonNull ItemStack stack, @NonNull TooltipContext context, @NonNull List<Component> tooltipComponents, @NonNull TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+    public void appendHoverText(@NonNull ItemStack stack, @NonNull TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipComponents, @NonNull TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag);
         if (this.type == UpgradeType.PLACER) {
-            tooltipComponents.add(Component.translatable("tooltip.actuallyadditions.placer_augment", getSlotToPlaceFrom(stack) + 1).withStyle(ChatFormatting.GRAY));
+            tooltipComponents.accept(Component.translatable("tooltip.actuallyadditions.placer_augment", getSlotToPlaceFrom(stack) + 1).withStyle(ChatFormatting.GRAY));
         }
     }
 }

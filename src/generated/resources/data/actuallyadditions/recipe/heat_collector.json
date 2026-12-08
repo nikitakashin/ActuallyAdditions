@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "actuallyadditions:advanced_coil"
-    },
-    "C": {
-      "item": "actuallyadditions:iron_casing"
-    },
-    "E": {
-      "item": "actuallyadditions:enori_crystal"
-    },
-    "I": {
-      "item": "minecraft:iron_bars"
-    },
-    "R": {
-      "item": "minecraft:repeater"
-    }
+    "A": "actuallyadditions:advanced_coil",
+    "C": "actuallyadditions:iron_casing",
+    "E": "actuallyadditions:enori_crystal",
+    "I": "minecraft:iron_bars",
+    "R": "minecraft:repeater"
   },
   "pattern": [
     "IRI",

@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": {
-      "tag": "c:ender_pearls"
-    },
-    "S": {
-      "tag": "c:rods/wooden"
-    },
-    "Y": {
-      "item": "minecraft:ender_eye"
-    }
+    "E": "#c:ender_pearls",
+    "S": "#c:rods/wooden",
+    "Y": "minecraft:ender_eye"
   },
   "pattern": [
     "YE",

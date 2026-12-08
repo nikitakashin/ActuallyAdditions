@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "actuallyadditions:black_quartz"
-    }
+    "B": "actuallyadditions:black_quartz"
   },
   "pattern": [
     "BB",

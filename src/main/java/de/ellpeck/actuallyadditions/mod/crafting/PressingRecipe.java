@@ -7,12 +7,12 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -20,9 +20,13 @@ import org.jspecify.annotations.Nullable;
 public class PressingRecipe implements MachineRecipe<RecipeInput> {
     public static final String NAME = "pressing";
     private final Ingredient input;
-    private final FluidStack output;
+    private final FluidStackTemplate output;
 
     public PressingRecipe(Ingredient input, FluidStack output) {
+        this(input, FluidStackTemplate.fromNonEmptyStack(output));
+    }
+
+    private PressingRecipe(Ingredient input, FluidStackTemplate output) {
         this.input = input;
         this.output = output;
     }
@@ -47,7 +51,7 @@ public class PressingRecipe implements MachineRecipe<RecipeInput> {
     }
 
     public FluidStack getOutput() {
-        return this.output;
+        return this.output.create();
     }
 
     public ItemStack getResultItem(HolderLookup.Provider provider) {
@@ -68,7 +72,7 @@ public class PressingRecipe implements MachineRecipe<RecipeInput> {
         public static final MapCodec<PressingRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
                                 Ingredient.CODEC.fieldOf("ingredient").forGetter(recipe -> recipe.input),
-                                FluidStack.CODEC.fieldOf("fluid").forGetter(recipe -> recipe.output)
+                                FluidStackTemplate.CODEC.fieldOf("fluid").forGetter(recipe -> recipe.output)
                         )
                         .apply(instance, PressingRecipe::new)
         );
@@ -93,14 +97,14 @@ public class PressingRecipe implements MachineRecipe<RecipeInput> {
 
         public static PressingRecipe fromNetwork(@NonNull RegistryFriendlyByteBuf pBuffer) {
             Ingredient ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode(pBuffer);
-            FluidStack output = FluidStack.STREAM_CODEC.decode(pBuffer);
+            FluidStackTemplate output = FluidStackTemplate.STREAM_CODEC.decode(pBuffer);
 
             return new PressingRecipe(ingredient, output);
         }
 
         public static void toNetwork(@NonNull RegistryFriendlyByteBuf pBuffer, @NonNull PressingRecipe pRecipe) {
             Ingredient.CONTENTS_STREAM_CODEC.encode(pBuffer, pRecipe.input);
-            FluidStack.STREAM_CODEC.encode(pBuffer, pRecipe.output);
+            FluidStackTemplate.STREAM_CODEC.encode(pBuffer, pRecipe.output);
         }
     }
 }

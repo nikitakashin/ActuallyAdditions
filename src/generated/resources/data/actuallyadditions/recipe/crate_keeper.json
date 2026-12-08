@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "Q": {
-      "item": "actuallyadditions:black_quartz"
-    },
-    "W": {
-      "tag": "minecraft:planks"
-    }
+    "I": "#c:ingots/iron",
+    "Q": "actuallyadditions:black_quartz",
+    "W": "#minecraft:planks"
   },
   "pattern": [
     "WIW",

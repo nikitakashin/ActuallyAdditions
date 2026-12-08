@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "actuallyadditions:leaf_blower"
-    },
-    {
-      "item": "minecraft:paper"
-    }
+    "actuallyadditions:leaf_blower",
+    "minecraft:paper"
   ],
   "result": {
     "count": 1,

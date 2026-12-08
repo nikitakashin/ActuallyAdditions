@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "x": {
-      "item": "actuallyadditions:emeradic_crystal"
-    }
+    "x": "actuallyadditions:emeradic_crystal"
   },
   "pattern": [
     "xxx",

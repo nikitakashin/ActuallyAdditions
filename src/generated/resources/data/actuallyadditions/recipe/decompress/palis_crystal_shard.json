@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "actuallyadditions:palis_crystal"
-    }
+    "actuallyadditions:palis_crystal"
   ],
   "result": {
     "count": 9,

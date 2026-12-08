@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "actuallyadditions:breaker"
-    },
-    {
-      "item": "actuallyadditions:phantom_itemface"
-    }
+    "actuallyadditions:breaker",
+    "actuallyadditions:phantom_itemface"
   ],
   "result": {
     "count": 1,

@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:netherite_axe"
-    },
-    {
-      "item": "minecraft:netherite_pickaxe"
-    },
-    {
-      "item": "minecraft:netherite_sword"
-    },
-    {
-      "item": "minecraft:netherite_shovel"
-    },
-    {
-      "item": "minecraft:netherite_hoe"
-    }
+    "minecraft:netherite_axe",
+    "minecraft:netherite_pickaxe",
+    "minecraft:netherite_sword",
+    "minecraft:netherite_shovel",
+    "minecraft:netherite_hoe"
   ],
   "result": {
     "count": 1,

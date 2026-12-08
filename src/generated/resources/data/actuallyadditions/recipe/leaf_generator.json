@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "actuallyadditions:advanced_coil"
-    },
-    "C": {
-      "item": "actuallyadditions:enori_crystal"
-    },
-    "E": {
-      "item": "actuallyadditions:empowered_restonia_crystal_block"
-    },
-    "I": {
-      "item": "actuallyadditions:iron_casing"
-    },
-    "L": {
-      "tag": "minecraft:leaves"
-    }
+    "A": "actuallyadditions:advanced_coil",
+    "C": "actuallyadditions:enori_crystal",
+    "E": "actuallyadditions:empowered_restonia_crystal_block",
+    "I": "actuallyadditions:iron_casing",
+    "L": "#minecraft:leaves"
   },
   "pattern": [
     "CIC",

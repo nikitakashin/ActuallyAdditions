@@ -57,7 +57,9 @@ import de.ellpeck.actuallyadditions.mod.particle.ParticleBeam;
 import de.ellpeck.actuallyadditions.mod.particle.ParticleLaserItem;
 import de.ellpeck.actuallyadditions.mod.patchouli.PatchouliPages;
 import net.minecraft.client.KeyMapping;
+import de.ellpeck.actuallyadditions.mod.util.ResourceReloader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -76,8 +78,16 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class ActuallyAdditionsClient {
     private static final KeyMapping OPEN_CRAFTING_KEY = new KeyMapping("key.actualladditions.crafting_stick_open.desc", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, -1, "key.actuallyadditions.category");
 
+    private static void updateRemoteRecipes(RecipeMap recipes) {
+        if (!Minecraft.getInstance().hasSingleplayerServer()) {
+            ResourceReloader.update(recipes);
+        }
+    }
+
     public static void init(IEventBus modBus) {
         NeoForge.EVENT_BUS.addListener(ActuallyAdditionsClient::onClientTick);
+        NeoForge.EVENT_BUS.addListener((RecipesReceivedEvent event) -> updateRemoteRecipes(event.getRecipeMap()));
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> updateRemoteRecipes(RecipeMap.EMPTY));
         modBus.addListener(ActuallyAdditionsClient::registerKeyBinding);
     }
 

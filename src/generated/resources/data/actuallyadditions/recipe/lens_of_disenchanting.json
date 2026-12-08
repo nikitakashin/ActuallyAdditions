@@ -2,33 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "actuallyadditions:lens"
-    },
-    {
-      "item": "minecraft:enchanting_table"
-    },
-    {
-      "item": "actuallyadditions:empowered_diamatine_crystal"
-    },
-    {
-      "item": "actuallyadditions:empowered_diamatine_crystal"
-    },
-    {
-      "item": "actuallyadditions:empowered_diamatine_crystal"
-    },
-    {
-      "item": "actuallyadditions:empowered_diamatine_crystal"
-    },
-    {
-      "item": "actuallyadditions:empowered_diamatine_crystal"
-    },
-    {
-      "item": "actuallyadditions:empowered_diamatine_crystal"
-    },
-    {
-      "item": "actuallyadditions:empowered_diamatine_crystal"
-    }
+    "actuallyadditions:lens",
+    "minecraft:enchanting_table",
+    "actuallyadditions:empowered_diamatine_crystal",
+    "actuallyadditions:empowered_diamatine_crystal",
+    "actuallyadditions:empowered_diamatine_crystal",
+    "actuallyadditions:empowered_diamatine_crystal",
+    "actuallyadditions:empowered_diamatine_crystal",
+    "actuallyadditions:empowered_diamatine_crystal",
+    "actuallyadditions:empowered_diamatine_crystal"
   ],
   "result": {
     "count": 1,

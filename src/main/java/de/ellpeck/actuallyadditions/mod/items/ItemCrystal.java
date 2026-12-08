@@ -16,13 +16,9 @@ import net.minecraft.world.item.ItemStack;
 public class ItemCrystal extends ItemBase {
     private final boolean isEmpowered;
 
-    public ItemCrystal(boolean isEmpowered) {
-        super();
+    public ItemCrystal(Properties properties, boolean isEmpowered) {
+        super(properties);
         this.isEmpowered = isEmpowered;
-    }
-
-    public ItemCrystal() {
-        this.isEmpowered = false;
     }
 
     @Override

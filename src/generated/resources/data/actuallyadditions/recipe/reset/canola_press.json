@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "actuallyadditions:canola_press"
-    }
+    "actuallyadditions:canola_press"
   ],
   "result": {
     "count": 1,

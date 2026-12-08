@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": {
-      "item": "actuallyadditions:empowered_palis_crystal"
-    },
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "S": {
-      "tag": "minecraft:saplings"
-    }
+    "E": "actuallyadditions:empowered_palis_crystal",
+    "G": "#c:glass_blocks",
+    "S": "#minecraft:saplings"
   },
   "pattern": [
     "GSG",

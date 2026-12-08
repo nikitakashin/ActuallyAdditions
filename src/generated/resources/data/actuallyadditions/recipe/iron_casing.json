@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "Q": {
-      "item": "actuallyadditions:black_quartz"
-    },
-    "S": {
-      "tag": "c:rods/wooden"
-    },
-    "W": {
-      "tag": "c:ingots/iron"
-    }
+    "Q": "actuallyadditions:black_quartz",
+    "S": "#c:rods/wooden",
+    "W": "#c:ingots/iron"
   },
   "pattern": [
     "WSW",

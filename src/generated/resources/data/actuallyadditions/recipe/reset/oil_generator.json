@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "actuallyadditions:oil_generator"
-    }
+    "actuallyadditions:oil_generator"
   ],
   "result": {
     "count": 1,

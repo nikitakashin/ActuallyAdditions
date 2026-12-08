@@ -7,16 +7,20 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
 import org.jspecify.annotations.NonNull;
+
+import java.util.Optional;
 
 public class CrushingRecipe implements MachineRecipe<RecipeInput> {
     public static String NAME = "crushing";
@@ -62,7 +66,7 @@ public class CrushingRecipe implements MachineRecipe<RecipeInput> {
 
     @NonNull
     public ItemStack getResultItem(HolderLookup.Provider provider) {
-        return this.outputs.getFirst().stack.copy();
+        return this.outputs.getFirst().stack();
     }
 
     @Override
@@ -78,11 +82,11 @@ public class CrushingRecipe implements MachineRecipe<RecipeInput> {
     }
 
     public ItemStack getOutputOne() {
-        return this.outputs.getFirst().stack;
+        return this.outputs.getFirst().stack();
     }
 
     public ItemStack getOutputTwo() {
-        return this.outputs.get(1).stack;
+        return this.outputs.get(1).stack();
     }
 
     public float getFirstChance() {
@@ -97,14 +101,23 @@ public class CrushingRecipe implements MachineRecipe<RecipeInput> {
     }
 
 
-    public record CrushingResult(ItemStack stack, float chance) {
-        public static final CrushingResult EMPTY = new CrushingResult(ItemStack.EMPTY, 0.0F);
+    public record CrushingResult(Optional<ItemStackTemplate> template, float chance) {
+        public CrushingResult(ItemStack stack, float chance) {
+            this(stack.isEmpty() ? Optional.empty() : Optional.of(ItemStackTemplate.fromNonEmptyStack(stack)), chance);
+        }
+
+        public ItemStack stack() {
+            return template.map(ItemStackTemplate::create).orElse(ItemStack.EMPTY);
+        }
+
+        public static final CrushingResult EMPTY = new CrushingResult(Optional.empty(), 0.0F);
     }
 
     public static class Serializer {
+        private static final StreamCodec<RegistryFriendlyByteBuf, Optional<ItemStackTemplate>> OPTIONAL_TEMPLATE = ByteBufCodecs.optional(ItemStackTemplate.STREAM_CODEC);
         private static final Codec<CrushingResult> RESULT_CODEC = RecordCodecBuilder.create(
                 instance -> instance.group(
-                                ItemStack.OPTIONAL_CODEC.fieldOf("result").forGetter(result -> result.stack),
+                                ExtraCodecs.optionalEmptyMap(ItemStackTemplate.CODEC).fieldOf("result").forGetter(CrushingResult::template),
                                 Codec.FLOAT.optionalFieldOf("chance", 1.0F).forGetter(recipe -> recipe.chance)
                         )
                         .apply(instance, CrushingResult::new)
@@ -174,7 +187,7 @@ public class CrushingRecipe implements MachineRecipe<RecipeInput> {
 
             NonNullList<CrushingResult> nonnulllist = NonNullList.withSize(i, CrushingResult.EMPTY);
             for (int j = 0; j < nonnulllist.size(); ++j) {
-                nonnulllist.set(j, new CrushingResult(ItemStack.OPTIONAL_STREAM_CODEC.decode(pBuffer), pBuffer.readFloat()));
+                nonnulllist.set(j, new CrushingResult(OPTIONAL_TEMPLATE.decode(pBuffer), pBuffer.readFloat()));
             }
 
             return new CrushingRecipe(ingredient, nonnulllist);
@@ -184,7 +197,7 @@ public class CrushingRecipe implements MachineRecipe<RecipeInput> {
             Ingredient.CONTENTS_STREAM_CODEC.encode(pBuffer, pRecipe.input);
             pBuffer.writeVarInt(pRecipe.outputs.size());
             for (CrushingResult result : pRecipe.outputs) {
-                ItemStack.OPTIONAL_STREAM_CODEC.encode(pBuffer, result.stack);
+                OPTIONAL_TEMPLATE.encode(pBuffer, result.template());
                 pBuffer.writeFloat(result.chance);
             }
         }

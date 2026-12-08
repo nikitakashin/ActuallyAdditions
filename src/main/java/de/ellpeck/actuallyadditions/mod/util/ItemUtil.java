@@ -25,7 +25,7 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 public final class ItemUtil {
 
     public static Item getItemFromName(String name) {
-        return BuiltInRegistries.ITEM.get(Identifier.tryParse(name));
+        return BuiltInRegistries.ITEM.getValue(Identifier.tryParse(name));
     }
 
     //    public static boolean contains(ItemStack[] array, ItemStack stack, boolean checkWildcard) {

@@ -11,23 +11,24 @@
 package de.ellpeck.actuallyadditions.mod.items.base;
 
 import de.ellpeck.actuallyadditions.mod.items.ActuallyItems;
-import de.ellpeck.actuallyadditions.mod.tile.CustomEnergyStorage;
+import de.ellpeck.actuallyadditions.mod.components.ActuallyComponents;
 import de.ellpeck.actuallyadditions.mod.util.AssetUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.EnergyStorage;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import org.jspecify.annotations.NonNull;
 import java.text.NumberFormat;
-import java.util.List;
-import java.util.Optional;
+import java.util.function.Consumer;
 
 public abstract class ItemEnergy extends ItemBase {
     public final int maxPower;
@@ -45,15 +46,11 @@ public abstract class ItemEnergy extends ItemBase {
     }
 
     @Override
-    public void appendHoverText(@NonNull ItemStack stack, @NonNull TooltipContext context, @NonNull List<Component> tooltip, @NonNull TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip, flagIn);
-        IEnergyStorage storage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
-        if(storage != null) {
-            int energy = storage.getEnergyStored();
-            NumberFormat format = NumberFormat.getInstance();
-            tooltip.add(Component.translatable("misc.actuallyadditions.power_long", format.format(energy), format.format(storage.getMaxEnergyStored()))
-                    .withStyle(ChatFormatting.GRAY));
-        }
+    public void appendHoverText(@NonNull ItemStack stack, @NonNull TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, @NonNull TooltipFlag flagIn) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltip, flagIn);
+        NumberFormat format = NumberFormat.getInstance();
+        tooltip.accept(Component.translatable("misc.actuallyadditions.power_long", format.format(getEnergyStored(stack)), format.format(maxPower))
+                .withStyle(ChatFormatting.GRAY));
     }
 
     @Override
@@ -68,112 +65,62 @@ public abstract class ItemEnergy extends ItemBase {
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        IEnergyStorage storage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
-        if (storage != null) {
-            return Math.round((13.0F / storage.getMaxEnergyStored() * storage.getEnergyStored()));
-        }
-        return 0;
+        return Math.round(13.0F * getEnergyStored(stack) / maxPower);
     }
 
     @Override
     public int getBarColor(@NonNull ItemStack stack) {
         int defaultColor = super.getBarColor(stack);
-        if (FMLEnvironment.dist.isClient()) {
+        if (FMLEnvironment.getDist().isClient()) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return defaultColor;
             float[] color = AssetUtil.getWheelColor(mc.player.level().getGameTime() % 256);
-            return Mth.color(color[0] / 255F, color[1] / 255F, color[2] / 255F);
+            return ARGB.color((int) color[0], (int) color[1], (int) color[2]);
         }
         return defaultColor;
     }
 
+    public ItemAccessEnergyHandler createEnergyHandler(ItemAccess access) {
+        return new ItemAccessEnergyHandler(access, ActuallyComponents.ENERGY_STORAGE.get(), maxPower, transfer);
+    }
+
     public void setEnergy(ItemStack stack, int energy) {
-        Optional.ofNullable(stack.getCapability(Capabilities.EnergyStorage.ITEM)).ifPresent(cap -> {
-            if (cap instanceof CustomEnergyStorage) {
-                ((CustomEnergyStorage) cap).setEnergyStored(energy);
-            }
-        });
+        stack.set(ActuallyComponents.ENERGY_STORAGE.get(), Mth.clamp(energy, 0, maxPower));
     }
 
     @Deprecated
     public int receiveEnergyInternal(ItemStack stack, int maxReceive, boolean simulate) {
-        return Optional.ofNullable(stack.getCapability(Capabilities.EnergyStorage.ITEM))
-            .map(cap -> cap.receiveEnergy(maxReceive, simulate))
-            .orElse(0);
+        return receiveEnergy(stack, maxReceive, simulate);
     }
 
-    public int extractEnergyInternal(ItemStack stack, int maxExtract, boolean simulate) { //TODO: Check why this method doesn't work
-        return Optional.ofNullable(stack.getCapability(Capabilities.EnergyStorage.ITEM))
-            .map(cap -> cap instanceof EnergyStorage
-                ? cap.extractEnergy(maxExtract, simulate)
-                : 0)
-            .orElse(0);
+    public int extractEnergyInternal(ItemStack stack, int maxExtract, boolean simulate) {
+        return extractEnergy(stack, maxExtract, simulate);
     }
 
     @Deprecated
     public int receiveEnergy(ItemStack stack, int maxReceive, boolean simulate) {
-        return Optional.ofNullable(stack.getCapability(Capabilities.EnergyStorage.ITEM))
-            .map(cap -> cap.receiveEnergy(maxReceive, simulate))
-            .orElse(0);
+        if (stack.isEmpty() || maxReceive <= 0) return 0;
+        try (Transaction transaction = Transaction.openRoot()) {
+            int inserted = createEnergyHandler(ItemAccess.forStack(stack)).insert(maxReceive, transaction);
+            if (!simulate) transaction.commit();
+            return inserted;
+        }
     }
 
     public int extractEnergy(ItemStack stack, int maxExtract, boolean simulate) {
-        return Optional.ofNullable(stack.getCapability(Capabilities.EnergyStorage.ITEM))
-            .map(cap -> cap.extractEnergy(maxExtract, simulate))
-            .orElse(0);
+        if (stack.isEmpty() || maxExtract <= 0) return 0;
+        try (Transaction transaction = Transaction.openRoot()) {
+            int extracted = createEnergyHandler(ItemAccess.forStack(stack)).extract(maxExtract, transaction);
+            if (!simulate) transaction.commit();
+            return extracted;
+        }
     }
 
     public int getEnergyStored(ItemStack stack) {
-        return Optional.ofNullable(stack.getCapability(Capabilities.EnergyStorage.ITEM))
-            .map(IEnergyStorage::getEnergyStored)
-            .orElse(0);
+        return stack.getOrDefault(ActuallyComponents.ENERGY_STORAGE.get(), 0);
     }
 
     public int getMaxEnergyStored(ItemStack stack) {
-        return Optional.ofNullable(stack.getCapability(Capabilities.EnergyStorage.ITEM))
-            .map(IEnergyStorage::getMaxEnergyStored)
-            .orElse(0);
+        return maxPower;
     }
-
-    //    @Override TODO: Register Energy cap/attachment
-//    public ICapabilityProvider initCapabilities(ItemStack stack, CompoundTag nbt) {
-//        return new EnergyCapabilityProvider(stack, this);
-//    }
-
-//    private static class EnergyCapabilityProvider implements ICapabilitySerializable<CompoundTag> {
-//
-//        public final CustomEnergyStorage storage;
-//        private final LazyOptional<CustomEnergyStorage> energyCapability;
-//
-//        private final ItemStack stack;
-//
-//        public EnergyCapabilityProvider(ItemStack stack, ItemEnergy item) {
-//            this.storage = new CustomEnergyStorage(item.maxPower, item.transfer, item.transfer);
-//            this.energyCapability = LazyOptional.of(() -> this.storage);
-//            this.stack = stack;
-//        }
-//
-//        @NonNull
-//        @Override
-//        public <T> LazyOptional<T> getCapability(@NonNull Capability<T> cap, @Nullable Direction side) {
-//            if (cap == Capabilities.ENERGY) {
-//                return this.energyCapability.cast();
-//            }
-//            return LazyOptional.empty();
-//        }
-//
-//        @Override
-//        public CompoundTag serializeNBT() {
-//            if (this.storage.isDirty())
-//                stack.getOrCreateTag().putInt("Energy", this.storage.getEnergyStored());
-//            this.storage.clearDirty();
-//            return new CompoundTag();
-//        }
-//
-//        @Override
-//        public void deserializeNBT(CompoundTag nbt) {
-//            if (stack.getOrCreateTag().contains("Energy"))
-//                this.storage.setEnergyStored(stack.getOrCreateTag().getInt("Energy"));
-//        }
-//    }
 }

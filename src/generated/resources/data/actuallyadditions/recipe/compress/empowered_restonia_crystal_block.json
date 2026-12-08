@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "x": {
-      "item": "actuallyadditions:empowered_restonia_crystal"
-    }
+    "x": "actuallyadditions:empowered_restonia_crystal"
   },
   "pattern": [
     "xxx",

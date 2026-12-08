@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": {
-      "item": "actuallyadditions:engineers_goggles"
-    },
-    "I": {
-      "item": "minecraft:iron_bars"
-    },
-    "R": {
-      "item": "actuallyadditions:empowered_restonia_crystal"
-    }
+    "G": "actuallyadditions:engineers_goggles",
+    "I": "minecraft:iron_bars",
+    "R": "actuallyadditions:empowered_restonia_crystal"
   },
   "pattern": [
     " R ",

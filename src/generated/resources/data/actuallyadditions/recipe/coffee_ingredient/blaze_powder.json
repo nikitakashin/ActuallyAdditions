@@ -7,8 +7,6 @@
       "effect": "minecraft:strength"
     }
   ],
-  "ingredient": {
-    "item": "minecraft:blaze_powder"
-  },
+  "ingredient": "minecraft:blaze_powder",
   "max_amplifier": 4
 }

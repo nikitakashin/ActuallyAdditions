@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "actuallyadditions:advanced_coil"
-    },
-    "B": {
-      "item": "minecraft:lava_bucket"
-    },
-    "C": {
-      "item": "actuallyadditions:iron_casing"
-    },
-    "E": {
-      "item": "actuallyadditions:empowered_enori_crystal_block"
-    }
+    "A": "actuallyadditions:advanced_coil",
+    "B": "minecraft:lava_bucket",
+    "C": "actuallyadditions:iron_casing",
+    "E": "actuallyadditions:empowered_enori_crystal_block"
   },
   "pattern": [
     "ACA",

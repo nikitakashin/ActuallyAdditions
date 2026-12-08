@@ -6,11 +6,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.random.Weight;
-import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -18,23 +16,27 @@ import net.minecraft.world.level.Level;
 
 import org.jspecify.annotations.NonNull;
 
-public class MiningLensRecipe implements MachineRecipe<RecipeInput>, WeightedEntry {
+public class MiningLensRecipe implements MachineRecipe<RecipeInput> {
     public static final String NAME = "mining_lens";
 
     private final int weight;
     private final Ingredient input;
     //private final int weight;
-    private final ItemStack output;
+    private final ItemStackTemplate output;
 
     public MiningLensRecipe(Ingredient input, int weight, ItemStack output) {
+        this(input, weight, ItemStackTemplate.fromNonEmptyStack(output));
+    }
+
+    private MiningLensRecipe(Ingredient input, int weight, ItemStackTemplate output) {
         this.weight = weight;
         this.input = input;
         //this.weight = weight;
         this.output = output;
     }
 
-    public Weight getWeight() {
-        return Weight.of(weight);
+    public int getWeight() {
+        return weight;
     }
 
     public Ingredient getInput() {
@@ -62,7 +64,7 @@ public class MiningLensRecipe implements MachineRecipe<RecipeInput>, WeightedEnt
     }
 
     public ItemStack getResultItem(HolderLookup.Provider provider) {
-        return output;
+        return output.create();
     }
 
     @Override
@@ -80,7 +82,7 @@ public class MiningLensRecipe implements MachineRecipe<RecipeInput>, WeightedEnt
                 instance -> instance.group(
                                 Ingredient.CODEC.fieldOf("ingredient").forGetter(recipe -> recipe.input),
                                 Codec.INT.fieldOf("weight").forGetter(recipe -> recipe.weight),
-                                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(recipe -> recipe.output)
+                                ItemStackTemplate.CODEC.fieldOf("result").forGetter(recipe -> recipe.output)
                         )
                         .apply(instance, MiningLensRecipe::new)
         );
@@ -101,14 +103,14 @@ public class MiningLensRecipe implements MachineRecipe<RecipeInput>, WeightedEnt
         public static MiningLensRecipe fromNetwork(@NonNull RegistryFriendlyByteBuf pBuffer) {
             Ingredient ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode(pBuffer);
             int weight = pBuffer.readInt();
-            ItemStack result = ItemStack.STREAM_CODEC.decode(pBuffer);
+            ItemStackTemplate result = ItemStackTemplate.STREAM_CODEC.decode(pBuffer);
             return new MiningLensRecipe(ingredient, weight, result);
         }
 
         public static void toNetwork(@NonNull RegistryFriendlyByteBuf pBuffer, MiningLensRecipe pRecipe) {
             Ingredient.CONTENTS_STREAM_CODEC.encode(pBuffer, pRecipe.input);
             pBuffer.writeInt(pRecipe.weight);
-            ItemStack.STREAM_CODEC.encode(pBuffer, pRecipe.output);
+            ItemStackTemplate.STREAM_CODEC.encode(pBuffer, pRecipe.output);
         }
     }
 }

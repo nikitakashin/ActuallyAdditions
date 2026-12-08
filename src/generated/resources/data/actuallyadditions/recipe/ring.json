@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "D": {
-      "tag": "c:dusts/glowstone"
-    },
-    "G": {
-      "tag": "c:ingots/gold"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    }
+    "D": "#c:dusts/glowstone",
+    "G": "#c:ingots/gold",
+    "I": "#c:ingots/iron"
   },
   "pattern": [
     "IGI",

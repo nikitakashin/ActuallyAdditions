@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "R": {
-      "item": "actuallyadditions:black_quartz_block"
-    },
-    "S": {
-      "item": "actuallyadditions:empowered_diamatine_crystal"
-    },
-    "W": {
-      "tag": "c:ender_pearls"
-    }
+    "R": "actuallyadditions:black_quartz_block",
+    "S": "actuallyadditions:empowered_diamatine_crystal",
+    "W": "#c:ender_pearls"
   },
   "pattern": [
     "WSW",

@@ -57,19 +57,18 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
         compound.putInt("ProcessTime", this.currentProcessTime);
         compound.put("tanks", tanks.writeNBT(lookupProvider));
         if (currentRecipe != null)
-            compound.putString("currentRecipe", currentRecipe.id().toString());
+            compound.putString("currentRecipe", currentRecipe.id().identifier().toString());
         super.writeSyncableNBT(compound, lookupProvider, type);
     }
 
     @Override
     public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
-        this.currentProcessTime = compound.getInt("ProcessTime");
-        if (compound.contains("tanks")) {
-            tanks.readNBT(lookupProvider, compound.getCompound("tanks"));
-        }
-        if (compound.contains("currentRecipe")) {
-            this.currentRecipe = ActuallyAdditionsAPI.FERMENTING_RECIPES.stream().filter(recipe -> recipe.id().toString().equals(compound.getString("currentRecipe"))).findFirst().orElse(null);
-        }
+        this.currentProcessTime = compound.getIntOr("ProcessTime", 0);
+        compound.getCompound("tanks").ifPresent(tag -> tanks.readNBT(lookupProvider, tag));
+        this.currentRecipe = compound.getString("currentRecipe").flatMap(id ->
+                ActuallyAdditionsAPI.FERMENTING_RECIPES.stream()
+                        .filter(recipe -> recipe.id().identifier().toString().equals(id))
+                        .findFirst()).orElse(null);
         super.readSyncableNBT(compound, lookupProvider, type);
     }
 

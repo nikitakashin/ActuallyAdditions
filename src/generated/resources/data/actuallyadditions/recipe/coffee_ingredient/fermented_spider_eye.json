@@ -7,8 +7,6 @@
       "effect": "minecraft:invisibility"
     }
   ],
-  "ingredient": {
-    "item": "minecraft:fermented_spider_eye"
-  },
+  "ingredient": "minecraft:fermented_spider_eye",
   "max_amplifier": 2
 }

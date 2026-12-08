@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "actuallyadditions:rice"
-    },
-    {
-      "item": "actuallyadditions:rice"
-    },
-    {
-      "item": "actuallyadditions:rice"
-    }
+    "actuallyadditions:rice",
+    "actuallyadditions:rice",
+    "actuallyadditions:rice"
   ],
   "result": {
     "count": 2,

@@ -19,11 +19,12 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 import org.jspecify.annotations.NonNull;
-import java.util.List;
+import java.util.function.Consumer;
 
 public class ItemFilter extends ItemBase {
 
@@ -41,15 +42,15 @@ public class ItemFilter extends ItemBase {
 
     
     @Override
-    public void appendHoverText(ItemStack stack, @NonNull TooltipContext pContext, List<Component> tooltip, TooltipFlag flagIn) {
-        super.appendHoverText(stack, pContext, tooltip, flagIn);
+    public void appendHoverText(ItemStack stack, @NonNull TooltipContext pContext, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag flagIn) {
+        super.appendHoverText(stack, pContext, tooltipDisplay, tooltip, flagIn);
 
         ItemStackHandlerAA inv = new ItemStackHandlerAA(ContainerFilter.SLOT_AMOUNT);
         DrillItem.loadSlotsFromNBT(inv, stack);
         for (int i = 0; i < inv.getSlots(); i++) {
             ItemStack slot = inv.getStackInSlot(i);
             if (!slot.isEmpty()) {
-                tooltip.add(slot.getItem().getName(slot));
+                tooltip.accept(slot.getItem().getName(slot));
             }
         }
     }

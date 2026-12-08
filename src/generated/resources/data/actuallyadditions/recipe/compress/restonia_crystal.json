@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "x": {
-      "item": "actuallyadditions:restonia_crystal_shard"
-    }
+    "x": "actuallyadditions:restonia_crystal_shard"
   },
   "pattern": [
     "xxx",

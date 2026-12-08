@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "actuallyadditions:iron_casing"
-    },
-    "C": {
-      "item": "actuallyadditions:enori_crystal"
-    },
-    "F": {
-      "item": "minecraft:firework_rocket"
-    },
-    "G": {
-      "tag": "c:gunpowders"
-    },
-    "S": {
-      "tag": "c:rods/wooden"
-    }
+    "A": "actuallyadditions:iron_casing",
+    "C": "actuallyadditions:enori_crystal",
+    "F": "minecraft:firework_rocket",
+    "G": "#c:gunpowders",
+    "S": "#c:rods/wooden"
   },
   "pattern": [
     "GFG",

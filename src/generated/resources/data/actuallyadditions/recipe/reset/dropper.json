@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "actuallyadditions:dropper"
-    }
+    "actuallyadditions:dropper"
   ],
   "result": {
     "count": 1,

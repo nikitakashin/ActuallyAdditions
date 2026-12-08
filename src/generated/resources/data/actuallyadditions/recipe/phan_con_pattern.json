@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "actuallyadditions:phantom_connector"
-    },
-    {
-      "item": "minecraft:paper"
-    }
+    "actuallyadditions:phantom_connector",
+    "minecraft:paper"
   ],
   "result": {
     "count": 1,

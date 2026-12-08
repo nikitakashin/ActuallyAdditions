@@ -1,23 +1,13 @@
 {
   "type": "actuallyadditions:empowering",
-  "base": {
-    "item": "actuallyadditions:emeradic_crystal_block"
-  },
+  "base": "actuallyadditions:emeradic_crystal_block",
   "color": 3492376,
   "energy": 50000,
   "modifiers": [
-    {
-      "tag": "c:dyes/lime"
-    },
-    {
-      "item": "minecraft:short_grass"
-    },
-    {
-      "tag": "minecraft:saplings"
-    },
-    {
-      "tag": "c:slimeballs"
-    }
+    "#c:dyes/lime",
+    "minecraft:short_grass",
+    "#minecraft:saplings",
+    "#c:slime_balls"
   ],
   "result": {
     "count": 1,

@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "actuallyadditions:crusher_double"
-    }
+    "actuallyadditions:crusher_double"
   ],
   "result": {
     "count": 1,

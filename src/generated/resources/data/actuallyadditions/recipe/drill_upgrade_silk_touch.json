@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "item": "actuallyadditions:advanced_coil"
-    },
-    "D": {
-      "item": "actuallyadditions:emeradic_crystal"
-    },
-    "S": {
-      "item": "actuallyadditions:diamatine_crystal"
-    }
+    "C": "actuallyadditions:advanced_coil",
+    "D": "actuallyadditions:emeradic_crystal",
+    "S": "actuallyadditions:diamatine_crystal"
   },
   "pattern": [
     "DSD",

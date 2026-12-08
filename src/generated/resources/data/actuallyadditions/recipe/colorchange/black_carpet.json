@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:color_change",
-  "ingredient": {
-    "item": "minecraft:red_carpet"
-  },
+  "ingredient": "minecraft:red_carpet",
   "result": {
     "count": 1,
     "id": "minecraft:black_carpet"

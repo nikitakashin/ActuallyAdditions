@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "actuallyadditions:booklet"
-    },
-    {
-      "item": "minecraft:paper"
-    }
+    "actuallyadditions:booklet",
+    "minecraft:paper"
   ],
   "result": {
     "count": 1,

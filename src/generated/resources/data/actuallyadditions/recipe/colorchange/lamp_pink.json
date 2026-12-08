@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:color_change",
-  "ingredient": {
-    "item": "actuallyadditions:lamp_lime"
-  },
+  "ingredient": "actuallyadditions:lamp_lime",
   "result": {
     "count": 1,
     "id": "actuallyadditions:lamp_pink"

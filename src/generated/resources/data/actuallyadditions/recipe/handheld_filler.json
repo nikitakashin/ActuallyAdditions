@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "actuallyadditions:triple_battery"
-    },
-    "C": {
-      "item": "actuallyadditions:advanced_coil"
-    },
-    "D": {
-      "item": "actuallyadditions:diamatine_crystal"
-    },
-    "I": {
-      "item": "actuallyadditions:empowered_enori_crystal"
-    },
-    "P": {
-      "item": "actuallyadditions:palis_crystal"
-    }
+    "B": "actuallyadditions:triple_battery",
+    "C": "actuallyadditions:advanced_coil",
+    "D": "actuallyadditions:diamatine_crystal",
+    "I": "actuallyadditions:empowered_enori_crystal",
+    "P": "actuallyadditions:palis_crystal"
   },
   "pattern": [
     "IPI",

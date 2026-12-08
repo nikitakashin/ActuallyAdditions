@@ -1,8 +1,6 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "actuallyadditions:ethetic_green_block"
-  },
+  "ingredient": "actuallyadditions:ethetic_green_block",
   "result": {
     "count": 2,
     "id": "actuallyadditions:ethetic_green_slab"

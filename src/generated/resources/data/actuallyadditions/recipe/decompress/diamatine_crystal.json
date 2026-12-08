@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "actuallyadditions:diamatine_crystal_block"
-    }
+    "actuallyadditions:diamatine_crystal_block"
   ],
   "result": {
     "count": 9,

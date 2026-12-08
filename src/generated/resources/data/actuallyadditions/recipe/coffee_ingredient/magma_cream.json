@@ -7,8 +7,6 @@
       "effect": "minecraft:fire_resistance"
     }
   ],
-  "ingredient": {
-    "item": "minecraft:magma_cream"
-  },
+  "ingredient": "minecraft:magma_cream",
   "max_amplifier": 2
 }

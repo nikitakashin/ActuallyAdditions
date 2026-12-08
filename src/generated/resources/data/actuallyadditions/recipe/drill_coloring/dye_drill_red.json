@@ -3,14 +3,10 @@
   "category": "misc",
   "ingredients": [
     {
-      "type": "actuallyadditions:target_nbt",
-      "base": {
-        "tag": "actuallyadditions:drills"
-      }
+      "neoforge:ingredient_type": "actuallyadditions:target_nbt",
+      "base": "#actuallyadditions:drills"
     },
-    {
-      "tag": "c:dyes/red"
-    }
+    "#c:dyes/red"
   ],
   "result": {
     "count": 1,

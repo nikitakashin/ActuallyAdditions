@@ -54,8 +54,7 @@ public class LensMining extends Lens {
                 }*/
 
                 if (!ores.isEmpty()) {
-                    int totalWeight = WeightedRandom.getTotalWeight(ores);
-                    Optional<MiningLensRecipe> ore = WeightedRandom.getRandomItem(tile.getWorldObject().random, ores);
+                    Optional<MiningLensRecipe> ore = WeightedRandom.getRandomItem(tile.getWorldObject().getRandom(), ores, MiningLensRecipe::getWeight);
 
                     ItemStack stack = ore.map(recipe -> recipe.getResultItem(tile.getWorldObject().registryAccess()).copy()).orElse(ItemStack.EMPTY);
 

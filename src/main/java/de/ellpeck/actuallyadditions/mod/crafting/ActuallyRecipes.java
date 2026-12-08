@@ -20,8 +20,8 @@ public class ActuallyRecipes {
         Types.RECIPE_TYPES.register(bus);
     }
 
-    public static final Supplier<RecipeSerializer<?>> KEEP_DATA_SHAPED_RECIPE = SERIALIZERS.register(RecipeKeepDataShaped.NAME, RecipeKeepDataShaped.Serializer::new);
-    public static final Supplier<RecipeSerializer<?>> KEEP_DATA_SHAPELESS_RECIPE = SERIALIZERS.register(RecipeKeepDataShapeless.NAME, RecipeKeepDataShapeless.Serializer::new);
+    public static final Supplier<RecipeSerializer<?>> KEEP_DATA_SHAPED_RECIPE = SERIALIZERS.register(RecipeKeepDataShaped.NAME, () -> RecipeKeepDataShaped.SERIALIZER);
+    public static final Supplier<RecipeSerializer<?>> KEEP_DATA_SHAPELESS_RECIPE = SERIALIZERS.register(RecipeKeepDataShapeless.NAME, () -> RecipeKeepDataShapeless.SERIALIZER);
     public static final Supplier<RecipeSerializer<LaserRecipe>> LASER_RECIPE = SERIALIZERS.register(LaserRecipe.NAME, () -> new RecipeSerializer<>(LaserRecipe.Serializer.CODEC, LaserRecipe.Serializer.STREAM_CODEC));
     public static final Supplier<RecipeSerializer<EmpowererRecipe>> EMPOWERING_RECIPE = SERIALIZERS.register(EmpowererRecipe.NAME, () -> new RecipeSerializer<>(EmpowererRecipe.Serializer.CODEC, EmpowererRecipe.Serializer.STREAM_CODEC));
     public static final Supplier<RecipeSerializer<CrushingRecipe>> CRUSHING_RECIPE = SERIALIZERS.register(CrushingRecipe.NAME, () -> new RecipeSerializer<>(CrushingRecipe.Serializer.CODEC, CrushingRecipe.Serializer.STREAM_CODEC));
@@ -51,6 +51,6 @@ public class ActuallyRecipes {
         public static final DeferredRegister<IngredientType<?>> INGREDIENTS = DeferredRegister.create(NeoForgeRegistries.Keys.INGREDIENT_TYPES, ActuallyAdditions.MODID);
 
         //TODO change name from nbt in 1.22
-        public static final Supplier<IngredientType<TargetComponentIngredient>> TARGET_NBT = INGREDIENTS.register("target_nbt", () -> new IngredientType<>(TargetComponentIngredient.CODEC));
+        public static final Supplier<IngredientType<TargetComponentIngredient>> TARGET_NBT = INGREDIENTS.register("target_nbt", () -> TargetComponentIngredient.TYPE);
     }
 }

@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "item": "actuallyadditions:advanced_coil"
-    },
-    "G": {
-      "item": "actuallyadditions:restonia_crystal"
-    },
-    "R": {
-      "item": "minecraft:compass"
-    }
+    "C": "actuallyadditions:advanced_coil",
+    "G": "actuallyadditions:restonia_crystal",
+    "R": "minecraft:compass"
   },
   "pattern": [
     "GGC",

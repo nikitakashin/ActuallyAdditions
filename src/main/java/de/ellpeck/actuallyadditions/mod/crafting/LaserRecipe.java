@@ -9,8 +9,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -23,11 +23,15 @@ import java.util.Optional;
 
 public class LaserRecipe implements MachineRecipe<RecipeInput> {
     public static String NAME = "laser";
-    private ItemStack result;
+    private ItemStackTemplate result;
     private Ingredient itemIngredient;
     private int energy;
 
     public LaserRecipe(ItemStack result, Ingredient itemIngredient, int energy) {
+        this(ItemStackTemplate.fromNonEmptyStack(result), itemIngredient, energy);
+    }
+
+    private LaserRecipe(ItemStackTemplate result, Ingredient itemIngredient, int energy) {
         this.result = result;
         this.itemIngredient = itemIngredient;
         this.energy = energy;
@@ -66,11 +70,11 @@ public class LaserRecipe implements MachineRecipe<RecipeInput> {
 
     @Override
     public ItemStack assemble(RecipeInput pInv) {
-        return result.copy();
+        return result.create();
     }
 
     public ItemStack getResultItem(HolderLookup.Provider provider) {
-        return result;
+        return result.create();
     }
 
     @Override
@@ -94,7 +98,7 @@ public class LaserRecipe implements MachineRecipe<RecipeInput> {
     public static class Serializer {
         public static final MapCodec<LaserRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
-                                ItemStack.CODEC.validate(stack -> stack.getCount() == 1
+                                ItemStackTemplate.CODEC.validate(stack -> stack.count() == 1
                                         ? com.mojang.serialization.DataResult.success(stack)
                                         : com.mojang.serialization.DataResult.error(() -> "Laser recipe output must contain one item")).fieldOf("result").forGetter(recipe -> recipe.result),
                                 Ingredient.CODEC.fieldOf("ingredient").forGetter(recipe -> recipe.itemIngredient),
@@ -119,14 +123,14 @@ public class LaserRecipe implements MachineRecipe<RecipeInput> {
         public static LaserRecipe fromNetwork(@NonNull RegistryFriendlyByteBuf pBuffer) {
             Ingredient ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode(pBuffer);
             int energy = pBuffer.readInt();
-            ItemStack result = ItemStack.STREAM_CODEC.decode(pBuffer);
+            ItemStackTemplate result = ItemStackTemplate.STREAM_CODEC.decode(pBuffer);
             return new LaserRecipe(result, ingredient, energy);
         }
 
         public static void toNetwork(@NonNull RegistryFriendlyByteBuf pBuffer, LaserRecipe pRecipe) {
             Ingredient.CONTENTS_STREAM_CODEC.encode(pBuffer, pRecipe.itemIngredient);
             pBuffer.writeInt(pRecipe.energy);
-            ItemStack.STREAM_CODEC.encode(pBuffer, pRecipe.result);
+            ItemStackTemplate.STREAM_CODEC.encode(pBuffer, pRecipe.result);
         }
     }
 }

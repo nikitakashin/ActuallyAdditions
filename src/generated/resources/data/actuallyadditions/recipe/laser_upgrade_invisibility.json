@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "item": "actuallyadditions:advanced_coil"
-    },
-    "G": {
-      "item": "minecraft:black_stained_glass"
-    },
-    "R": {
-      "item": "actuallyadditions:void_crystal"
-    }
+    "C": "actuallyadditions:advanced_coil",
+    "G": "minecraft:black_stained_glass",
+    "R": "actuallyadditions:void_crystal"
   },
   "pattern": [
     "GGG",

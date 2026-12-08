@@ -12,7 +12,6 @@ package de.ellpeck.actuallyadditions.mod.tile;
 
 import de.ellpeck.actuallyadditions.api.ActuallyAdditionsAPI;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
-import de.ellpeck.actuallyadditions.mod.crafting.ActuallyRecipes;
 import de.ellpeck.actuallyadditions.mod.crafting.EmpowererRecipe;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IAcceptor;
 import de.ellpeck.actuallyadditions.mod.util.ItemStackHandlerAA.IRemover;
@@ -28,7 +27,6 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import org.jspecify.annotations.Nullable;
 
@@ -47,7 +45,7 @@ public class TileEntityEmpowerer extends TileEntityInventoryBase {
     }
 
     public static boolean isPossibleInput(ItemStack stack) {
-        for (RecipeHolder<EmpowererRecipe> r : ServerLifecycleHooks.getCurrentServer().getRecipeManager().getAllRecipesFor(ActuallyRecipes.Types.EMPOWERING.get())) {
+        for (RecipeHolder<EmpowererRecipe> r : ActuallyAdditionsAPI.EMPOWERER_RECIPES) {
             if (r.value().getInput().test(stack)) {
                 return true;
             }
@@ -57,7 +55,7 @@ public class TileEntityEmpowerer extends TileEntityInventoryBase {
 
     @Nullable
     public static RecipeHolder<EmpowererRecipe> findMatchingRecipe(ItemStack base, ItemStack stand1, ItemStack stand2, ItemStack stand3, ItemStack stand4) {
-        for (RecipeHolder<EmpowererRecipe> r : ServerLifecycleHooks.getCurrentServer().getRecipeManager().getAllRecipesFor(ActuallyRecipes.Types.EMPOWERING.get())) {
+        for (RecipeHolder<EmpowererRecipe> r : ActuallyAdditionsAPI.EMPOWERER_RECIPES) {
             if (r.value().matches(base, stand1, stand2, stand3, stand4)) {
                 return r;
             }
@@ -156,7 +154,7 @@ public class TileEntityEmpowerer extends TileEntityInventoryBase {
         }
         if (type == NBTType.SYNC) {
             if (this.currentRecipe != null)
-                compound.putString("CurrentRecipe", this.currentRecipe.id().toString());
+                compound.putString("CurrentRecipe", this.currentRecipe.id().identifier().toString());
             else
                 compound.putString("CurrentRecipe", "");
         }
@@ -166,20 +164,13 @@ public class TileEntityEmpowerer extends TileEntityInventoryBase {
     public void readSyncableNBT(CompoundTag compound, HolderLookup.Provider lookupProvider, NBTType type) {
         super.readSyncableNBT(compound, lookupProvider, type);
         if (type == NBTType.SAVE_TILE) {
-            this.processTime = compound.getInt("ProcessTime");
+            this.processTime = compound.getIntOr("ProcessTime", 0);
         }
         if (type == NBTType.SYNC && compound.contains("CurrentRecipe")) {
-            if (!compound.getString("CurrentRecipe").isEmpty()) {
-                Identifier id = Identifier.tryParse(compound.getString("CurrentRecipe"));
-                for (RecipeHolder<EmpowererRecipe> empowererRecipe : ActuallyAdditionsAPI.EMPOWERER_RECIPES) {
-                    if (empowererRecipe.id().equals(id)) {
-                        this.currentRecipe = empowererRecipe;
-                        break;
-                    }
-                }
-            }
-            else
-                this.currentRecipe = null;
+            Identifier id = Identifier.tryParse(compound.getStringOr("CurrentRecipe", ""));
+            this.currentRecipe = ActuallyAdditionsAPI.EMPOWERER_RECIPES.stream()
+                    .filter(recipe -> recipe.id().identifier().equals(id))
+                    .findFirst().orElse(null);
         }
     }
 

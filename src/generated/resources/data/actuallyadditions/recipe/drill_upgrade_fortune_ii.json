@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": {
-      "item": "minecraft:glowstone"
-    },
-    "R": {
-      "item": "actuallyadditions:ender_casing"
-    },
-    "S": {
-      "item": "actuallyadditions:empowered_restonia_crystal"
-    }
+    "I": "minecraft:glowstone",
+    "R": "actuallyadditions:ender_casing",
+    "S": "actuallyadditions:empowered_restonia_crystal"
   },
   "pattern": [
     "ISI",

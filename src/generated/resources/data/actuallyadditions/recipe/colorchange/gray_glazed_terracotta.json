@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:color_change",
-  "ingredient": {
-    "item": "minecraft:pink_glazed_terracotta"
-  },
+  "ingredient": "minecraft:pink_glazed_terracotta",
   "result": {
     "count": 1,
     "id": "minecraft:gray_glazed_terracotta"

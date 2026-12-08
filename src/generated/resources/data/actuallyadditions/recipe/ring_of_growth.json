@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": {
-      "item": "actuallyadditions:empowered_enori_crystal"
-    },
-    "O": {
-      "item": "actuallyadditions:ring"
-    },
-    "S": {
-      "tag": "c:seeds"
-    }
+    "I": "actuallyadditions:empowered_enori_crystal",
+    "O": "actuallyadditions:ring",
+    "S": "#c:seeds"
   },
   "pattern": [
     "SIS",

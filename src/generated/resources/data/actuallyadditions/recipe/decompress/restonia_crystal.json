@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "actuallyadditions:restonia_crystal_block"
-    }
+    "actuallyadditions:restonia_crystal_block"
   ],
   "result": {
     "count": 9,

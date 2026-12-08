@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "x": {
-      "item": "actuallyadditions:void_crystal"
-    }
+    "x": "actuallyadditions:void_crystal"
   },
   "pattern": [
     "xxx",

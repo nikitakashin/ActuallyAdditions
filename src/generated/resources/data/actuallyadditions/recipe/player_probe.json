@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "minecraft:iron_bars"
-    },
-    "H": {
-      "item": "minecraft:wither_skeleton_skull"
-    },
-    "I": {
-      "item": "minecraft:iron_helmet"
-    },
-    "R": {
-      "item": "actuallyadditions:empowered_restonia_crystal"
-    }
+    "A": "minecraft:iron_bars",
+    "H": "minecraft:wither_skeleton_skull",
+    "I": "minecraft:iron_helmet",
+    "R": "actuallyadditions:empowered_restonia_crystal"
   },
   "pattern": [
     "A A",

@@ -6,9 +6,7 @@
     }
   ],
   "type": "actuallyadditions:mining_lens",
-  "ingredient": {
-    "tag": "actuallyadditions:stone_ore_replaceables"
-  },
+  "ingredient": "#actuallyadditions:stone_ore_replaceables",
   "result": {
     "count": 1,
     "id": "elementsofpower:rubellite_ore"

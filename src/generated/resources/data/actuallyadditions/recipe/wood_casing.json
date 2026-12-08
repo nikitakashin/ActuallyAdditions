@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "R": {
-      "tag": "minecraft:logs"
-    },
-    "S": {
-      "tag": "c:rods/wooden"
-    },
-    "W": {
-      "tag": "minecraft:planks"
-    }
+    "R": "#minecraft:logs",
+    "S": "#c:rods/wooden",
+    "W": "#minecraft:planks"
   },
   "pattern": [
     "WSW",

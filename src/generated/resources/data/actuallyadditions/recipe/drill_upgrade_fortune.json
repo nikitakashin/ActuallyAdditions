@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": {
-      "item": "minecraft:glowstone"
-    },
-    "R": {
-      "item": "actuallyadditions:empowered_diamatine_crystal_block"
-    },
-    "S": {
-      "tag": "c:dusts/redstone"
-    }
+    "I": "minecraft:glowstone",
+    "R": "actuallyadditions:empowered_diamatine_crystal_block",
+    "S": "#c:dusts/redstone"
   },
   "pattern": [
     "ISI",

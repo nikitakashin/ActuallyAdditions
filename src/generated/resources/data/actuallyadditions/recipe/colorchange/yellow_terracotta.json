@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:color_change",
-  "ingredient": {
-    "item": "minecraft:light_blue_terracotta"
-  },
+  "ingredient": "minecraft:light_blue_terracotta",
   "result": {
     "count": 1,
     "id": "minecraft:yellow_terracotta"

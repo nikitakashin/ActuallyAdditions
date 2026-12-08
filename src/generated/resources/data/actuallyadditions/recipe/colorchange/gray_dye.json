@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:color_change",
-  "ingredient": {
-    "item": "minecraft:pink_dye"
-  },
+  "ingredient": "minecraft:pink_dye",
   "result": {
     "count": 1,
     "id": "minecraft:gray_dye"

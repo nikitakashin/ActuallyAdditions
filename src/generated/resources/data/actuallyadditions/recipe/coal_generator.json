@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "minecraft:coal"
-    },
-    "C": {
-      "tag": "c:cobblestones"
-    },
-    "I": {
-      "item": "actuallyadditions:iron_casing"
-    }
+    "A": "minecraft:coal",
+    "C": "#c:cobblestones",
+    "I": "actuallyadditions:iron_casing"
   },
   "pattern": [
     "CIC",

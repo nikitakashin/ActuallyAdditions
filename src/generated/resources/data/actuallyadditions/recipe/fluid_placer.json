@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:bucket"
-    },
-    "P": {
-      "item": "actuallyadditions:placer"
-    }
+    "B": "minecraft:bucket",
+    "P": "actuallyadditions:placer"
   },
   "pattern": [
     "BPB"

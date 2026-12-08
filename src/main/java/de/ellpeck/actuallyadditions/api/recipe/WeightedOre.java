@@ -10,21 +10,18 @@
 
 package de.ellpeck.actuallyadditions.api.recipe;
 
-import net.minecraft.util.random.Weight;
-import net.minecraft.util.random.WeightedEntry;
-
-public class WeightedOre implements WeightedEntry {
+public class WeightedOre {
 
     public final String name;
-    public final Weight weight;
+    public final int weight;
 
     public WeightedOre(String name, int weight) {
-        this.weight = Weight.of(weight);
+        if (weight < 0) throw new IllegalArgumentException("Negative ore weight");
+        this.weight = weight;
         this.name = name;
     }
 
-    @Override
-    public Weight getWeight() {
+    public int getWeight() {
         return this.weight;
     }
 }

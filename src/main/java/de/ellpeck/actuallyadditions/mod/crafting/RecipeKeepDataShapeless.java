@@ -10,102 +10,38 @@
 
 package de.ellpeck.actuallyadditions.mod.crafting;
 
-import com.mojang.serialization.MapCodec;
-import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 
-import org.jspecify.annotations.NonNull;
-
 public class RecipeKeepDataShapeless extends ShapelessRecipe {
-    public static String NAME = "copy_nbt_shapeless";
-    public RecipeKeepDataShapeless(String pGroup, CraftingBookCategory pCategory, ItemStack pResult, NonNullList<Ingredient> pIngredients) {
-        super(pGroup, pCategory, pResult, pIngredients);
-    }
-    public RecipeKeepDataShapeless(ShapelessRecipe recipe) {
-        super(recipe.getGroup(), recipe.category(), recipe.getResultItem(RegistryAccess.EMPTY), recipe.getIngredients());
+    public static final String NAME = "copy_nbt_shapeless";
+    public static final RecipeSerializer<ShapelessRecipe> SERIALIZER = new RecipeSerializer<>(
+            ShapelessRecipe.MAP_CODEC.xmap(RecipeKeepDataShapeless::new, recipe -> recipe),
+            ShapelessRecipe.STREAM_CODEC.map(RecipeKeepDataShapeless::new, recipe -> recipe));
+
+    public RecipeKeepDataShapeless(String group, CraftingBookCategory category, ItemStack result, NonNullList<Ingredient> ingredients) {
+        super(new CommonInfo(true), new CraftingBookInfo(category, group), ItemStackTemplate.fromNonEmptyStack(result), ingredients);
     }
 
-    @NonNull
+    public RecipeKeepDataShapeless(ShapelessRecipe source) {
+        super(new CommonInfo(source.showNotification()), new CraftingBookInfo(source.category(), source.group()),
+                source.result(), source.ingredients);
+    }
+
     @Override
-    public RecipeSerializer<?> getSerializer() {
-        return ActuallyRecipes.KEEP_DATA_SHAPELESS_RECIPE.get();
+    public ItemStack assemble(CraftingInput input) {
+        ItemStack result = super.assemble(input);
+        return TargetComponentIngredient.copyToResult(input, ingredients, result) ? result : ItemStack.EMPTY;
     }
 
-    @NonNull
     @Override
-    public ItemStack assemble(@NonNull CraftingInput pContainer, @NonNull HolderLookup.Provider provider) {
-        ItemStack result = super.assemble(pContainer, provider);
-
-        TargetComponentIngredient donorIngredient = null;
-        ItemStack datasource = ItemStack.EMPTY;
-        NonNullList<Ingredient> ingredients = getIngredients();
-        for (Ingredient ingredient : ingredients) {
-            if (ingredient.getCustomIngredient() instanceof TargetComponentIngredient) {
-                donorIngredient = (TargetComponentIngredient)ingredient.getCustomIngredient();
-                break;
-            }
-        }
-
-        if (donorIngredient != null && !pContainer.isEmpty()) {
-            for (int i = 0; i < pContainer.size(); i++) {
-                final ItemStack item = pContainer.getItem(i);
-                if (!item.isEmpty() && donorIngredient.test(item)) {
-                    datasource = item;
-                    break;
-                }
-            }
-        }
-
-        if (!datasource.isEmpty() && !datasource.getComponents().isEmpty())
-            result.applyComponents(datasource.getComponents());
-        else {
-            ActuallyAdditions.LOGGER.info("AA.KeepDataShapeless missing TargetComponentIngredient");
-            return ItemStack.EMPTY;
-        }
-
-        return result;
-    }
-
-    public static class Serializer implements RecipeSerializer<RecipeKeepDataShapeless> {
-        public static final MapCodec<RecipeKeepDataShapeless> CODEC = ShapelessRecipe.Serializer.CODEC.xmap(RecipeKeepDataShapeless::new, $ -> $);
-        public static final StreamCodec<RegistryFriendlyByteBuf, RecipeKeepDataShapeless> STREAM_CODEC = StreamCodec.of(
-                RecipeKeepDataShapeless.Serializer::toNetwork, RecipeKeepDataShapeless.Serializer::fromNetwork
-        );
-
-        @NonNull
-        @Override
-        public MapCodec<RecipeKeepDataShapeless> codec() {
-            return CODEC;
-        }
-
-        @NonNull
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, RecipeKeepDataShapeless> streamCodec() {
-            return STREAM_CODEC;
-        }
-
-        public static RecipeKeepDataShapeless fromNetwork(RegistryFriendlyByteBuf pBuffer) {
-            return new RecipeKeepDataShapeless(RecipeSerializer.SHAPELESS_RECIPE.streamCodec().decode((pBuffer)));
-        }
-
-        public static void toNetwork(RegistryFriendlyByteBuf pBuffer, RecipeKeepDataShapeless pRecipe) {
-            try {
-                RecipeSerializer.SHAPELESS_RECIPE.streamCodec().encode(pBuffer, pRecipe);
-            }
-            catch (Exception e) {
-                ActuallyAdditions.LOGGER.info("Failed to serialize {} Recipe to packet: {}", NAME, e.getMessage());
-                throw e;
-            }
-        }
+    public RecipeSerializer<ShapelessRecipe> getSerializer() {
+        return SERIALIZER;
     }
 }

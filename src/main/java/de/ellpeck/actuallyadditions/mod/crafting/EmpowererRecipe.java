@@ -9,8 +9,8 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -23,7 +23,7 @@ import java.util.List;
 public class EmpowererRecipe implements MachineRecipe<RecipeInput> {
     public static String NAME = "empowering";
     protected final Ingredient input;
-    protected final ItemStack output;
+    protected final ItemStackTemplate output;
 
     protected final NonNullList<Ingredient> modifiers;
 
@@ -32,6 +32,10 @@ public class EmpowererRecipe implements MachineRecipe<RecipeInput> {
     protected final int time;
 
     public EmpowererRecipe(ItemStack output, Ingredient input, NonNullList<Ingredient> modifiers, int energyPerStand, int particleColor, int time) {
+        this(ItemStackTemplate.fromNonEmptyStack(output), input, modifiers, energyPerStand, particleColor, time);
+    }
+
+    private EmpowererRecipe(ItemStackTemplate output, Ingredient input, NonNullList<Ingredient> modifiers, int energyPerStand, int particleColor, int time) {
         this.input = input;
         this.output = output;
         this.modifiers = modifiers;
@@ -78,12 +82,12 @@ public class EmpowererRecipe implements MachineRecipe<RecipeInput> {
     @Override
     @NonNull
     public ItemStack assemble(RecipeInput pInv) {
-        return output.copy();
+        return output.create();
     }
 
     @NonNull
     public ItemStack getResultItem(HolderLookup.Provider provider) {
-        return output;
+        return output.create();
     }
 
     @Override
@@ -103,7 +107,7 @@ public class EmpowererRecipe implements MachineRecipe<RecipeInput> {
     }
 
     public ItemStack getOutput() {
-        return this.output;
+        return this.output.create();
     }
 
     public Ingredient getStandOne() {
@@ -137,7 +141,7 @@ public class EmpowererRecipe implements MachineRecipe<RecipeInput> {
     public static class Serializer {
         public static final MapCodec<EmpowererRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
-                                ItemStack.CODEC.fieldOf("result").forGetter(recipe -> recipe.output),
+                                ItemStackTemplate.CODEC.fieldOf("result").forGetter(recipe -> recipe.output),
                                 Ingredient.CODEC.fieldOf("base").forGetter(recipe -> recipe.input),
                                 Ingredient.CODEC
                                         .listOf()
@@ -190,7 +194,7 @@ public class EmpowererRecipe implements MachineRecipe<RecipeInput> {
 //        }
 
         public static EmpowererRecipe fromNetwork(RegistryFriendlyByteBuf pBuffer) {
-            ItemStack result = ItemStack.STREAM_CODEC.decode(pBuffer);
+            ItemStackTemplate result = ItemStackTemplate.STREAM_CODEC.decode(pBuffer);
             Ingredient input = Ingredient.CONTENTS_STREAM_CODEC.decode(pBuffer);
 
             int i = pBuffer.readVarInt();
@@ -207,7 +211,7 @@ public class EmpowererRecipe implements MachineRecipe<RecipeInput> {
         }
 
         public static void toNetwork(RegistryFriendlyByteBuf pBuffer, EmpowererRecipe pRecipe) {
-            ItemStack.STREAM_CODEC.encode(pBuffer, pRecipe.output);
+            ItemStackTemplate.STREAM_CODEC.encode(pBuffer, pRecipe.output);
             Ingredient.CONTENTS_STREAM_CODEC.encode(pBuffer, pRecipe.input);
             pBuffer.writeVarInt(pRecipe.modifiers.size());
             for (Ingredient modifier : pRecipe.modifiers) {

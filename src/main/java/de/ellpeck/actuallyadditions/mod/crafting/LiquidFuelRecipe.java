@@ -7,19 +7,19 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 
 import org.jspecify.annotations.NonNull;
 
 public class LiquidFuelRecipe implements MachineRecipe<RecipeInput> {
     public static String NAME = "liquid_fuel";
     //TODO 1.22 change from FluidStack to Neo:FluidIngredient
-    private FluidStack fuel;
+    private FluidStackTemplate fuel;
     private int burnTime;
     private int totalEnergy;
 
@@ -29,7 +29,11 @@ public class LiquidFuelRecipe implements MachineRecipe<RecipeInput> {
      * @param totalEnergy The total power generated.
      * @param burnTime The length the fluid burns for, in ticks.
      */
-    public LiquidFuelRecipe( FluidStack fuel, int totalEnergy, int burnTime) {
+    public LiquidFuelRecipe(FluidStack fuel, int totalEnergy, int burnTime) {
+        this(FluidStackTemplate.fromNonEmptyStack(fuel), totalEnergy, burnTime);
+    }
+
+    private LiquidFuelRecipe(FluidStackTemplate fuel, int totalEnergy, int burnTime) {
         this.fuel = fuel;
         this.burnTime = burnTime;
         this.totalEnergy = totalEnergy;
@@ -49,7 +53,7 @@ public class LiquidFuelRecipe implements MachineRecipe<RecipeInput> {
     }
 
     public boolean matches(FluidStack stack) {
-        return FluidStack.isSameFluidSameComponents(this.fuel, stack);
+        return FluidStack.isSameFluidSameComponents(getFuel(), stack);
     }
 
     @Override
@@ -58,11 +62,11 @@ public class LiquidFuelRecipe implements MachineRecipe<RecipeInput> {
     }
 
     public int getFuelAmount() {
-        return this.fuel.getAmount();
+        return this.fuel.amount();
     }
 
     public FluidStack getFuel() {
-        return fuel;
+        return fuel.create();
     }
 
     @NonNull
@@ -91,7 +95,7 @@ public class LiquidFuelRecipe implements MachineRecipe<RecipeInput> {
     public static class Serializer {
         public static final MapCodec<LiquidFuelRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
-                                FluidStack.CODEC.fieldOf("fuel").forGetter(recipe -> recipe.fuel),
+                                FluidStackTemplate.CODEC.fieldOf("fuel").forGetter(recipe -> recipe.fuel),
                                 Codec.INT.fieldOf("total_energy").forGetter(recipe -> recipe.totalEnergy),
                                 Codec.INT.fieldOf("burn_time").forGetter(recipe -> recipe.burnTime)
                         )
@@ -120,14 +124,14 @@ public class LiquidFuelRecipe implements MachineRecipe<RecipeInput> {
 //        }
 
         public static LiquidFuelRecipe fromNetwork(@NonNull RegistryFriendlyByteBuf pBuffer) {
-            FluidStack input = FluidStack.STREAM_CODEC.decode(pBuffer);
+            FluidStackTemplate input = FluidStackTemplate.STREAM_CODEC.decode(pBuffer);
             int totalEnergy = pBuffer.readInt();
             int burnTime = pBuffer.readInt();
             return new LiquidFuelRecipe(input, totalEnergy, burnTime);
         }
 
         public static void toNetwork(@NonNull RegistryFriendlyByteBuf pBuffer, LiquidFuelRecipe pRecipe) {
-            FluidStack.STREAM_CODEC.encode(pBuffer, pRecipe.fuel);
+            FluidStackTemplate.STREAM_CODEC.encode(pBuffer, pRecipe.fuel);
             pBuffer.writeInt(pRecipe.totalEnergy);
             pBuffer.writeInt(pRecipe.burnTime);
         }

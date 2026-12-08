@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:lapis_lazuli"
-    },
-    "I": {
-      "item": "actuallyadditions:enori_crystal"
-    },
-    "O": {
-      "item": "actuallyadditions:ring"
-    },
-    "R": {
-      "item": "actuallyadditions:restonia_crystal"
-    }
+    "B": "minecraft:lapis_lazuli",
+    "I": "actuallyadditions:enori_crystal",
+    "O": "actuallyadditions:ring",
+    "R": "actuallyadditions:restonia_crystal"
   },
   "pattern": [
     "RIB",

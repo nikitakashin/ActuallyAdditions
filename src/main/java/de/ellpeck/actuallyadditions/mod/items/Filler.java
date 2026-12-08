@@ -22,6 +22,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -32,8 +33,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 import org.jspecify.annotations.NonNull;
-import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 public class Filler extends ItemEnergy {
 
@@ -207,14 +208,14 @@ public class Filler extends ItemEnergy {
 
 
     @Override
-    public void appendHoverText(@NonNull ItemStack stack, @NonNull TooltipContext context, @NonNull List<Component> tooltip, @NonNull TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip, flagIn);
+    public void appendHoverText(@NonNull ItemStack stack, @NonNull TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, @NonNull TooltipFlag flagIn) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltip, flagIn);
 
         MutableComponent display = loadData(stack)
                 .map(state -> state.getBlock().getName())
                 .orElse(Component.translatable("tooltip.actuallyadditions.item_filling_wand.selected_block.none"));
 
-        tooltip.add(Component.translatable("tooltip.actuallyadditions.item_filling_wand.selected_block", display.getString()));
+        tooltip.accept(Component.translatable("tooltip.actuallyadditions.item_filling_wand.selected_block", display.getString()));
     }
 
     @Override

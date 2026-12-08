@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": {
-      "item": "actuallyadditions:enori_crystal"
-    },
-    "R": {
-      "item": "actuallyadditions:restonia_crystal"
-    },
-    "S": {
-      "item": "minecraft:sugar"
-    }
+    "I": "actuallyadditions:enori_crystal",
+    "R": "actuallyadditions:restonia_crystal",
+    "S": "minecraft:sugar"
   },
   "pattern": [
     "ISI",

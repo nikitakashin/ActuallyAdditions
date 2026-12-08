@@ -10,6 +10,7 @@
 
 package de.ellpeck.actuallyadditions.mod.jei;
 
+import de.ellpeck.actuallyadditions.api.ActuallyAdditionsAPI;
 import de.ellpeck.actuallyadditions.mod.ActuallyAdditions;
 import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import de.ellpeck.actuallyadditions.mod.crafting.*;
@@ -31,11 +32,9 @@ import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.*;
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.level.Level;
 
 import org.jspecify.annotations.NonNull;
 
@@ -95,15 +94,13 @@ public class JEIActuallyAdditionsPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registry) {
-        Level level = Minecraft.getInstance().level;
-
-        registry.addRecipes(FERMENTING, level.getRecipeManager().getAllRecipesFor(ActuallyRecipes.Types.FERMENTING.get()).stream().map(RecipeHolder::value).toList());
-        registry.addRecipes(LASER, level.getRecipeManager().getAllRecipesFor(ActuallyRecipes.Types.LASER.get()).stream().map(RecipeHolder::value).toList());
-        registry.addRecipes(EMPOWERER, level.getRecipeManager().getAllRecipesFor(ActuallyRecipes.Types.EMPOWERING.get()).stream().map(RecipeHolder::value).toList());
-        registry.addRecipes(COFFEE_MACHINE, level.getRecipeManager().getAllRecipesFor(ActuallyRecipes.Types.COFFEE_INGREDIENT.get()).stream().map(RecipeHolder::value).toList());
-        registry.addRecipes(PRESSING, level.getRecipeManager().getAllRecipesFor(ActuallyRecipes.Types.PRESSING.get()).stream().map(RecipeHolder::value).toList());
-        registry.addRecipes(CRUSHING, level.getRecipeManager().getAllRecipesFor(ActuallyRecipes.Types.CRUSHING.get()).stream().map(RecipeHolder::value).toList());
-        registry.addRecipes(MINING_LENS, level.getRecipeManager().getAllRecipesFor(ActuallyRecipes.Types.MINING_LENS.get()).stream().map(RecipeHolder::value).toList());
+        registry.addRecipes(FERMENTING, ActuallyAdditionsAPI.FERMENTING_RECIPES.stream().map(RecipeHolder::value).toList());
+        registry.addRecipes(LASER, ActuallyAdditionsAPI.CONVERSION_LASER_RECIPES.stream().map(RecipeHolder::value).toList());
+        registry.addRecipes(EMPOWERER, ActuallyAdditionsAPI.EMPOWERER_RECIPES.stream().map(RecipeHolder::value).toList());
+        registry.addRecipes(COFFEE_MACHINE, ActuallyAdditionsAPI.COFFEE_MACHINE_INGREDIENTS.stream().map(RecipeHolder::value).toList());
+        registry.addRecipes(PRESSING, ActuallyAdditionsAPI.PRESSING_RECIPES.stream().map(RecipeHolder::value).toList());
+        registry.addRecipes(CRUSHING, ActuallyAdditionsAPI.CRUSHER_RECIPES.stream().map(RecipeHolder::value).toList());
+        registry.addRecipes(MINING_LENS, ActuallyAdditionsAPI.MINING_LENS_RECIPES.stream().map(RecipeHolder::value).toList());
         //registry.addRecipes(ActuallyAdditionsAPI.BOOKLET_PAGES_WITH_ITEM_OR_FLUID_DATA, BookletRecipeCategory.NAME);
     }
 

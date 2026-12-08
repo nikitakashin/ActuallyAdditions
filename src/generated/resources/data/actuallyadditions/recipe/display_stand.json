@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": {
-      "item": "actuallyadditions:ethetic_green_block"
-    },
-    "G": {
-      "item": "actuallyadditions:ethetic_white_block"
-    },
-    "R": {
-      "item": "actuallyadditions:advanced_coil"
-    }
+    "E": "actuallyadditions:ethetic_green_block",
+    "G": "actuallyadditions:ethetic_white_block",
+    "R": "actuallyadditions:advanced_coil"
   },
   "pattern": [
     " R ",

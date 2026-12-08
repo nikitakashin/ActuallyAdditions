@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "actuallyadditions:farmer"
-    }
+    "actuallyadditions:farmer"
   ],
   "result": {
     "count": 1,

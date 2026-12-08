@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "actuallyadditions:empowered_void_crystal"
-    },
-    "C": {
-      "item": "actuallyadditions:advanced_coil"
-    },
-    "O": {
-      "tag": "c:obsidians"
-    }
+    "A": "actuallyadditions:empowered_void_crystal",
+    "C": "actuallyadditions:advanced_coil",
+    "O": "#c:obsidians"
   },
   "pattern": [
     "OAO",

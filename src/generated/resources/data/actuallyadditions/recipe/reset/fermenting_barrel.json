@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "actuallyadditions:fermenting_barrel"
-    }
+    "actuallyadditions:fermenting_barrel"
   ],
   "result": {
     "count": 1,

@@ -1,8 +1,6 @@
 {
   "type": "actuallyadditions:color_change",
-  "ingredient": {
-    "item": "minecraft:lime_stained_glass"
-  },
+  "ingredient": "minecraft:lime_stained_glass",
   "result": {
     "count": 1,
     "id": "minecraft:pink_stained_glass"
